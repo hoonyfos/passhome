@@ -1,0 +1,1298 @@
+    const DISCLAIMER_ACK_KEY = 'cheongyak_kok_disclaimer_gate_v1';
+    let cashFilterOnly = false;
+    let budgetTop3Open = false;
+
+    function initDisclaimerBanner() {
+      const modal = document.getElementById('disclaimer-gate-modal');
+      if (!modal) return;
+      let acked = false;
+      try {
+        acked = localStorage.getItem(DISCLAIMER_ACK_KEY) === 'true';
+      } catch (err) {
+        acked = false;
+      }
+      if (!acked) {
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      } else {
+        modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    function acknowledgeDisclaimer() {
+      try {
+        localStorage.setItem(DISCLAIMER_ACK_KEY, 'true');
+      } catch (err) {
+        console.warn('안내 확인 저장 실패:', err);
+      }
+      const modal = document.getElementById('disclaimer-gate-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function toggleCashOnlyFilter() {
+      cashFilterOnly = !cashFilterOnly;
+      if (cashFilterOnly) {
+        showToast(`보유 현금(${formatManwonReadable(state.profile.cash)})으로 초기 계약금 감당이 예상되는 공고만 표시해요!`, 'blue');
+      } else {
+        showToast('계약금 필터를 해제하고 전체 공고를 표시해요.');
+      }
+      renderAll();
+    }
+
+    function toggleBudgetTop3() {
+      budgetTop3Open = !budgetTop3Open;
+      const wrap = document.getElementById('p1-budget-top3-wrap');
+      const icon = document.getElementById('icon-budget-top3');
+      if (wrap) wrap.classList.toggle('hidden', !budgetTop3Open);
+      if (icon) icon.classList.toggle('rotate-180', budgetTop3Open);
+    }
+
+    /**
+     * [공고별 내 현금·월 저축 기준 자금 준비도 판정 (1P 뱃지/필터 공용)]
+     */
+    function getCashReadinessForAnnouncement(ann) {
+      if (ann.supplyKind === 'rental') {
+        const rd = getRentalDiagnosis(ann, state.rentalProfile);
+        const myCash = Number(state.profile.cash) || 0;
+        const diff = myCash - rd.minDownMan;
+        if (diff >= 0) {
+          return {
+            ok: true,
+            level: 'good',
+            badgeText: '계약금 OK',
+            detailText: `보증금 계약금 약 ${formatManwonReadable(rd.minDownMan)} (여유 +${formatManwonReadable(diff)})`,
+            stage1Needed: rd.minDownMan,
+            moveInSurplus: diff
+          };
+        }
+        return {
+          ok: false,
+          level: 'short',
+          badgeText: `현금 ${formatManwonReadable(Math.abs(diff))} 부족`,
+          detailText: `기본 계약금 약 ${formatManwonReadable(rd.minDownMan)} (보증금 전환 검토)`,
+          stage1Needed: rd.minDownMan,
+          moveInSurplus: diff
+        };
+      }
+
+      const sc = calculateSubscriptionScores(state.profile);
+      const rm = calculateContractRoadmap(ann, 0, state.profile, sc);
+      if (rm.stage1BalanceAfter >= 0 && rm.moveInSurplus >= 0) {
+        return {
+          ok: true,
+          level: 'good',
+          badgeText: '입주까지 여유',
+          detailText: `계약금 ${formatManwonReadable(rm.stage1Needed)} 통과 · 입주 잔고 +${formatManwonReadable(rm.moveInSurplus)}`,
+          stage1Needed: rm.stage1Needed,
+          moveInSurplus: rm.moveInSurplus,
+          rm
+        };
+      }
+      if (rm.stage1BalanceAfter >= 0) {
+        return {
+          ok: true,
+          level: 'tight',
+          badgeText: '계약금 OK · 저축조정',
+          detailText: `계약금 통과 · 입주까지 권장 월 ${rm.requiredMonthlySave.toLocaleString()}만`,
+          stage1Needed: rm.stage1Needed,
+          moveInSurplus: rm.moveInSurplus,
+          rm
+        };
+      }
+      return {
+        ok: false,
+        level: 'short',
+        badgeText: `계약금 ${formatManwonReadable(Math.abs(rm.stage1BalanceAfter))} 부족`,
+        detailText: `필요 계약금 약 ${formatManwonReadable(rm.stage1Needed)} · 입주 잔고 ${rm.moveInSurplus >= 0 ? '+' : '-'}${formatManwonReadable(Math.abs(rm.moveInSurplus))}`,
+        stage1Needed: rm.stage1Needed,
+        moveInSurplus: rm.moveInSurplus,
+        rm
+      };
+    }
+
+    function syncQuickBudgetInputs() {
+      const cashEl = document.getElementById('p1-quick-cash');
+      const saveEl = document.getElementById('p1-quick-monthlySave');
+      const readEl = document.getElementById('p1-cash-readable');
+      if (cashEl && document.activeElement !== cashEl) cashEl.value = state.profile.cash;
+      if (saveEl && document.activeElement !== saveEl) saveEl.value = state.profile.monthlySave;
+      if (readEl) readEl.textContent = `(${formatManwonReadable(state.profile.cash)})`;
+    }
+
+    function bindQuickBudgetInputs() {
+      const cashEl = document.getElementById('p1-quick-cash');
+      const saveEl = document.getElementById('p1-quick-monthlySave');
+      if (cashEl) {
+        cashEl.addEventListener('input', e => {
+          state.profile.cash = Math.max(0, parseInt(e.target.value, 10) || 0);
+          saveProfile();
+          syncProfileInputs();
+          syncRoadmapInputs();
+          const readEl = document.getElementById('p1-cash-readable');
+          if (readEl) readEl.textContent = `(${formatManwonReadable(state.profile.cash)})`;
+          renderAll();
+        });
+      }
+      if (saveEl) {
+        saveEl.addEventListener('input', e => {
+          state.profile.monthlySave = Math.max(0, Math.min(2000, parseInt(e.target.value, 10) || 0));
+          saveProfile();
+          syncRoadmapInputs();
+          renderAll();
+        });
+      }
+    }
+
+    /**
+     * [유틸리티 함수]
+     */
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function toDateStr(year, monthIdx, day) {
+      return `${year}-${pad2(monthIdx + 1)}-${pad2(day)}`;
+    }
+
+    function getTodayParts() {
+      const base = (typeof TODAY_STR === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(TODAY_STR))
+        ? TODAY_STR
+        : new Date().toISOString().slice(0, 10);
+      const [y, m, d] = base.split('-').map(Number);
+      return { year: y, monthIdx: m - 1, month: m, day: d, str: base };
+    }
+
+    function formatKoreanDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const wd = dayNames[new Date(y, m - 1, d).getDay()];
+      return `${m}월 ${d}일 (${wd})`;
+    }
+
+    function formatMonthDay(dateStr) {
+      const [, m, d] = dateStr.split('-').map(Number);
+      return `${m}/${d}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, tone = 'dark') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = tone === 'blue' ? 'bg-blue-600' : tone === 'amber' ? 'bg-amber-500' : 'bg-slate-900';
+      toast.className = `${bg} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+
+    /**
+     * [로컬스토리지 북마크 로드/저장]
+     */
+    function loadBookmarks() {
+      try {
+        const raw = localStorage.getItem(BOOKMARK_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.bookmarks = new Set(parsed);
+        }
+      } catch (err) {
+        console.warn('북마크 불러오기 실패:', err);
+      }
+    }
+
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify([...state.bookmarks]));
+      } catch (err) {
+        console.warn('북마크 저장 실패:', err);
+      }
+    }
+
+    function toggleBookmark(announcementId, event) {
+      if (event) event.stopPropagation();
+      const target = findAnyAnnouncement(announcementId);
+      if (state.bookmarks.has(announcementId)) {
+        state.bookmarks.delete(announcementId);
+        showToast(`[${target?.shortName || '공고'}] 관심 저장을 해제했어요.`);
+      } else {
+        state.bookmarks.add(announcementId);
+        showToast(`[${target?.shortName || '공고'}] 관심 공고에 저장했어요!`, 'blue');
+      }
+      saveBookmarks();
+      renderAll();
+    }
+
+    /**
+     * [필터링 로직] (분양 + 공공임대 통합)
+     */
+    function getFilteredAnnouncements() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const all = state.supplyTypeFilter === 'sale'
+        ? ANNOUNCEMENTS
+        : state.supplyTypeFilter === 'rental'
+          ? PUBLIC_RENTAL_ANNOUNCEMENTS
+          : getAllAnnouncements();
+
+      const sc = state.eligibleFilterMode !== 'off' ? calculateSubscriptionScores(state.profile) : null;
+      return all.filter(ann => {
+        if (state.selectedRegions.size > 0 && !state.selectedRegions.has(ann.region)) {
+          return false;
+        }
+        if (state.bookmarkOnly && !state.bookmarks.has(ann.id)) {
+          return false;
+        }
+        if (state.eligibleFilterMode !== 'off') {
+          const diag = ann.supplyKind === 'rental'
+            ? getRentalDiagnosis(ann, state.rentalProfile)
+            : getDetailedAnnouncementDiagnosis(ann, state.profile, sc);
+          if (state.eligibleFilterMode === 'go_only' && diag.overall.code !== 'GO') return false;
+          if (state.eligibleFilterMode === 'eligible' && diag.overall.code === 'STOP') return false;
+        }
+        if (cashFilterOnly) {
+          const cr = getCashReadinessForAnnouncement(ann);
+          if (!cr.ok) return false;
+        }
+        if (q) {
+          const haystack = [
+            ann.name,
+            ann.shortName,
+            ann.region,
+            ann.district,
+            ann.supplyCategory,
+            ann.provider || '',
+            ann.rentalType || '',
+            ...ann.keywords.map(k => k.text),
+            ...ann.summaryLines
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getFilteredEvents() {
+      const anns = getFilteredAnnouncements();
+      const events = [];
+      anns.forEach(ann => {
+        ann.schedules.forEach(sch => {
+          if (state.selectedPhase !== 'all' && sch.phase !== state.selectedPhase) return;
+          events.push({
+            announcement: ann,
+            phase: sch.phase,
+            date: sch.date,
+            note: sch.note,
+          });
+        });
+      });
+      const phaseOrder = { notice: 1, special: 2, rank1: 3, rank2: 4, unranked: 5, rental: 5.5, winner: 6 };
+      events.sort((a, b) => a.date.localeCompare(b.date) || (phaseOrder[a.phase] - phaseOrder[b.phase]));
+      return events;
+    }
+
+    function setSupplyTypeFilter(type) {
+      state.supplyTypeFilter = type;
+      state.selectedAnnouncementId = null;
+      renderAll();
+    }
+
+    function openRentalInPage1() {
+      state.supplyTypeFilter = 'rental';
+      state.selectedPhase = 'all';
+      goToPage('calendar');
+      renderAll();
+    }
+
+    /**
+     * [필터 조작 핸들러]
+     */
+    function toggleRegion(regionId) {
+      if (state.selectedRegions.has(regionId)) {
+        state.selectedRegions.delete(regionId);
+      } else {
+        state.selectedRegions.add(regionId);
+      }
+      renderAll();
+    }
+
+    function applyRegionPreset(preset) {
+      state.selectedRegions.clear();
+      if (preset === 'capital') {
+        ['서울', '경기', '인천'].forEach(r => state.selectedRegions.add(r));
+      } else if (preset === 'seoul_gyeonggi') {
+        ['서울', '경기'].forEach(r => state.selectedRegions.add(r));
+      } else if (preset === 'noncapital') {
+        REGIONS.filter(r => r.group === 'noncapital').forEach(r => state.selectedRegions.add(r.id));
+      }
+      renderAll();
+    }
+
+    function setPhaseFilter(phaseId) {
+      state.selectedPhase = phaseId;
+      renderAll();
+    }
+
+    function toggleBookmarkFilter() {
+      state.bookmarkOnly = !state.bookmarkOnly;
+      renderAll();
+    }
+
+    function toggleEligibleFilter() {
+      if (state.eligibleFilterMode === 'off') {
+        state.eligibleFilterMode = 'eligible';
+        if (state.supplyTypeFilter === 'rental') {
+          const tLabel = RENTAL_TIER_META[state.rentalProfile.tier]?.label || '청년';
+          showToast(`공공임대(${tLabel}) 조건으로 지원 가능한 공고만 표시해요!`, 'blue');
+        } else {
+          const sc = calculateSubscriptionScores(state.profile);
+          showToast(`내 가점(${sc.totalScore}점) · 임대 자격 기준으로 지원 가능한 공고만 표시해요!`, 'blue');
+        }
+      } else {
+        state.eligibleFilterMode = 'off';
+        showToast('전체 공고를 다시 표시합니다.');
+      }
+      renderAll();
+    }
+
+    function setEligibleFilterMode(mode) {
+      state.eligibleFilterMode = mode;
+      renderAll();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-input-mobile').value = '';
+      document.getElementById('search-clear-btn').classList.add('hidden');
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      state.supplyTypeFilter = 'all';
+      state.selectedRegions.clear();
+      state.selectedPhase = 'all';
+      state.eligibleFilterMode = 'off';
+      cashFilterOnly = false;
+      state.bookmarkOnly = false;
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-input-mobile').value = '';
+      document.getElementById('search-clear-btn').classList.add('hidden');
+      renderAll();
+      showToast('모든 필터를 초기화했어요.');
+    }
+
+    /**
+     * [캘린더 날짜 이동 및 뷰 전환]
+     */
+    function changeMonth(delta) {
+      let m = state.currentMonth + delta;
+      let y = state.currentYear;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      state.currentYear = y;
+      state.currentMonth = m;
+      renderAll();
+    }
+
+    function toggleAdvancedFilters() {
+      const panel = document.getElementById('advanced-filters-panel');
+      const icon = document.getElementById('icon-advanced-filters');
+      if (!panel) return;
+      const isHidden = panel.classList.toggle('hidden');
+      if (icon) icon.classList.toggle('rotate-180', !isHidden);
+    }
+
+    function resetActiveProfile() {
+      if (state.profileTab === 'rental') {
+        resetRentalProfile();
+      } else {
+        resetProfile();
+      }
+    }
+
+    function goToday() {
+      const t = getTodayParts();
+      state.currentYear = t.year;
+      state.currentMonth = t.monthIdx;
+      state.selectedDate = t.str;
+      state.selectedAnnouncementId = null;
+      state.selectedEventPhase = null;
+      renderAll();
+    }
+
+    function handleEventClick(announcementId, phase, dateStr, e) {
+      if (e) e.stopPropagation();
+      state.selectedDate = dateStr;
+      state.selectedAnnouncementId = announcementId;
+      state.selectedEventPhase = phase;
+      renderAll();
+      if (window.innerWidth < 1024) {
+        openMobileSheet();
+      }
+    }
+
+    function handleDayClick(dateStr) {
+      state.selectedDate = dateStr;
+      state.selectedAnnouncementId = null;
+      state.selectedEventPhase = null;
+      renderAll();
+    }
+
+    function clearSelectedAnnouncement() {
+      state.selectedAnnouncementId = null;
+      state.selectedEventPhase = null;
+      renderAll();
+      if (window.innerWidth < 1024) {
+        closeMobileSheet();
+      }
+    }
+
+    function openMobileSheet() {
+      document.getElementById('mobile-sheet-backdrop').classList.remove('hidden');
+      document.getElementById('mobile-sheet').classList.remove('translate-y-full');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeMobileSheet() {
+      document.getElementById('mobile-sheet-backdrop').classList.add('hidden');
+      document.getElementById('mobile-sheet').classList.add('translate-y-full');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    /**
+     * [2P 통합 탭 전환: 분양·무순위 ↔ 공공임대]
+     */
+    function setProfileTab(tab) {
+      state.profileTab = tab === 'rental' ? 'rental' : 'sale';
+      const salePanel = document.getElementById('p2-sale-panel');
+      const rentalPanel = document.getElementById('p2-rental-panel');
+      const tabSale = document.getElementById('p2-tab-sale');
+      const tabRental = document.getElementById('p2-tab-rental');
+      const badge = document.getElementById('header-page-badge');
+      const sub = document.getElementById('header-page-subtitle');
+
+      const activeSale = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition whitespace-nowrap bg-white text-blue-700 shadow-xs';
+      const activeRent = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition whitespace-nowrap bg-white text-cyan-700 shadow-xs';
+      const inactive = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap text-slate-600 hover:text-slate-900';
+
+      if (state.profileTab === 'rental') {
+        if (salePanel) salePanel.classList.add('hidden');
+        if (rentalPanel) rentalPanel.classList.remove('hidden');
+        if (tabSale) tabSale.className = inactive;
+        if (tabRental) tabRental.className = activeRent;
+        if (state.currentPage === 'profile') {
+          if (badge) {
+            badge.textContent = '2P · 공공임대';
+            badge.className = 'hidden xl:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-cyan-500/30';
+          }
+          if (sub) sub.textContent = '행복·통합·국민임대 계층별 소득·총자산·자동차 가액을 판독합니다';
+        }
+        syncRentalInputs();
+        renderPage2Rental();
+      } else {
+        if (rentalPanel) rentalPanel.classList.add('hidden');
+        if (salePanel) salePanel.classList.remove('hidden');
+        if (tabSale) tabSale.className = activeSale;
+        if (tabRental) tabRental.className = inactive;
+        if (state.currentPage === 'profile') {
+          if (badge) {
+            badge.textContent = '2P · 분양 자격';
+            badge.className = 'hidden xl:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-emerald-500/30';
+          }
+          if (sub) sub.textContent = '모든 가점 항목을 입력해 만점 대비 내 수준과 추천 전략을 확인하세요';
+        }
+        renderPage2();
+      }
+      updateHeaderScorePill();
+    }
+
+    /**
+     * [페이지 전환 및 공고 연동 이동] (1P · 2P[분양+임대 통합] · 3P)
+     */
+    function goToPage(page) {
+      if (page === 'rental') {
+        state.profileTab = 'rental';
+        page = 'profile';
+      }
+      state.currentPage = page;
+      const p1 = document.getElementById('page-1-calendar');
+      const p2 = document.getElementById('page-2-profile');
+      const p3 = document.getElementById('page-3-roadmap');
+
+      const nav1 = document.getElementById('nav-page-calendar');
+      const nav2 = document.getElementById('nav-page-profile');
+      const nav3 = document.getElementById('nav-page-roadmap');
+      const mnav1 = document.getElementById('mnav-calendar');
+      const mnav2 = document.getElementById('mnav-profile');
+      const mnav3 = document.getElementById('mnav-roadmap');
+
+      const searchWrap = document.getElementById('header-search-wrap');
+      const mobileSearch = document.getElementById('mobile-search-bar');
+      const bmBtn = document.getElementById('bookmark-only-btn');
+      const badge = document.getElementById('header-page-badge');
+      const sub = document.getElementById('header-page-subtitle');
+
+      const navBase = 'px-3.5 lg:px-4 py-1.5 rounded-xl text-xs lg:text-[13px] font-extrabold transition whitespace-nowrap flex items-center gap-1.5 shrink-0 border';
+      const activePassCls = `${navBase} bg-emerald-400 text-slate-950 border-emerald-300 shadow-md shadow-emerald-500/25`;
+      const inactivePassCls = `${navBase} bg-slate-800/70 text-slate-200 border-slate-700 hover:border-emerald-400/70 hover:bg-slate-800 hover:text-emerald-300`;
+
+      const mActivePassCls = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-black transition bg-emerald-400 text-slate-950 shadow-sm';
+      const mInactiveCls = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition text-slate-400 hover:text-slate-200';
+      [p1, p2, p3].forEach(el => { if (el) el.classList.add('hidden'); });
+      [nav1, nav2, nav3].forEach(el => { if (el) el.className = inactivePassCls; });
+      [mnav1, mnav2, mnav3].forEach(el => { if (el) el.className = mInactiveCls; });
+
+      if (page === 'calendar') {
+        p1.classList.remove('hidden');
+        if (nav1) nav1.className = activePassCls;
+        if (mnav1) mnav1.className = mActivePassCls;
+        searchWrap.classList.remove('md:hidden');
+        searchWrap.classList.add('md:flex');
+        mobileSearch.classList.remove('hidden');
+        bmBtn.classList.remove('hidden');
+        badge.textContent = '1P · 청약 일정';
+        badge.className = 'hidden xl:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-emerald-500/30';
+        sub.textContent = '부적격 없는 청약 · 내 돈으로 통과하는 집';
+      } else if (page === 'profile') {
+        p2.classList.remove('hidden');
+        closeMobileSheet();
+        if (nav2) nav2.className = activePassCls;
+        if (mnav2) mnav2.className = mActivePassCls;
+        searchWrap.classList.remove('md:flex');
+        searchWrap.classList.add('md:hidden');
+        mobileSearch.classList.add('hidden');
+        bmBtn.classList.add('hidden');
+        setProfileTab(state.profileTab);
+      } else if (page === 'roadmap') {
+        p3.classList.remove('hidden');
+        closeMobileSheet();
+        if (nav3) nav3.className = activePassCls;
+        if (mnav3) mnav3.className = mActivePassCls;
+        searchWrap.classList.remove('md:flex');
+        searchWrap.classList.add('md:hidden');
+        mobileSearch.classList.add('hidden');
+        bmBtn.classList.add('hidden');
+        badge.textContent = '3P · 자금 로드맵';
+        badge.className = 'hidden xl:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-emerald-500/30';
+        sub.textContent = '월 저축 가능액을 입력하고 계약금부터 입주 잔금까지 현실성을 확인하세요';
+        ensureRoadmapSelection();
+        syncRoadmapInputs();
+        renderPage3();
+      }
+      updateHeaderScorePill();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * [1P → 2P(공공임대 탭) 판독기 직행]
+     */
+    function openPage2RentalForAnnouncement(rentalId) {
+      state.focusRentalId = rentalId;
+      state.profileTab = 'rental';
+      goToPage('profile');
+      const target = PUBLIC_RENTAL_ANNOUNCEMENTS.find(a => a.id === rentalId);
+      if (target) showToast(`[${target.shortName}] 공공임대 자격 판독을 2P에 열었어요!`, 'blue');
+    }
+
+    function clearFocusRental() {
+      state.focusRentalId = null;
+      renderPage2Rental();
+    }
+
+    function switchFocusRental(rentalId) {
+      if (!rentalId) return;
+      state.focusRentalId = rentalId;
+      renderPage2Rental();
+    }
+
+    function scrollToRentalInputs() {
+      const section = document.getElementById('rp-input-section');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /**
+     * [2페이지 → 3페이지 계약 로드맵 직행]
+     */
+    function openPage3ForAnnouncement(announcementId) {
+      if (announcementId) {
+        state.roadmapAnnouncementId = announcementId;
+        state.roadmapTypeIndex = 0;
+        const ann = ANNOUNCEMENTS.find(a => a.id === announcementId);
+        // 만약 실거주의무 단지라면 실거주 모드로 자동 전환
+        if (ann && ann.keywords.some(k => k.text.includes('실거주의무') && !k.text.includes('없음'))) {
+          state.profile.fundingMode = 'live';
+          saveProfile();
+        }
+        // 지원 가능 필터로 인해 방금 선택한 공고가 가려지지 않게 방어
+        if (ann) {
+          const sc = calculateSubscriptionScores(state.profile);
+          const diag = getDetailedAnnouncementDiagnosis(ann, state.profile, sc);
+          if (diag.overall.code === 'STOP') {
+            state.roadmapFilterMode = 'all';
+          }
+        }
+      }
+      goToPage('roadmap');
+      const target = ANNOUNCEMENTS.find(a => a.id === state.roadmapAnnouncementId);
+      if (target) {
+        showToast(`[${target.shortName}] 계약금·입주 자금 로드맵을 생성했어요!`, 'blue');
+      }
+    }
+
+    function openPage3BestEligible() {
+      const sc = calculateSubscriptionScores(state.profile);
+      const candidates = ANNOUNCEMENTS
+        .map(ann => ({ ann, diag: getDetailedAnnouncementDiagnosis(ann, state.profile, sc) }))
+        .filter(item => item.diag.overall.code !== 'STOP')
+        .sort((a, b) => b.diag.overall.priority - a.diag.overall.priority);
+      if (candidates.length > 0) {
+        state.roadmapFilterMode = 'eligible';
+        openPage3ForAnnouncement(candidates[0].ann.id);
+      } else {
+        state.roadmapFilterMode = 'all';
+        openPage3ForAnnouncement(ANNOUNCEMENTS[0].id);
+      }
+    }
+
+    function openPage2ForAnnouncement(announcementId) {
+      state.focusAnnouncementId = announcementId;
+      state.profileTab = 'sale';
+      goToPage('profile');
+      const target = ANNOUNCEMENTS.find(a => a.id === announcementId);
+      if (target) {
+        showToast(`[${target.shortName}] 자격 대조 결과를 상단에 띄웠어요!`, 'blue');
+      }
+    }
+
+    function clearFocusAnnouncement() {
+      state.focusAnnouncementId = null;
+      renderPage2();
+    }
+
+    function switchFocusAnnouncement(announcementId) {
+      if (!announcementId) return;
+      state.focusAnnouncementId = announcementId;
+      renderPage2();
+    }
+
+    function scrollToProfileInputs() {
+      const section = document.getElementById('pf-input-section');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /**
+     * [2페이지 → 1페이지 캘린더의 해당 단지 주요 일정으로 이동]
+     */
+    function openAnnouncementInCalendar(announcementId) {
+      const ann = findAnyAnnouncement(announcementId);
+      if (!ann) return;
+      // 접수 핵심 단계(1순위 → 무순위 → 임대접수 → 특공 → 첫 일정) 순으로 우선 이동
+      const targetSch =
+        ann.schedules.find(s => s.phase === 'rank1') ||
+        ann.schedules.find(s => s.phase === 'unranked') ||
+        ann.schedules.find(s => s.phase === 'rental') ||
+        ann.schedules.find(s => s.phase === 'special') ||
+        ann.schedules[0];
+
+      // 만약 해당 지역/공급유형이 현재 필터에서 제외되어 있다면 필터를 풀어 일정을 노출
+      if (state.supplyTypeFilter !== 'all' && ((ann.supplyKind === 'rental' && state.supplyTypeFilter === 'sale') || (ann.supplyKind !== 'rental' && state.supplyTypeFilter === 'rental'))) {
+        state.supplyTypeFilter = 'all';
+      }
+      if (state.selectedRegions.size > 0 && !state.selectedRegions.has(ann.region)) {
+        state.selectedRegions.clear();
+      }
+      if (state.selectedPhase !== 'all' && targetSch && state.selectedPhase !== targetSch.phase) {
+        state.selectedPhase = 'all';
+      }
+      if (state.eligibleFilterMode !== 'off') {
+        state.eligibleFilterMode = 'off';
+      }
+      if (cashFilterOnly) {
+        cashFilterOnly = false;
+      }
+
+      goToPage('calendar');
+      if (targetSch) {
+        jumpToSchedule(ann.id, targetSch.phase, targetSch.date);
+        if (window.innerWidth < 1024) {
+          openMobileSheet();
+        }
+      }
+    }
+
+    /**
+     * [2페이지 프로필 로드/저장/초기화]
+     */
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.profile = { ...DEFAULT_PROFILE, ...parsed };
+          }
+        }
+      } catch (err) {
+        console.warn('프로필 불러오기 실패:', err);
+      }
+    }
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(state.profile));
+      } catch (err) {
+        console.warn('프로필 저장 실패:', err);
+      }
+    }
+
+    function resetProfile() {
+      state.profile = { ...DEFAULT_PROFILE };
+      state.incomeManualOverride = false;
+      saveProfile();
+      syncProfileInputs();
+      syncRoadmapInputs();
+      syncQuickBudgetInputs();
+      updateHeaderScorePill();
+      renderPage2();
+      if (state.currentPage === 'roadmap') renderPage3();
+      renderAll();
+      showToast('내 자격 입력을 기본값으로 초기화했어요.');
+    }
+
+    function syncAutoIncomeBracket() {
+      if (state.incomeManualOverride) return;
+      const analysis = calculateIncomeAnalysis(state.profile);
+      state.profile.incomeBracket = analysis.bracket;
+      const brSel = document.getElementById('pf-incomeBracket');
+      if (brSel) brSel.value = analysis.bracket;
+    }
+
+    function setMaritalStatus(status) {
+      state.profile.maritalStatus = status;
+      if (status === 'single') {
+        state.profile.spouseSubYears = 0;
+        state.profile.spouseIncome = 0;
+      }
+      syncAutoIncomeBracket();
+      saveProfile();
+      syncProfileInputs();
+      updateHeaderScorePill();
+      renderPage2();
+      renderAll();
+    }
+
+    function adjustProfileCount(field, delta, min, max) {
+      const cur = Number(state.profile[field]) || 0;
+      const next = Math.min(max, Math.max(min, cur + delta));
+      state.profile[field] = next;
+      syncAutoIncomeBracket();
+      saveProfile();
+      syncProfileInputs();
+      updateHeaderScorePill();
+      renderPage2();
+      renderAll();
+    }
+
+    function toggleIncomeCalc() {
+      state.incomeCalcOpen = !state.incomeCalcOpen;
+      const panel = document.getElementById('income-calc-panel');
+      const icon = document.getElementById('icon-income-calc');
+      if (panel) panel.classList.toggle('hidden', !state.incomeCalcOpen);
+      if (icon) icon.classList.toggle('rotate-180', state.incomeCalcOpen);
+    }
+
+    function toggleIncomeTable() {
+      state.incomeTableOpen = !state.incomeTableOpen;
+      const wrap = document.getElementById('income-table-wrap');
+      const icon = document.getElementById('icon-income-table');
+      if (wrap) wrap.classList.toggle('hidden', !state.incomeTableOpen);
+      if (icon) icon.classList.toggle('rotate-180', state.incomeTableOpen);
+      if (state.incomeTableOpen) {
+        const hhSize = getHouseholdSizeForIncome(state.profile);
+        renderIncomeReferenceTable(hhSize, state.profile.incomeBracket);
+      }
+    }
+
+    function setIncomeMode(mode) {
+      const prevMode = state.profile.incomeMode;
+      if (prevMode === mode) return;
+      // 연봉 ↔ 월평균 전환 시 기존 입력 금액을 12배/12분의1로 자연스럽게 환산
+      if (mode === 'monthly' && prevMode === 'annual') {
+        state.profile.myIncome = Math.round((Number(state.profile.myIncome) || 0) / 12);
+        state.profile.spouseIncome = Math.round((Number(state.profile.spouseIncome) || 0) / 12);
+        state.profile.otherAdultIncome = Math.round((Number(state.profile.otherAdultIncome) || 0) / 12);
+      } else if (mode === 'annual' && prevMode === 'monthly') {
+        state.profile.myIncome = Math.round((Number(state.profile.myIncome) || 0) * 12);
+        state.profile.spouseIncome = Math.round((Number(state.profile.spouseIncome) || 0) * 12);
+        state.profile.otherAdultIncome = Math.round((Number(state.profile.otherAdultIncome) || 0) * 12);
+      }
+      state.profile.incomeMode = mode;
+      state.incomeManualOverride = false;
+      syncAutoIncomeBracket();
+      saveProfile();
+      syncProfileInputs();
+      renderPage2();
+      renderAll();
+    }
+
+    /**
+     * [2페이지 입력 폼과 state.profile 양방향 동기화]
+     */
+    function syncProfileInputs() {
+      const p = state.profile;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+
+      setVal('pf-isHomeless', String(p.isHomeless));
+      setVal('pf-age', p.age);
+      setVal('pf-homelessYears', String(p.homelessYears));
+
+      // 혼인 상태 버튼 스타일 갱신
+      ['single', 'newlywed', 'married'].forEach(st => {
+        const btn = document.getElementById(`btn-marital-${st}`);
+        if (!btn) return;
+        if (p.maritalStatus === st) {
+          btn.className = 'py-2.5 px-2 rounded-xl border border-indigo-600 bg-indigo-600 text-white text-xs font-bold shadow-xs transition';
+        } else {
+          btn.className = 'py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-xs font-bold transition';
+        }
+      });
+
+      const parentsValEl = document.getElementById('pf-parents-val');
+      const childrenValEl = document.getElementById('pf-children-val');
+      if (parentsValEl) parentsValEl.textContent = p.parents;
+      if (childrenValEl) childrenValEl.textContent = p.children;
+
+      setVal('pf-subBracket', String(p.subBracket));
+      setVal('pf-spouseSubYears', String(p.spouseSubYears));
+      const spouseSubEl = document.getElementById('pf-spouseSubYears');
+      if (spouseSubEl) spouseSubEl.disabled = (p.maritalStatus === 'single');
+
+      setVal('pf-deposit', p.deposit);
+      setVal('pf-payCount', p.payCount);
+      setVal('pf-recognizedTotal', p.recognizedTotal);
+
+      setVal('pf-region', p.region);
+      setVal('pf-resYears', String(p.resYears));
+      setChk('pf-isHead', p.isHead);
+      setChk('pf-recentWin', p.recentWin);
+      setVal('pf-cash', p.cash);
+      syncQuickBudgetInputs();
+
+      setChk('pf-firstHome', p.firstHome);
+      setChk('pf-hasNewborn', p.hasNewborn);
+      setChk('pf-oldParent', p.oldParent);
+      setChk('pf-incomeTax5y', p.incomeTax5y);
+      setChk('pf-agencyRec', p.agencyRec);
+
+      setVal('pf-incomeBracket', String(p.incomeBracket));
+      setVal('pf-inc-hh-override', String(p.householdSizeOverride || 'auto'));
+      setVal('pf-inc-my', p.myIncome);
+      setVal('pf-inc-spouse', p.spouseIncome);
+      setVal('pf-inc-other', p.otherAdultIncome);
+
+      const spouseIncEl = document.getElementById('pf-inc-spouse');
+      if (spouseIncEl) spouseIncEl.disabled = (p.maritalStatus === 'single');
+
+      // 소득 입력 모드 버튼 및 라벨 갱신
+      const btnAnn = document.getElementById('btn-inc-mode-annual');
+      const btnMon = document.getElementById('btn-inc-mode-monthly');
+      if (btnAnn && btnMon) {
+        if (p.incomeMode === 'annual') {
+          btnAnn.className = 'px-3 py-1.5 rounded-lg border border-violet-600 bg-violet-600 text-white text-[11px] font-bold transition whitespace-nowrap';
+          btnMon.className = 'px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-[11px] font-bold transition whitespace-nowrap';
+        } else {
+          btnMon.className = 'px-3 py-1.5 rounded-lg border border-violet-600 bg-violet-600 text-white text-[11px] font-bold transition whitespace-nowrap';
+          btnAnn.className = 'px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-[11px] font-bold transition whitespace-nowrap';
+        }
+      }
+      document.querySelectorAll('.inc-unit-label').forEach(el => {
+        el.textContent = p.incomeMode === 'annual' ? '연봉 (만원)' : '월평균 (만원)';
+      });
+    }
+
+    function bindProfileInputs() {
+      const applyChange = (fn) => {
+        fn();
+        saveProfile();
+        updateHeaderScorePill();
+        renderPage2();
+        if (state.currentPage === 'roadmap') {
+          syncRoadmapInputs();
+          renderPage3();
+        }
+        renderAll();
+      };
+
+      const bindSelect = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', (e) => applyChange(() => fn(e.target.value)));
+      };
+      const bindNumber = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', (e) => applyChange(() => fn(e.target.value)));
+      };
+      const bindCheck = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', (e) => applyChange(() => fn(e.target.checked)));
+      };
+
+      bindSelect('pf-isHomeless', v => { state.profile.isHomeless = (v === 'true'); });
+      bindNumber('pf-age', v => { state.profile.age = Math.max(18, Math.min(90, parseInt(v, 10) || 18)); });
+      bindSelect('pf-homelessYears', v => { state.profile.homelessYears = parseInt(v, 10) || 0; });
+
+      bindSelect('pf-subBracket', v => { state.profile.subBracket = parseFloat(v) || 0; });
+      bindSelect('pf-spouseSubYears', v => { state.profile.spouseSubYears = parseInt(v, 10) || 0; });
+      bindNumber('pf-deposit', v => { state.profile.deposit = Math.max(0, parseInt(v, 10) || 0); });
+      bindNumber('pf-payCount', v => { state.profile.payCount = Math.max(0, parseInt(v, 10) || 0); });
+      bindNumber('pf-recognizedTotal', v => { state.profile.recognizedTotal = Math.max(0, parseInt(v, 10) || 0); });
+
+      bindSelect('pf-region', v => { state.profile.region = v; });
+      bindSelect('pf-resYears', v => { state.profile.resYears = parseFloat(v) || 0; });
+      bindCheck('pf-isHead', c => { state.profile.isHead = c; });
+      bindCheck('pf-recentWin', c => { state.profile.recentWin = c; });
+      bindNumber('pf-cash', v => { state.profile.cash = Math.max(0, parseInt(v, 10) || 0); });
+
+      bindCheck('pf-firstHome', c => { state.profile.firstHome = c; });
+      bindCheck('pf-hasNewborn', c => { state.profile.hasNewborn = c; });
+      bindCheck('pf-oldParent', c => { state.profile.oldParent = c; });
+      bindCheck('pf-incomeTax5y', c => { state.profile.incomeTax5y = c; });
+      bindCheck('pf-agencyRec', c => { state.profile.agencyRec = c; });
+
+      bindSelect('pf-incomeBracket', v => {
+        state.profile.incomeBracket = v;
+        state.incomeManualOverride = true;
+      });
+
+      const syncIncomeAndApply = (fn) => {
+        fn();
+        state.incomeManualOverride = false;
+        const analysis = calculateIncomeAnalysis(state.profile);
+        state.profile.incomeBracket = analysis.bracket;
+        const brSel = document.getElementById('pf-incomeBracket');
+        if (brSel) brSel.value = analysis.bracket;
+      };
+
+      bindSelect('pf-inc-hh-override', v => syncIncomeAndApply(() => { state.profile.householdSizeOverride = v; }));
+      bindNumber('pf-inc-my', v => syncIncomeAndApply(() => { state.profile.myIncome = Math.max(0, parseFloat(v) || 0); }));
+      bindNumber('pf-inc-spouse', v => syncIncomeAndApply(() => { state.profile.spouseIncome = Math.max(0, parseFloat(v) || 0); }));
+      bindNumber('pf-inc-other', v => syncIncomeAndApply(() => { state.profile.otherAdultIncome = Math.max(0, parseFloat(v) || 0); }));
+    }
+
+    /**
+     * [2026년 전년도 도시근로자 월평균 소득 계산 엔진 및 렌더링]
+     */
+    function getUrbanWorker100Base(hhSize) {
+      const key = Math.max(3, Math.round(hhSize));
+      if (key <= 8) return URBAN_WORKER_INCOME_2026[key];
+      return URBAN_WORKER_INCOME_2026[8] + (key - 8) * URBAN_WORKER_EXTRA_PER_PERSON;
+    }
+
+    function getHouseholdSizeForIncome(p) {
+      if (p.householdSizeOverride && p.householdSizeOverride !== 'auto') {
+        return Math.max(3, parseInt(p.householdSizeOverride, 10) || 3);
+      }
+      const spouseCount = p.maritalStatus === 'single' ? 0 : 1;
+      const raw = 1 + spouseCount + (Number(p.parents) || 0) + (Number(p.children) || 0) + (Number(p.fetusCount) || 0);
+      return raw;
+    }
+
+    function calculateIncomeAnalysis(p) {
+      const rawHhSize = getHouseholdSizeForIncome(p);
+      const tableKey = Math.max(3, rawHhSize);
+      const base100Won = getUrbanWorker100Base(tableKey);
+      const divisor = p.incomeMode === 'annual' ? 12 : 1;
+
+      const myMonthlyMan = (Number(p.myIncome) || 0) / divisor;
+      const spouseMonthlyMan = p.maritalStatus === 'single' ? 0 : (Number(p.spouseIncome) || 0) / divisor;
+      const otherMonthlyMan = (Number(p.otherAdultIncome) || 0) / divisor;
+      const totalMonthlyMan = myMonthlyMan + spouseMonthlyMan + otherMonthlyMan;
+      const totalMonthlyWon = totalMonthlyMan * 10000;
+      const ratioPct = base100Won > 0 ? (totalMonthlyWon / base100Won) * 100 : 0;
+
+      let bracket = '200';
+      let bracketLabel = '160% 초과';
+      let bracketTone = 'amber';
+      if (ratioPct <= 100) { bracket = '100'; bracketLabel = '100% 이하 (우선공급 최유리)'; bracketTone = 'emerald'; }
+      else if (ratioPct <= 120) { bracket = '120'; bracketLabel = '100% 초과 ~ 120% 이하'; bracketTone = 'blue'; }
+      else if (ratioPct <= 140) { bracket = '140'; bracketLabel = '120% 초과 ~ 140% 이하'; bracketTone = 'indigo'; }
+      else if (ratioPct <= 160) { bracket = '160'; bracketLabel = '140% 초과 ~ 160% 이하'; bracketTone = 'violet'; }
+
+      return {
+        rawHhSize, tableKey, base100Won,
+        myMonthlyMan, spouseMonthlyMan, otherMonthlyMan,
+        totalMonthlyMan, totalMonthlyWon, ratioPct,
+        bracket, bracketLabel, bracketTone
+      };
+    }
+
+    function renderIncomeCalculator(p) {
+      const a = calculateIncomeAnalysis(p);
+      const syncBadge = document.getElementById('pf-income-sync-badge');
+      if (syncBadge) {
+        if (state.incomeManualOverride) {
+          syncBadge.textContent = '직접 선택됨';
+          syncBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
+        } else {
+          syncBadge.textContent = '자동 계산됨';
+          syncBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 shrink-0';
+        }
+      }
+
+      const hhHint = document.getElementById('pf-inc-hh-hint');
+      if (hhHint) {
+        hhHint.textContent = a.rawHhSize <= 3
+          ? `실제 ${a.rawHhSize}인 → '3인 이하' 기준(월 ${Math.round(a.base100Won / 10000).toLocaleString()}만원)`
+          : `기준: ${a.tableKey}인 가구 (100%=월 ${Math.round(a.base100Won / 10000).toLocaleString()}만원)`;
+      }
+
+      const myHint = document.getElementById('pf-inc-my-hint');
+      if (myHint) {
+        myHint.textContent = p.incomeMode === 'annual'
+          ? `월 환산 약 ${Math.round(a.myMonthlyMan).toLocaleString()}만원`
+          : `연 환산 약 ${Math.round(a.myMonthlyMan * 12).toLocaleString()}만원`;
+      }
+
+      const spouseHint = document.getElementById('pf-inc-spouse-hint');
+      if (spouseHint) {
+        spouseHint.textContent = p.maritalStatus === 'single'
+          ? '미혼 상태라 합산에서 제외돼요'
+          : p.incomeMode === 'annual'
+            ? `월 환산 약 ${Math.round(a.spouseMonthlyMan).toLocaleString()}만원`
+            : `연 환산 약 ${Math.round(a.spouseMonthlyMan * 12).toLocaleString()}만원`;
+      }
+
+      const resultCard = document.getElementById('pf-inc-result-card');
+      if (!resultCard) return;
+
+      const badgeColorMap = {
+        emerald: 'bg-emerald-600 text-white',
+        blue: 'bg-blue-600 text-white',
+        indigo: 'bg-indigo-600 text-white',
+        violet: 'bg-violet-600 text-white',
+        amber: 'bg-amber-500 text-white',
+      };
+      const barPct = Math.min(100, Math.max(2, (a.ratioPct / 200) * 100));
+
+      resultCard.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">
+              ${a.rawHhSize <= 3 ? '3인 이하 통합 기준' : `${a.tableKey}인 가구 기준`} · 합산 세전 월평균 소득
+            </div>
+            <div class="flex flex-wrap items-baseline gap-2 mt-0.5 tabular-nums">
+              <span class="text-xl sm:text-2xl font-black text-slate-900">월 ${Math.round(a.totalMonthlyMan).toLocaleString()}만원</span>
+              <span class="text-xs font-extrabold text-violet-700">(= 기준선 대비 ${a.ratioPct.toFixed(1)}%)</span>
+            </div>
+          </div>
+          <span class="self-start sm:self-center text-xs font-extrabold px-3 py-1.5 rounded-xl shrink-0 ${badgeColorMap[a.bracketTone]}">
+            ${a.bracketLabel}
+          </span>
+        </div>
+
+        <!-- 0% ~ 200% 소득 구간 눈금 바 -->
+        <div class="space-y-1.5 pt-1 tabular-nums">
+          <div class="relative h-3 rounded-full bg-slate-100 border border-slate-200 overflow-visible">
+            <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-blue-500 to-violet-600 bar-animate" style="width: ${barPct.toFixed(1)}%"></div>
+            <!-- 100/120/140/160% 기준선 -->
+            <div class="absolute top-0 bottom-0 w-px bg-white/90" style="left: 50%"></div>
+            <div class="absolute top-0 bottom-0 w-px bg-white/90" style="left: 60%"></div>
+            <div class="absolute top-0 bottom-0 w-px bg-white/90" style="left: 70%"></div>
+            <div class="absolute top-0 bottom-0 w-px bg-white/90" style="left: 80%"></div>
+            <!-- 내 위치 핀 -->
+            <div class="absolute -top-1 w-5 h-5 -ml-2.5 rounded-full bg-slate-900 border-2 border-white shadow-md score-pin" style="left: ${barPct.toFixed(1)}%"></div>
+          </div>
+          <div class="relative h-4 text-[10px] font-bold text-slate-400">
+            <span class="absolute left-0">0%</span>
+            <span class="absolute -translate-x-1/2 text-emerald-600" style="left: 50%">100%</span>
+            <span class="absolute -translate-x-1/2 text-blue-600" style="left: 60%">120%</span>
+            <span class="absolute -translate-x-1/2 text-indigo-600" style="left: 70%">140%</span>
+            <span class="absolute -translate-x-1/2 text-violet-600" style="left: 80%">160%</span>
+            <span class="absolute right-0">200%↑</span>
+          </div>
+        </div>
+      `;
+
+      if (state.incomeTableOpen) {
+        renderIncomeReferenceTable(a.tableKey, p.incomeBracket);
+      }
+    }
+
+    function renderIncomeReferenceTable(activeHhSize, activeBracket) {
+      const container = document.getElementById('income-table-container');
+      if (!container) return;
+
+      const cols = [
+        { key: '100', label: '100% 이하', mult: 1.0 },
+        { key: '120', label: '120% 이하', mult: 1.2 },
+        { key: '140', label: '140% 이하', mult: 1.4 },
+        { key: '160', label: '160% 이하', mult: 1.6 },
+      ];
+      const rows = [3, 4, 5, 6, 7, 8];
+      const highlightedRow = Math.min(8, Math.max(3, activeHhSize));
+
+      container.innerHTML = `
+        <table class="w-full text-[11px] text-right border-collapse tabular-nums">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="text-left py-2.5 px-3 font-extrabold">가구원 수</th>
+              ${cols.map(c => `
+                <th class="py-2.5 px-3 font-extrabold ${c.key === String(activeBracket) ? 'bg-violet-100 text-violet-800' : ''}">
+                  ${c.label}
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${rows.map(r => {
+              const base = getUrbanWorker100Base(r);
+              const isRow = (r === highlightedRow);
+              return `
+                <tr class="${isRow ? 'bg-violet-50/70' : 'hover:bg-slate-50'}">
+                  <td class="text-left py-2 px-3 font-bold ${isRow ? 'text-violet-800' : 'text-slate-700'}">
+                    ${r === 3 ? '3인 이하' : r === 8 ? '8인 가구' : `${r}인 가구`}
+                    ${isRow ? '<span class="ml-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-violet-600 text-white">내 가구</span>' : ''}
+                  </td>
+                  ${cols.map(c => {
+                    const won = Math.round(base * c.mult);
+                    const man = Math.round(won / 10000);
+                    const isCell = isRow && c.key === String(activeBracket);
+                    return `
+                      <td class="py-2 px-3 ${isCell ? 'bg-violet-600 text-white font-extrabold rounded-md' : isRow ? 'text-slate-900 font-bold' : 'text-slate-600'}">
+                        월 ${man.toLocaleString()}만
+                        <span class="block text-[9px] ${isCell ? 'text-violet-100' : 'text-slate-400'}">(연 ${Math.round(man * 12).toLocaleString()}만)</span>
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /**
+     * [2026년 최신 청약 가점(84점) · 특별공급 · 다자녀 배점(100점) 계산 엔진]
+     */
+    function calculateSubscriptionScores(p) {
+      // ① 무주택 기간 (최대 32점)
+      let homelessScore = 0;
+      let homelessReason = '';
+      if (!p.isHomeless) {
+        homelessScore = 0;
+        homelessReason = '유주택자는 무주택 가점(32점) 및 가점제 청약이 불가합니다.';
+      } else if (p.maritalStatus === 'single' && p.age < 30) {
+        homelessScore = 0;
+        homelessReason = '만 30세 미만 미혼자는 무주택 기간이 0점으로 산정됩니다.';
+      } else {
+        homelessScore = Math.min(32, (Number(p.homelessYears) || 0) * 2 + 2);
+        homelessReason = p.homelessYears >= 15
+          ? '무주택 기간 15년 이상으로 만점(32점)을 달성했어요!'
+          : `1년 늘어날 때마다 +2점씩 상승합니다 (만점까지 ${15 - p.homelessYears}년 남음).`;
+      }
+
+      // ② 부양가족 수 (최대 35점, 본인 제외)
+      const spouseCount = p.maritalStatus === 'single' ? 0 : 1;
+      const parentsInput = Number(p.parents) || 0;
+      const recognizedParents = p.isHead ? parentsInput : 0;
+      const childrenCount = Number(p.children) || 0;
+      const totalDependents = spouseCount + recognizedParents + childrenCount;
+      const depScore = Math.min(35, 5 + totalDependents * 5);
+
+      // ③ 청약통장 가입기간 (최대 17점, 배우자 합산 최대 +3점)
+      const sb = Number(p.subBracket) || 0;
+      let mySubScore = 1;
+      let subMonthsEst = 3;
+      if (sb === 0) { mySubScore = 1; subMonthsEst = 3; }
+      else if (sb === 0.5) { mySubScore = 2; subMonthsEst = 9; }
+      else if (sb >= 15) { mySubScore = 17; subMonthsEst = 180; }
+      else {
+        mySubScore = Math.min(17, Math.floor(sb) + 2);
+        subMonthsEst = Math.floor(sb) * 12 + 6;
+      }
+      const spouseBonus = p.maritalStatus === 'single' ? 0 : Math.min(3, Math.max(0, Number(p.spouseSubYears) || 0));
+      const subScore = Math.min(17, mySubScore + spouseBonus);
+
+      // 총점 (유주택자는 가점제 지원 불가하므로 0점 처리)
+      const gajeomEligible = Boolean(p.isHomeless && !p.recentWin);
+      const rawSum = homelessScore + depScore + subScore;
+      const totalScore = p.isHomeless ? rawSum : 0;
+
+      // 특별공급 가능 트랙
+      const minorChildrenWithFetus = childrenCount + (Number(p.fetusCount) || 0);
+      const specialTracks = {
+        firstHome: Boolean(p.isHomeless && p.firstHome && p.incomeTax5y && subMonthsEst >= 6),
+        newborn: Boolean(p.isHomeless && p.hasNewborn && subMonthsEst >= 6),
+        newlywed: Boolean(p.isHomeless && p.maritalStatus === 'newlywed' && subMonthsEst >= 6),
+        multichild: Boolean(p.isHomeless && minorChildrenWithFetus >= 2 && subMonthsEst >= 6),
+        oldParent: Boolean(p.isHomeless && p.oldParent && p.isHead && subMonthsEst >= 6),
+        agencyRec: Boolean(p.isHomeless && p.agencyRec),
+      };
+
+      return {
+        homelessScore,
+        homelessReason,
+        spouseCount,
+        parentsInput,
+        recognizedParents,
+        childrenCount,
+        totalDependents,
+        depScore,
+        mySubScore,
+        spouseBonus,
+        subScore,
+        subMonthsEst,
+        rawSum,
+        totalScore,
+        gajeomEligible,
+        specialTracks
+      };
+    }
+
+    /**
+     * [헤더 우측 2P 점수 배지 실시간 갱신]
+     */
+    function updateHeaderScorePill() {
+      const pill = document.getElementById('nav-score-pill');
+      const mPill = document.getElementById('mnav-score-pill');
+      const sc = calculateSubscriptionScores(state.profile);
+      const txt = !state.profile.isHomeless ? '유주택' : `${sc.totalScore}점`;
+      const toneCls = !state.profile.isHomeless
+        ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
+        : sc.totalScore >= 65
+          ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
+          : sc.totalScore >= 45
+            ? 'bg-sky-400/20 text-sky-300 border border-sky-400/30'
+            : 'bg-slate-700 text-slate-200 border border-slate-600';
+      const isProfileActive = state.currentPage === 'profile';
+      if (pill) {
+        pill.textContent = txt;
+        pill.className = isProfileActive
+          ? 'inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums bg-slate-950/20 text-slate-950 border border-slate-950/20'
+          : `inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums ${toneCls}`;
+      }
+      if (mPill) {
+        mPill.textContent = txt;
+        mPill.className = isProfileActive
+          ? 'not-italic text-[9px] px-1 rounded tabular-nums bg-slate-950/20 text-slate-950'
+          : `not-italic text-[9px] px-1 rounded tabular-nums ${toneCls}`;
+      }
+    }
