@@ -22,6 +22,7 @@
     let leafletMarkerLayer = null;
     let leafletInfraLayer = null;
     let activeLocationAnalysis = null; // { annId, info }
+    let activeMapPanelTab = 'location'; // 'location' | 'summary'
     let mapResizeObserver = null;
     let mapTileErrorCount = 0;
 
@@ -410,6 +411,7 @@
               <div class="flex flex-wrap items-center gap-1">
                 <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${typeCls}">${typeLabel}</span>
                 <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${cashCls}">${cr.badgeText}</span>
+                ${buildCoordPrecisionBadge(getAnnouncementCoord(ann))}
               </div>
               <div class="text-xs sm:text-sm font-black text-white truncate">${escapeHtml(ann.name)}</div>
               <div class="text-[11px] text-slate-300 truncate">${escapeHtml(ann.district)}</div>
@@ -495,6 +497,7 @@
           const apt = buildLocationAptPayload(ann, coord);
           const info = PassHomeLocation.analyze(apt);
           activeLocationAnalysis = { annId: ann.id, info };
+          activeMapPanelTab = 'location';
         } catch (err) {
           console.warn('입지가치 분석 실패:', err);
           activeLocationAnalysis = null;
@@ -768,7 +771,12 @@
     function clearLocationOverlay() {
       if (leafletInfraLayer) leafletInfraLayer.clearLayers();
       activeLocationAnalysis = null;
-      document.querySelectorAll('.ph-location-analysis-slot').forEach(el => el.remove());
+      document.querySelectorAll('.ph-location-tabbar, .ph-location-analysis-slot').forEach(el => el.remove());
+      ['desktop-panel-body', 'mobile-sheet-body'].forEach(id => {
+        const body = document.getElementById(id);
+        if (!body) return;
+        Array.from(body.children).forEach(ch => ch.classList.remove('ph-loc-tab-hidden', 'hidden'));
+      });
     }
 
     function createInfraMarkerIcon(emoji, label, tone, hasWarningDot = false) {
@@ -1037,8 +1045,69 @@
       `;
     }
 
+    function buildCoordPrecisionBadge(coord) {
+      const src = coord && coord.source;
+      if (!src) return '';
+      if (src === 'manual' || src === 'kakao_addr') {
+        return '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded border border-emerald-400/35 bg-emerald-500/15 text-emerald-300" title="실제 주소 기반 정밀 좌표">정밀위치</span>';
+      }
+      if (src === 'kakao_kw') {
+        return '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded border border-blue-400/35 bg-blue-500/15 text-blue-300" title="카카오 장소 키워드 좌표">단지위치</span>';
+      }
+      if (src === 'kakao_dong') {
+        return '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded border border-amber-400/35 bg-amber-500/15 text-amber-300" title="신설 택지 등으로 행정동 중심 표시">동중심</span>';
+      }
+      if (src === 'fallback_district' || src === 'fallback_region') {
+        return '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded border border-rose-400/35 bg-rose-500/15 text-rose-300" title="API 폴백 기준 위치(시군구 중심)">참고위치</span>';
+      }
+      return '';
+    }
+
+    function setMapPanelTab(tabName) {
+      activeMapPanelTab = tabName === 'summary' ? 'summary' : 'location';
+      applyMapPanelTabVisibility();
+    }
+
+    function applyMapPanelTabVisibility() {
+      ['desktop-panel-body', 'mobile-sheet-body'].forEach(containerId => {
+        const body = document.getElementById(containerId);
+        if (!body) return;
+        const tabBar = body.querySelector('.ph-location-tabbar');
+        const locSlot = body.querySelector('.ph-location-analysis-slot');
+        if (!tabBar || !locSlot) return;
+
+        const isLoc = activeMapPanelTab === 'location';
+        locSlot.classList.toggle('hidden', !isLoc);
+
+        Array.from(body.children).forEach((ch, idx) => {
+          if (idx === 0 || ch === tabBar || ch === locSlot) return;
+          if (isLoc) {
+            ch.classList.add('hidden', 'ph-loc-tab-hidden');
+          } else {
+            ch.classList.remove('hidden', 'ph-loc-tab-hidden');
+          }
+        });
+
+        const btnLoc = tabBar.querySelector('[data-ph-tab="location"]');
+        const btnSum = tabBar.querySelector('[data-ph-tab="summary"]');
+        const onCls = 'flex-1 py-2 px-2.5 rounded-lg text-xs font-extrabold transition bg-emerald-600 text-white shadow-xs';
+        const offCls = 'flex-1 py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+        if (btnLoc) btnLoc.className = isLoc ? onCls : offCls;
+        if (btnSum) btnSum.className = !isLoc ? onCls : offCls;
+      });
+    }
+
     function injectLocationPanelIntoSidebars() {
-      document.querySelectorAll('.ph-location-analysis-slot').forEach(el => el.remove());
+      document.querySelectorAll('.ph-location-tabbar, .ph-location-analysis-slot').forEach(el => el.remove());
+      ['desktop-panel-body', 'mobile-sheet-body'].forEach(id => {
+        const body = document.getElementById(id);
+        if (!body) return;
+        Array.from(body.children).forEach(ch => {
+          if (ch.classList.contains('ph-loc-tab-hidden')) {
+            ch.classList.remove('hidden', 'ph-loc-tab-hidden');
+          }
+        });
+      });
 
       if (current1PView !== 'map') return;
       if (!activeLocationAnalysis || activeLocationAnalysis.annId !== state.selectedAnnouncementId) return;
@@ -1047,42 +1116,82 @@
       const info = activeLocationAnalysis.info;
       const cnt = countLocationFacilities(info);
       const panelInnerHtml = PassHomeLocation.renderPanelHTML(info);
+      const annIdSafe = escapeHtml(activeLocationAnalysis.annId);
+
+      const tabBarHtml = `
+        <div class="ph-location-tabbar flex items-center gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-700/80">
+          <button type="button" data-ph-tab="location" onclick="setMapPanelTab('location')" class="flex-1 py-2 px-2.5 rounded-lg text-xs font-extrabold transition">
+            📍 입지가치 분석
+          </button>
+          <button type="button" data-ph-tab="summary" onclick="setMapPanelTab('summary')" class="flex-1 py-2 px-2.5 rounded-lg text-xs font-bold transition">
+            📋 청약 요약 · 일정
+          </button>
+        </div>
+      `;
+
+      const emptyInfraNotice = (cnt.c1k === 0 && cnt.apts === 0 && cnt.c3k === 0)
+        ? `<div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-2.5 text-[11px] text-amber-200 leading-relaxed">
+             이 단지의 반경 내 시설 데이터가 아직 비어 있습니다. GitHub Actions 갱신 로그에서 카카오맵 API 활성화(ON) 상태를 확인해 주세요.
+           </div>`
+        : '';
+
       const slotHtml = `
-        <div class="ph-location-analysis-slot space-y-2 pt-1">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-[11px] font-extrabold text-slate-700">📍 반경 입지가치 분석 (500m · 1km · 3km)</div>
-            <span class="text-[10px] font-bold text-slate-400 tabular-nums">인프라 ${cnt.c1k} · 호재 ${cnt.c3k} · 비교 ${cnt.apts}</span>
+        <div class="ph-location-analysis-slot space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-slate-900/70 border border-slate-700/70 px-3 py-2 text-[10.5px] font-bold tabular-nums">
+            <span style="color:#FCA5A5;">● 500m 유의 ${cnt.c500}</span>
+            <span style="color:#93C5FD;">● 1km 인프라 ${cnt.c1k}</span>
+            <span style="color:#C4B5FD;">● 3km 호재 ${cnt.c3k}</span>
+            <span style="color:#6EE7B7;">● 비교단지 ${cnt.apts}</span>
           </div>
+          ${emptyInfraNotice}
           ${panelInnerHtml}
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openPage2ForAnnouncement('${annIdSafe}')" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+              2P 자격 판독
+            </button>
+            <button type="button" onclick="openPage3ForAnnouncement('${annIdSafe}')" class="py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black transition">
+              3P 자금 계산 →
+            </button>
+          </div>
         </div>
       `;
 
       ['desktop-panel-body', 'mobile-sheet-body'].forEach(containerId => {
         const body = document.getElementById(containerId);
-        if (!body) return;
-        const wrap = document.createElement('div');
-        wrap.innerHTML = slotHtml.trim();
-        const node = wrap.firstElementChild;
-        if (!node) return;
-        const anchorChild = body.children[4] || null;
-        if (anchorChild) {
-          body.insertBefore(node, anchorChild);
+        if (!body || body.children.length === 0) return;
+
+        const tabWrap = document.createElement('div');
+        tabWrap.innerHTML = tabBarHtml.trim();
+        const tabNode = tabWrap.firstElementChild;
+
+        const slotWrap = document.createElement('div');
+        slotWrap.innerHTML = slotHtml.trim();
+        const slotNode = slotWrap.firstElementChild;
+
+        const insertBeforeTarget = body.children[1] || null;
+        if (insertBeforeTarget) {
+          body.insertBefore(slotNode, insertBeforeTarget);
+          body.insertBefore(tabNode, slotNode);
         } else {
-          body.appendChild(node);
+          body.appendChild(tabNode);
+          body.appendChild(slotNode);
         }
       });
+
+      applyMapPanelTabVisibility();
     }
 
     function scrollToLocationAnalysisPanel() {
+      setMapPanelTab('location');
       if (window.innerWidth < 1024) {
         if (typeof openMobileSheet === 'function') openMobileSheet();
         setTimeout(() => {
-          const el = document.querySelector('#mobile-sheet-body .ph-location-analysis-slot');
+          const el = document.querySelector('#mobile-sheet-body .ph-location-tabbar');
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 120);
       } else {
-        const el = document.querySelector('#desktop-panel-body .ph-location-analysis-slot');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const body = document.getElementById('desktop-panel-body');
+        if (body) body.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
