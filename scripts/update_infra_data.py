@@ -22,11 +22,19 @@ import math
 import os
 import re
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
+
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
+except Exception:
+    pass
 
 KST = timezone(timedelta(hours=9))
 NOW_KST = datetime.now(KST)
@@ -36,6 +44,14 @@ LIVE_DATA_PATH = os.environ.get("PASSHOME_LIVE_PATH", "live_data.js")
 INFRA_DATA_PATH = os.environ.get("PASSHOME_INFRA_PATH", "infra_data.js")
 DATA_GO_KR_KEY = os.environ.get("DATA_GO_KR_API_KEY", "").strip()
 KAKAO_REST_KEY = os.environ.get("KAKAO_REST_API_KEY", "").strip()
+MAX_NEW_PER_RUN = int(os.environ.get("PASSHOME_INFRA_MAX_NEW", "30"))
+INFRA_WORKERS = int(os.environ.get("PASSHOME_INFRA_WORKERS", "3"))
+
+_lock = threading.Lock()
+_kakao_fail_streak = 0
+_kakao_disabled = False
+_rtms_fail_count = 0
+_rtms_disabled = False
 
 # 수도권 3대 업무지구 기준 좌표
 CBD_TARGETS = {
@@ -295,23 +311,31 @@ def estimate_capital_cbd(sido: str, lat: float, lng: float):
 # 3. 카카오 로컬 REST API 헬퍼
 # ---------------------------------------------------------------------
 def kakao_get(endpoint: str, params: dict) -> dict:
-    if not KAKAO_REST_KEY:
+    global _kakao_fail_streak, _kakao_disabled
+    if not KAKAO_REST_KEY or _kakao_disabled:
         return {}
     url = f"https://dapi.kakao.com/v2/local/{endpoint}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(
         url,
         headers={
             "Authorization": f"KakaoAK {KAKAO_REST_KEY}",
-            "User-Agent": "PassHomeInfraUpdater/1.0",
+            "User-Agent": "PassHomeInfraUpdater/2.0",
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=6) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
-        time.sleep(0.06)
+        with _lock:
+            _kakao_fail_streak = 0
+        time.sleep(0.04)
         return json.loads(raw)
     except Exception as e:
-        print(f"  [카카오 API 경고] {endpoint} ({params.get('query') or params.get('category_group_code')}): {e}")
+        with _lock:
+            _kakao_fail_streak += 1
+            streak = _kakao_fail_streak
+            if streak >= 6 and not _kakao_disabled:
+                _kakao_disabled = True
+                print(f"  [서킷브레이커] 카카오 로컬 API 연속 {streak}회 실패({e}) — 남은 조회를 건너뜁니다.", flush=True)
         return {}
 
 
@@ -386,12 +410,17 @@ _rtms_cache: dict[tuple[str, str], dict] = {}
 
 def fetch_rtms_by_lawd(lawd_cd: str) -> dict:
     """특정 시군구(5자리 코드)의 최근 3개월 매매/전세 단지별 최신 실거래가(전용 75~90㎡ 우선) 캐시 조회."""
+    global _rtms_fail_count, _rtms_disabled
     cache_key = (lawd_cd, NOW_KST.strftime("%Y%m"))
-    if cache_key in _rtms_cache:
-        return _rtms_cache[cache_key]
+    with _lock:
+        if cache_key in _rtms_cache:
+            return _rtms_cache[cache_key]
+        if _rtms_disabled:
+            return {"sale": {}, "jeonse": {}}
     result = {"sale": {}, "jeonse": {}}
     if not DATA_GO_KR_KEY or not lawd_cd:
-        _rtms_cache[cache_key] = result
+        with _lock:
+            _rtms_cache[cache_key] = result
         return result
 
     key = urllib.parse.unquote(DATA_GO_KR_KEY)
@@ -418,9 +447,11 @@ def fetch_rtms_by_lawd(lawd_cd: str) -> dict:
                 "numOfRows": "300",
                 "pageNo": "1",
             })
+            if _rtms_disabled:
+                break
             try:
-                req = urllib.request.Request(f"{base_url}?{params}", headers={"User-Agent": "PassHomeInfraUpdater/1.0"})
-                with urllib.request.urlopen(req, timeout=10) as resp:
+                req = urllib.request.Request(f"{base_url}?{params}", headers={"User-Agent": "PassHomeInfraUpdater/2.0"})
+                with urllib.request.urlopen(req, timeout=6) as resp:
                     xml_text = resp.read().decode("utf-8", errors="replace")
                 root = ET.fromstring(xml_text)
                 for item in root.findall(".//item"):
@@ -449,11 +480,17 @@ def fetch_rtms_by_lawd(lawd_cd: str) -> dict:
                     norm_nm = re.sub(r"\s+", "", apt_nm)
                     if norm_nm not in result[kind]:
                         result[kind][norm_nm] = {"price": amt, "build_year": build_yr or None}
-            except Exception:
-                # API 미신청(401/403) 또는 타임아웃 시 해당 엔드포인트 조용히 건너뜀
+            except Exception as e:
+                # API 미신청(401/403) 또는 해외 지연 타임아웃 시 즉시 차단해 지연 방지
+                with _lock:
+                    _rtms_fail_count += 1
+                    if _rtms_fail_count >= 2 and not _rtms_disabled:
+                        _rtms_disabled = True
+                        print(f"  [안내] 국토부 실거래가 API 응답 없음/미신청({e}) — 실거래가 조회를 생략하고 빠르게 진행합니다.", flush=True)
                 break
 
-    _rtms_cache[cache_key] = result
+    with _lock:
+        _rtms_cache[cache_key] = result
     return result
 
 
@@ -875,30 +912,46 @@ def main():
         print("[완료] 새로 추가된 분양 공고가 없어 infra_data.js 변경을 건너뜁니다.")
         sys.exit(0)
 
+    if len(targets) > MAX_NEW_PER_RUN:
+        print(f"  [안내] 1회 최대 {MAX_NEW_PER_RUN}건까지 우선 처리하고 나머지는 다음 주기에서 이어서 분석합니다.", flush=True)
+        targets = targets[:MAX_NEW_PER_RUN]
+
+    t_start = time.monotonic()
     added = 0
-    for ann in targets:
+    layers_snapshot = dict(layers)
+
+    def _run_one(ann):
         aid = ann["id"]
         coord = coords.get(aid)
         if not coord or coord.get("lat") is None or coord.get("lng") is None:
-            print(f"  [건너뜀] {aid} ({ann.get('name')}): 좌표 없음")
-            continue
-        try:
-            ov = analyze_single_announcement(ann, coord, layers, transit_catalog)
-            sub_overlays[aid] = ov
-            merge_new_layers(layers, ov)
-            r1 = ov["radius_1km"]
-            c1 = (
-                len(r1["subways"]) + len(r1["elementary"]) + len(r1["middle"])
-                + len(r1["academies"]["large"]) + len(r1["academies"]["small"])
-                + len(r1["marts"]) + len(r1["department_stores"]) + len(r1["hospitals"])
-                + len(r1["large_parks"]) + len(r1["caution_single"])
-            )
-            c3 = len(ov["radius_3km"]["transit_projects"])
-            apts = len(ov["nearby_apts"])
-            print(f"  [완료] {aid} · {ann.get('name')} -> 1km 인프라 {c1}, 3km 호재 {c3}, 비교단지 {apts}")
-            added += 1
-        except Exception as e:
-            print(f"  [오류] {aid} ({ann.get('name')}) 분석 실패(건너뜀): {e}")
+            return aid, ann.get("name"), None, "좌표 없음"
+        ov = analyze_single_announcement(ann, coord, layers_snapshot, transit_catalog)
+        return aid, ann.get("name"), ov, None
+
+    with ThreadPoolExecutor(max_workers=INFRA_WORKERS) as ex:
+        futs = [ex.submit(_run_one, ann) for ann in targets]
+        for fut in as_completed(futs):
+            try:
+                aid, aname, ov, skip_reason = fut.result()
+                if skip_reason:
+                    print(f"  [건너뜀] {aid} ({aname}): {skip_reason}", flush=True)
+                    continue
+                sub_overlays[aid] = ov
+                merge_new_layers(layers, ov)
+                r1 = ov["radius_1km"]
+                c1 = (
+                    len(r1["subways"]) + len(r1["elementary"]) + len(r1["middle"])
+                    + len(r1["academies"]["large"]) + len(r1["academies"]["small"])
+                    + len(r1["marts"]) + len(r1["department_stores"]) + len(r1["hospitals"])
+                    + len(r1["large_parks"]) + len(r1["caution_single"])
+                )
+                c3 = len(ov["radius_3km"]["transit_projects"])
+                apts = len(ov["nearby_apts"])
+                print(f"  [완료] {aid} · {aname} -> 1km 인프라 {c1}, 3km 호재 {c3}, 비교단지 {apts}", flush=True)
+                added += 1
+            except Exception as e:
+                print(f"  [오류] 항목 분석 실패(건너뜀): {e}", flush=True)
+    print(f"  -> 입지가치 분석 소요: {time.monotonic() - t_start:.1f}초", flush=True)
 
     if added == 0:
         print("[보호장치] 신규 반영된 단지가 0건이므로 기존 infra_data.js를 보존합니다.")
