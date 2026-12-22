@@ -1,0 +1,48 @@
+name: 패스홈 공고·입지가치 3일 자동 갱신
+
+on:
+  schedule:
+    # 3일마다 한국시간(KST) 오전 06:00 자동 실행 (UTC 21:00)
+    - cron: '0 21 */3 * *'
+  # GitHub Actions 탭에서 [Run workflow] 버튼으로 언제든 수동 실행 가능
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-announcements:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 설정
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 1단계 — 청약홈·LH 최신 공고 수집 및 live_data.js 갱신
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        run: python scripts/update_announcements.py
+
+      - name: 2단계 — 신규 분양 단지 입지가치 분석 및 infra_data.js 증분 갱신
+        continue-on-error: true
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        run: python scripts/update_infra_data.py
+
+      - name: 변경 사항이 있으면 자동 커밋 & 푸시 (GitHub Pages 자동 반영)
+        run: |
+          git config user.name "PassHome Bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ -z "$(git status --porcelain live_data.js infra_data.js)" ]; then
+            echo "변경된 공고·입지 데이터가 없어 커밋을 건너뜁니다."
+          else
+            git add live_data.js infra_data.js
+            git commit -m "chore: 청약홈·LH 공고 및 입지가치 자동 갱신 ($(TZ=Asia/Seoul date +'%Y-%m-%d'))"
+            git push
+          fi
