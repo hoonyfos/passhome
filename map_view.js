@@ -13,10 +13,10 @@
      */
     const CARTO_API_KEY = '';
 
-    const MAP_STYLE_STORAGE_KEY = 'passhome_map_style_v1';
+    const MAP_STYLE_STORAGE_KEY = 'passhome_map_style_v2';
     let current1PView = 'calendar'; // 'calendar' | 'map'
     let activeMapFocus = 'all';     // 'all' | 'seoul' | 'metro_non_seoul' | 'incheon' | 'busan' | 'ulsan' | 'daejeon_sejong' | 'daegu' | 'gwangju' | 'etc'
-    let activeMapStyle = 'dark';    // 'dark' | 'voyager' | 'satellite'
+    let activeMapStyle = 'voyager'; // 기본값: 모던 ('voyager' | 'dark' | 'satellite')
     let leafletMap = null;
     let leafletTileLayer = null;
     let leafletMarkerLayer = null;
@@ -34,25 +34,21 @@
         if (hasCartoKey) {
           return {
             label: '다크',
+            tileFilter: '',
             layers: [{
               url: `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${keyParam}`,
-              options: { subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }
+              options: { subdomains: 'abcd', maxNativeZoom: 19, maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }
             }]
           };
         }
-        // API 키 불필요 · 워터마크 없는 네이티브 다크 캔버스 + 지명 라벨 오버레이
+        // API 키 불필요 · 한국 전역 줌 19까지 선명한 OpenStreetMap 다크 필터
         return {
           label: '다크',
-          layers: [
-            {
-              url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-              options: { maxZoom: 16, attribution: '&copy; Esri Dark Gray Canvas' }
-            },
-            {
-              url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-              options: { maxZoom: 16, opacity: 0.92 }
-            }
-          ]
+          tileFilter: 'invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%)',
+          layers: [{
+            url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: { maxNativeZoom: 19, maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }
+          }]
         };
       }
 
@@ -60,32 +56,35 @@
         if (hasCartoKey) {
           return {
             label: '모던',
+            tileFilter: '',
             layers: [{
               url: `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${keyParam}`,
-              options: { subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }
+              options: { subdomains: 'abcd', maxNativeZoom: 19, maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }
             }]
           };
         }
-        // API 키 불필요 · 깔끔한 주간 스트리트 지도
+        // API 키 불필요 · 한국 전역 한글 도로·아파트·지하철 줌 19까지 끊김 없는 OpenStreetMap 모던
         return {
           label: '모던',
+          tileFilter: '',
           layers: [{
-            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-            options: { maxZoom: 18, attribution: '&copy; Esri World Street Map' }
+            url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: { maxNativeZoom: 19, maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }
           }]
         };
       }
 
       return {
         label: '위성',
+        tileFilter: '',
         layers: [
           {
             url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-            options: { maxZoom: 18, attribution: '&copy; Esri World Imagery' }
+            options: { maxNativeZoom: 17, maxZoom: 19, attribution: '&copy; Esri World Imagery' }
           },
           {
             url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-            options: { maxZoom: 18, opacity: 0.85 }
+            options: { maxNativeZoom: 14, maxZoom: 19, opacity: 0.85 }
           }
         ]
       };
@@ -217,9 +216,11 @@
         const saved = localStorage.getItem(MAP_STYLE_STORAGE_KEY);
         if (saved && ['dark', 'voyager', 'satellite'].includes(saved)) {
           activeMapStyle = saved;
+        } else {
+          activeMapStyle = 'voyager';
         }
       } catch (err) {
-        activeMapStyle = 'dark';
+        activeMapStyle = 'voyager';
       }
     }
 
@@ -262,6 +263,10 @@
         tl.addTo(group);
       });
       leafletTileLayer = group.addTo(leafletMap);
+      const tilePane = leafletMap.getPane && leafletMap.getPane('tilePane');
+      if (tilePane) {
+        tilePane.style.filter = cfg.tileFilter || '';
+      }
       updateMapStyleButtons();
     }
 
