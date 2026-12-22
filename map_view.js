@@ -11,7 +11,7 @@
      * - 더 선명한 CARTO 레티나 지도를 원하시면 https://carto.com/basemaps/apikey/ 에서
      *   이메일로 무료 키(월 500만 건 무료)를 받아 아래 따옴표 안에 붙여넣으세요.
      */
-    const CARTO_API_KEY = '30e0383c9b55f360ea278ff493b6acfc';
+    const CARTO_API_KEY = '';
 
     const MAP_STYLE_STORAGE_KEY = 'passhome_map_style_v1';
     let current1PView = 'calendar'; // 'calendar' | 'map'
