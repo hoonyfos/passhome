@@ -44,12 +44,13 @@ LIVE_DATA_PATH = os.environ.get("PASSHOME_LIVE_PATH", "live_data.js")
 INFRA_DATA_PATH = os.environ.get("PASSHOME_INFRA_PATH", "infra_data.js")
 DATA_GO_KR_KEY = os.environ.get("DATA_GO_KR_API_KEY", "").strip()
 KAKAO_REST_KEY = os.environ.get("KAKAO_REST_API_KEY", "").strip()
-MAX_NEW_PER_RUN = int(os.environ.get("PASSHOME_INFRA_MAX_NEW", "30"))
-INFRA_WORKERS = int(os.environ.get("PASSHOME_INFRA_WORKERS", "3"))
+MAX_NEW_PER_RUN = int(os.environ.get("PASSHOME_INFRA_MAX_NEW", "60"))
+INFRA_WORKERS = int(os.environ.get("PASSHOME_INFRA_WORKERS", "4"))
 
 _lock = threading.Lock()
 _kakao_fail_streak = 0
 _kakao_disabled = False
+_kakao_err_logged = False
 _rtms_fail_count = 0
 _rtms_disabled = False
 
@@ -311,7 +312,7 @@ def estimate_capital_cbd(sido: str, lat: float, lng: float):
 # 3. 카카오 로컬 REST API 헬퍼
 # ---------------------------------------------------------------------
 def kakao_get(endpoint: str, params: dict) -> dict:
-    global _kakao_fail_streak, _kakao_disabled
+    global _kakao_fail_streak, _kakao_disabled, _kakao_err_logged
     if not KAKAO_REST_KEY or _kakao_disabled:
         return {}
     url = f"https://dapi.kakao.com/v2/local/{endpoint}?{urllib.parse.urlencode(params)}"
@@ -319,7 +320,7 @@ def kakao_get(endpoint: str, params: dict) -> dict:
         url,
         headers={
             "Authorization": f"KakaoAK {KAKAO_REST_KEY}",
-            "User-Agent": "PassHomeInfraUpdater/2.0",
+            "User-Agent": "PassHomeInfraUpdater/3.0",
         },
     )
     try:
@@ -327,15 +328,27 @@ def kakao_get(endpoint: str, params: dict) -> dict:
             raw = resp.read().decode("utf-8", errors="replace")
         with _lock:
             _kakao_fail_streak = 0
-        time.sleep(0.04)
+        time.sleep(0.03)
         return json.loads(raw)
     except Exception as e:
+        err_msg = str(e)
+        if hasattr(e, "read"):
+            try:
+                err_msg = f"{e} | {e.read().decode('utf-8', errors='replace')[:160]}"
+            except Exception:
+                pass
         with _lock:
+            if not _kakao_err_logged:
+                _kakao_err_logged = True
+                hint = ""
+                if "403" in err_msg or "401" in err_msg:
+                    hint = " → 카카오 디벨로퍼스 [내 애플리케이션 > 제품 설정 > 카카오맵 > 활성화 ON] 및 REST API 키를 확인하세요!"
+                print(f"  [카카오 API 오류 진단] {endpoint}: {err_msg}{hint}", flush=True)
             _kakao_fail_streak += 1
             streak = _kakao_fail_streak
             if streak >= 6 and not _kakao_disabled:
                 _kakao_disabled = True
-                print(f"  [서킷브레이커] 카카오 로컬 API 연속 {streak}회 실패({e}) — 남은 조회를 건너뜁니다.", flush=True)
+                print(f"  [서킷브레이커] 카카오 로컬 API 연속 {streak}회 실패 — 남은 조회를 건너뜁니다.", flush=True)
         return {}
 
 
@@ -802,6 +815,9 @@ def analyze_single_announcement(ann: dict, coord: dict, existing_layers: dict, t
     return {
         "apt_id": ann["id"],
         "apt_name": ann.get("name", ""),
+        "center_lat": round(lat, 5),
+        "center_lng": round(lng, 5),
+        "coord_source": coord.get("source") or "unknown",
         "sido": sido,
         "sigungu": sigungu,
         "dong": dong,
@@ -897,10 +913,35 @@ def main():
         if (tp["line"], tp["station"]) not in existing_tr_keys:
             transit_catalog.append(tp)
 
-    targets = [
-        ann for ann in announcements
-        if ann.get("id") and (args.force or ann["id"] not in sub_overlays)
-    ]
+    def needs_reanalyze(ann_item: dict) -> bool:
+        aid = ann_item.get("id")
+        if not aid:
+            return False
+        if args.force or aid not in sub_overlays:
+            return True
+        prev = sub_overlays[aid]
+        new_c = coords.get(aid)
+        # 1) 좌표가 150m 이상 보정·이동된 경우 자동 재분석
+        if new_c and new_c.get("lat") is not None and new_c.get("lng") is not None:
+            plat = prev.get("center_lat")
+            plng = prev.get("center_lng")
+            if plat is None or plng is None:
+                return True
+            if haversine_m(float(plat), float(plng), float(new_c["lat"]), float(new_c["lng"])) >= 150:
+                return True
+        # 2) 이전에 API 실패 등으로 1km 인프라와 비교단지가 모두 0건으로 비어 있는 경우 재시도
+        r1 = prev.get("radius_1km") or {}
+        c1 = (
+            len(r1.get("subways") or []) + len(r1.get("elementary") or []) + len(r1.get("middle") or [])
+            + len((r1.get("academies") or {}).get("large") or []) + len((r1.get("academies") or {}).get("small") or [])
+            + len(r1.get("marts") or []) + len(r1.get("department_stores") or [])
+            + len(r1.get("hospitals") or []) + len(r1.get("large_parks") or [])
+        )
+        if KAKAO_REST_KEY and c1 == 0 and len(prev.get("nearby_apts") or []) == 0:
+            return True
+        return False
+
+    targets = [ann for ann in announcements if needs_reanalyze(ann)]
 
     print(
         f"=== 패스홈 입지가치 증분 갱신 시작 ({UPDATED_AT_STR} KST) ===\n"

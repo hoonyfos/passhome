@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """
 =====================================================================
-패스홈(PASS HOME) 3일 자동 공고 갱신 파이프라인 (v2 — 병렬 고속화 · 실시간 로그)
+패스홈(PASS HOME) 3일 자동 공고 갱신 파이프라인 (v3 — 4단계 정밀 지오코딩 · 실시간 로그)
 - 수집 대상 1: 공공데이터포털 [한국부동산원 청약홈 분양정보 조회 서비스]
-  * APT 분양정보 상세조회 (getAPTLttotPblancDetail)
-  * APT 주택형별 분양가/세대수 (getAPTLttotPblancMdl)
-  * APT 무순위/잔여세대 상세조회 (getRemndrLttotPblancDetail)
-  * APT 무순위 주택형별 조회 (getRemndrLttotPblancMdl)
+  * APT 분양정보 상세조회 / 주택형별 분양가 / 무순위 상세 / 무순위 주택형별
 - 수집 대상 2: 공공데이터포털 [LH 분양임대공고문 조회 서비스]
   * 행복주택 · 국민임대 · 통합공공임대 · 장기전세 · 영구임대 공고
-- 개선 사항:
-  * ThreadPoolExecutor 병렬 호출로 실행 시간 대폭 단축 (수 분 → 20~60초)
-  * 실시간 로그 출력(flush) + API 오류/타임아웃 연속 발생 시 자동 차단(Circuit Breaker)
-- 출력 결과: 저장소 루트의 live_data.js 자동 덮어쓰기
+- 좌표 정확도 개선 (v3):
+  0순위: scripts/manual_coords.json 수동 확정 좌표 (존재 시 최우선)
+  1순위: 주소 정제(외 N필지·일원·블록 제거 + 괄호 지번 추출) → 카카오 주소 검색 API
+  2순위: 카카오 키워드 검색 API (단지명 / 지구+블록명, 모델하우스·견본주택·홍보관 자동 제외 + 시/도 검증)
+  3순위: 행정동(시도+시군구+읍면동) 중심 카카오 주소 검색
+  4순위: (시/도, 시/군/구) 튜플 정밀 폴백 (인천 서구 vs 대전 서구 vs 부산 서구 등 동명 구 충돌 완전 제거)
 - 외부 패키지 설치(pip install) 불필요 — Python 3 표준 라이브러리만 사용!
 =====================================================================
 """
@@ -48,12 +47,21 @@ SINCE_STR = (NOW_KST - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
 SINCE_COMPACT = SINCE_STR.replace("-", "")
 TODAY_COMPACT = TODAY_STR.replace("-", "")
 OUTPUT_PATH = os.environ.get("PASSHOME_OUTPUT_PATH", "live_data.js")
+MANUAL_COORDS_PATH = os.environ.get("PASSHOME_MANUAL_COORDS", "scripts/manual_coords.json")
 MAX_WORKERS = int(os.environ.get("PASSHOME_MAX_WORKERS", "6"))
 
-# 연속 타임아웃/실패 시 불필요한 대기를 막는 서킷 브레이커 상태
+# 연속 타임아웃/실패 시 불필요한 대기를 막는 서킷 브레이커 + 첫 에러 진단 출력
 _cb_lock = threading.Lock()
 _cb_failures = {"mdl_apt": 0, "mdl_rem": 0, "kakao": 0}
-CB_LIMIT = 4
+_logged_first_err = set()
+_geo_stats = {"manual": 0, "kakao_addr": 0, "kakao_kw": 0, "kakao_dong": 0, "fallback_district": 0, "fallback_region": 0}
+CB_LIMIT = 5
+
+# 모델하우스·분양홍보관·중개소 제외 필터 (키워드 검색 시 실제 단지 대신 홍보관 핀 찍힘 방지)
+EXCLUDED_PLACE_WORDS = (
+    "모델하우스", "견본주택", "홍보관", "분양사무소", "분양홍보관", "주택전시관",
+    "전시관", "부동산", "공인중개", "중개사무소", "분양상담", "시행사", "조합사무실",
+)
 
 
 def log(msg: str):
@@ -65,16 +73,28 @@ def cb_is_open(name: str) -> bool:
         return _cb_failures.get(name, 0) >= CB_LIMIT
 
 
-def cb_record(name: str, ok: bool):
+def cb_record(name: str, ok: bool, err: Exception | None = None):
     with _cb_lock:
         if ok:
             _cb_failures[name] = 0
         else:
             _cb_failures[name] = _cb_failures.get(name, 0) + 1
+            if err and name not in _logged_first_err:
+                _logged_first_err.add(name)
+                extra = ""
+                if name == "kakao" and ("403" in str(err) or "401" in str(err)):
+                    extra = " → 카카오 디벨로퍼스 [내 애플리케이션 > 제품 설정 > 카카오맵 > 활성화 설정 ON] 및 REST API 키를 확인하세요!"
+                log(f"  [API 오류 진단] '{name}' 실패: {err}{extra}")
             if _cb_failures[name] == CB_LIMIT:
-                log(f"  [서킷브레이커] '{name}' 연속 {CB_LIMIT}회 실패/지연 — 남은 건은 빠르게 폴백 처리합니다.")
+                log(f"  [서킷브레이커] '{name}' 연속 {CB_LIMIT}회 실패/지연 — 남은 건은 폴백 처리합니다.")
 
 
+def record_geo_stat(source: str):
+    with _cb_lock:
+        _geo_stats[source] = _geo_stats.get(source, 0) + 1
+
+
+# 앱 지역 필터 9개 버킷 정규화
 REGION_MAP = {
     "서울": "서울", "서울특별시": "서울",
     "경기": "경기", "경기도": "경기",
@@ -93,44 +113,128 @@ REGION_MAP = {
     "제주": "강원·제주", "제주특별자치도": "강원·제주",
 }
 
-DISTRICT_COORDS = {
-    "강남구": (37.5172, 127.0473, "seoul"), "서초구": (37.4837, 127.0324, "seoul"),
-    "송파구": (37.5145, 127.1059, "seoul"), "강동구": (37.5301, 127.1238, "seoul"),
-    "마포구": (37.5663, 126.9014, "seoul"), "용산구": (37.5326, 126.9905, "seoul"),
-    "성동구": (37.5634, 127.0369, "seoul"), "광진구": (37.5385, 127.0823, "seoul"),
-    "동대문구": (37.5744, 127.0396, "seoul"), "중랑구": (37.6066, 127.0927, "seoul"),
-    "성북구": (37.5894, 127.0167, "seoul"), "노원구": (37.6542, 127.0568, "seoul"),
-    "은평구": (37.6027, 126.9291, "seoul"), "서대문구": (37.5791, 126.9368, "seoul"),
-    "양천구": (37.5169, 126.8664, "seoul"), "강서구": (37.5509, 126.8495, "seoul"),
-    "구로구": (37.4954, 126.8874, "seoul"), "영등포구": (37.5264, 126.8962, "seoul"),
-    "동작구": (37.5124, 126.9393, "seoul"), "관악구": (37.4784, 126.9516, "seoul"),
-    "수원시": (37.2636, 127.0286, "metro_non_seoul"), "성남시": (37.4200, 127.1267, "metro_non_seoul"),
-    "용인시": (37.2411, 127.1776, "metro_non_seoul"), "화성시": (37.1995, 126.8312, "metro_non_seoul"),
-    "평택시": (36.9921, 127.1129, "metro_non_seoul"), "고양시": (37.6584, 126.8320, "metro_non_seoul"),
-    "부천시": (37.5034, 126.7660, "metro_non_seoul"), "안양시": (37.3943, 126.9568, "metro_non_seoul"),
-    "과천시": (37.4292, 126.9876, "metro_non_seoul"), "하남시": (37.5393, 127.2148, "metro_non_seoul"),
-    "남양주시": (37.6360, 127.2165, "metro_non_seoul"), "광명시": (37.4786, 126.8644, "metro_non_seoul"),
-    "시흥시": (37.3800, 126.8030, "metro_non_seoul"), "김포시": (37.6152, 126.7156, "metro_non_seoul"),
-    "파주시": (37.7600, 126.7800, "metro_non_seoul"), "의정부시": (37.7381, 127.0337, "metro_non_seoul"),
-    "광주시": (37.4294, 127.2550, "metro_non_seoul"), "안산시": (37.3219, 126.8309, "metro_non_seoul"),
-    "오산시": (37.1498, 127.0772, "metro_non_seoul"), "구리시": (37.5943, 127.1296, "metro_non_seoul"),
-    "양주시": (37.7853, 127.0458, "metro_non_seoul"), "이천시": (37.2723, 127.4350, "metro_non_seoul"),
-    "연수구": (37.4102, 126.6783, "incheon"), "서구": (37.5454, 126.6760, "incheon"),
-    "미추홀구": (37.4636, 126.6503, "incheon"), "부평구": (37.5074, 126.7219, "incheon"),
-    "남동구": (37.4473, 126.7315, "incheon"), "계양구": (37.5374, 126.7377, "incheon"),
-    "해운대구": (35.1631, 129.1636, "busan"), "수영구": (35.1456, 129.1132, "busan"),
-    "동래구": (35.2049, 129.0837, "busan"), "부산진구": (35.1628, 129.0531, "busan"),
-    "남구": (35.1365, 129.0843, "busan"), "사하구": (35.1045, 128.9748, "busan"),
-    "북구": (35.1972, 128.9903, "busan"), "강서구(부산)": (35.2122, 128.9806, "busan"),
-    "울산": (35.5384, 129.3114, "ulsan"), "울주군": (35.5222, 129.2423, "ulsan"),
-    "양산시": (35.3350, 129.0372, "busan"), "창원시": (35.2280, 128.6811, "busan"),
-    "대전": (36.3504, 127.3845, "daejeon_sejong"), "유성구": (36.3622, 127.3563, "daejeon_sejong"),
+# 17개 시/도 정확 정규화 (동명 시·군·구 충돌 방지용)
+SIDO_FULL_MAP = {
+    "서울": "서울", "서울특별시": "서울",
+    "경기": "경기", "경기도": "경기",
+    "인천": "인천", "인천광역시": "인천",
+    "부산": "부산", "부산광역시": "부산",
+    "대구": "대구", "대구광역시": "대구",
+    "대전": "대전", "대전광역시": "대전",
+    "광주": "광주", "광주광역시": "광주",
+    "울산": "울산", "울산광역시": "울산",
+    "세종": "세종", "세종특별자치시": "세종",
+    "충남": "충남", "충청남도": "충남",
+    "충북": "충북", "충청북도": "충북",
+    "경남": "경남", "경상남도": "경남",
+    "경북": "경북", "경상북도": "경북",
+    "강원": "강원", "강원특별자치도": "강원", "강원도": "강원",
+    "전북": "전북", "전북특별자치도": "전북", "전라북도": "전북",
+    "전남": "전남", "전라남도": "전남",
+    "제주": "제주", "제주특별자치도": "제주",
+}
+
+# (시/도, 시/군/구) 튜플 기반 내장 좌표 — 동명 구(서구/남구/북구/중구/동구/강서구) 충돌 0%
+DISTRICT_COORDS_BY_SIDO = {
+    # 서울
+    ("서울", "강남구"): (37.5172, 127.0473, "seoul"), ("서울", "서초구"): (37.4837, 127.0324, "seoul"),
+    ("서울", "송파구"): (37.5145, 127.1059, "seoul"), ("서울", "강동구"): (37.5301, 127.1238, "seoul"),
+    ("서울", "마포구"): (37.5663, 126.9014, "seoul"), ("서울", "용산구"): (37.5326, 126.9905, "seoul"),
+    ("서울", "성동구"): (37.5634, 127.0369, "seoul"), ("서울", "광진구"): (37.5385, 127.0823, "seoul"),
+    ("서울", "동대문구"): (37.5744, 127.0396, "seoul"), ("서울", "중랑구"): (37.6066, 127.0927, "seoul"),
+    ("서울", "성북구"): (37.5894, 127.0167, "seoul"), ("서울", "강북구"): (37.6396, 127.0257, "seoul"),
+    ("서울", "도봉구"): (37.6688, 127.0471, "seoul"), ("서울", "노원구"): (37.6542, 127.0568, "seoul"),
+    ("서울", "은평구"): (37.6027, 126.9291, "seoul"), ("서울", "서대문구"): (37.5791, 126.9368, "seoul"),
+    ("서울", "양천구"): (37.5169, 126.8664, "seoul"), ("서울", "강서구"): (37.5509, 126.8495, "seoul"),
+    ("서울", "구로구"): (37.4954, 126.8874, "seoul"), ("서울", "금천구"): (37.4569, 126.8955, "seoul"),
+    ("서울", "영등포구"): (37.5264, 126.8962, "seoul"), ("서울", "동작구"): (37.5124, 126.9393, "seoul"),
+    ("서울", "관악구"): (37.4784, 126.9516, "seoul"), ("서울", "종로구"): (37.5730, 126.9794, "seoul"),
+    ("서울", "중구"): (37.5641, 126.9979, "seoul"),
+    # 경기
+    ("경기", "수원시"): (37.2636, 127.0286, "metro_non_seoul"), ("경기", "성남시"): (37.4200, 127.1267, "metro_non_seoul"),
+    ("경기", "용인시"): (37.2411, 127.1776, "metro_non_seoul"), ("경기", "화성시"): (37.1995, 126.8312, "metro_non_seoul"),
+    ("경기", "평택시"): (36.9921, 127.1129, "metro_non_seoul"), ("경기", "고양시"): (37.6584, 126.8320, "metro_non_seoul"),
+    ("경기", "부천시"): (37.5034, 126.7660, "metro_non_seoul"), ("경기", "안양시"): (37.3943, 126.9568, "metro_non_seoul"),
+    ("경기", "과천시"): (37.4292, 126.9876, "metro_non_seoul"), ("경기", "하남시"): (37.5393, 127.2148, "metro_non_seoul"),
+    ("경기", "남양주시"): (37.6360, 127.2165, "metro_non_seoul"), ("경기", "광명시"): (37.4786, 126.8644, "metro_non_seoul"),
+    ("경기", "시흥시"): (37.3800, 126.8030, "metro_non_seoul"), ("경기", "김포시"): (37.6152, 126.7156, "metro_non_seoul"),
+    ("경기", "파주시"): (37.7600, 126.7800, "metro_non_seoul"), ("경기", "의정부시"): (37.7381, 127.0337, "metro_non_seoul"),
+    ("경기", "광주시"): (37.4294, 127.2550, "metro_non_seoul"), ("경기", "안산시"): (37.3219, 126.8309, "metro_non_seoul"),
+    ("경기", "오산시"): (37.1498, 127.0772, "metro_non_seoul"), ("경기", "구리시"): (37.5943, 127.1296, "metro_non_seoul"),
+    ("경기", "양주시"): (37.7853, 127.0458, "metro_non_seoul"), ("경기", "이천시"): (37.2723, 127.4350, "metro_non_seoul"),
+    ("경기", "군포시"): (37.3617, 126.9352, "metro_non_seoul"), ("경기", "의왕시"): (37.3449, 126.9683, "metro_non_seoul"),
+    ("경기", "안성시"): (37.0079, 127.2797, "metro_non_seoul"), ("경기", "포천시"): (37.8949, 127.2003, "metro_non_seoul"),
+    ("경기", "여주시"): (37.2983, 127.6374, "metro_non_seoul"), ("경기", "동두천시"): (37.9035, 127.0605, "metro_non_seoul"),
+    # 인천
+    ("인천", "연수구"): (37.4102, 126.6783, "incheon"), ("인천", "서구"): (37.5454, 126.6760, "incheon"),
+    ("인천", "미추홀구"): (37.4636, 126.6503, "incheon"), ("인천", "부평구"): (37.5074, 126.7219, "incheon"),
+    ("인천", "남동구"): (37.4473, 126.7315, "incheon"), ("인천", "계양구"): (37.5374, 126.7377, "incheon"),
+    ("인천", "중구"): (37.4738, 126.6216, "incheon"), ("인천", "동구"): (37.4739, 126.6432, "incheon"),
+    # 부산
+    ("부산", "해운대구"): (35.1631, 129.1636, "busan"), ("부산", "수영구"): (35.1456, 129.1132, "busan"),
+    ("부산", "동래구"): (35.2049, 129.0837, "busan"), ("부산", "부산진구"): (35.1628, 129.0531, "busan"),
+    ("부산", "연제구"): (35.1762, 129.0798, "busan"), ("부산", "남구"): (35.1365, 129.0843, "busan"),
+    ("부산", "서구"): (35.0979, 129.0242, "busan"), ("부산", "사하구"): (35.1045, 128.9748, "busan"),
+    ("부산", "북구"): (35.1972, 128.9903, "busan"), ("부산", "강서구"): (35.2122, 128.9806, "busan"),
+    ("부산", "금정구"): (35.2429, 129.0924, "busan"), ("부산", "사상구"): (35.1526, 128.9912, "busan"),
+    ("부산", "기장군"): (35.2446, 129.2223, "busan"), ("부산", "동구"): (35.1293, 129.0455, "busan"),
+    ("부산", "중구"): (35.1066, 129.0323, "busan"), ("부산", "영도구"): (35.0912, 129.0679, "busan"),
+    # 울산
+    ("울산", "남구"): (35.5441, 129.3301, "ulsan"), ("울산", "중구"): (35.5695, 129.3328, "ulsan"),
+    ("울산", "동구"): (35.5049, 129.4166, "ulsan"), ("울산", "북구"): (35.5826, 129.3612, "ulsan"),
+    ("울산", "울주군"): (35.5222, 129.2423, "ulsan"),
+    # 경남
+    ("경남", "양산시"): (35.3350, 129.0372, "busan"), ("경남", "창원시"): (35.2280, 128.6811, "busan"),
+    ("경남", "김해시"): (35.2285, 128.8894, "busan"), ("경남", "진주시"): (35.1802, 128.1076, "busan"),
+    ("경남", "거제시"): (34.8806, 128.6211, "busan"),
+    # 대전·세종
+    ("대전", "서구"): (36.3554, 127.3838, "daejeon_sejong"), ("대전", "유성구"): (36.3622, 127.3563, "daejeon_sejong"),
+    ("대전", "중구"): (36.3256, 127.4214, "daejeon_sejong"), ("대전", "동구"): (36.3120, 127.4548, "daejeon_sejong"),
+    ("대전", "대덕구"): (36.3467, 127.4157, "daejeon_sejong"),
+    ("세종", "세종시"): (36.4801, 127.2890, "daejeon_sejong"),
+    # 대구·경북
+    ("대구", "수성구"): (35.8581, 128.6306, "daegu"), ("대구", "달서구"): (35.8299, 128.5327, "daegu"),
+    ("대구", "중구"): (35.8693, 128.6062, "daegu"), ("대구", "동구"): (35.8868, 128.6355, "daegu"),
+    ("대구", "서구"): (35.8719, 128.5592, "daegu"), ("대구", "남구"): (35.8460, 128.5977, "daegu"),
+    ("대구", "북구"): (35.8858, 128.5829, "daegu"), ("대구", "달성군"): (35.7746, 128.4314, "daegu"),
+    ("경북", "구미시"): (36.1195, 128.3446, "daegu"), ("경북", "포항시"): (36.0190, 129.3435, "daegu"),
+    ("경북", "경산시"): (35.8251, 128.7414, "daegu"), ("경북", "경주시"): (35.8562, 129.2247, "daegu"),
+    ("경북", "안동시"): (36.5684, 128.7294, "daegu"),
+    # 광주·전라
+    ("광주", "남구"): (35.1329, 126.9024, "gwangju"), ("광주", "서구"): (35.1520, 126.8895, "gwangju"),
+    ("광주", "북구"): (35.1742, 126.9120, "gwangju"), ("광주", "광산구"): (35.1396, 126.7936, "gwangju"),
+    ("광주", "동구"): (35.1461, 126.9231, "gwangju"),
+    ("전북", "전주시"): (35.8242, 127.1480, "gwangju"), ("전북", "군산시"): (35.9676, 126.7369, "gwangju"),
+    ("전북", "익산시"): (35.9483, 126.9576, "gwangju"),
+    ("전남", "여수시"): (34.7604, 127.6622, "gwangju"), ("전남", "순천시"): (34.9507, 127.4872, "gwangju"),
+    ("전남", "광양시"): (34.9407, 127.6959, "gwangju"), ("전남", "목포시"): (34.8118, 126.3922, "gwangju"),
+    # 충청·강원·제주
+    ("충남", "천안시"): (36.8151, 127.1139, "etc"), ("충남", "아산시"): (36.7898, 127.0018, "etc"),
+    ("충남", "서산시"): (36.7845, 126.4503, "etc"), ("충남", "당진시"): (36.8898, 126.6459, "etc"),
+    ("충북", "청주시"): (36.6424, 127.4890, "etc"), ("충북", "충주시"): (36.9910, 127.9259, "etc"),
+    ("강원", "춘천시"): (37.8813, 127.7298, "etc"), ("강원", "원주시"): (37.3422, 127.9202, "etc"),
+    ("강원", "강릉시"): (37.7519, 128.8761, "etc"), ("강원", "속초시"): (38.2070, 128.5918, "etc"),
+    ("제주", "제주시"): (33.4996, 126.5312, "etc"), ("제주", "서귀포시"): (33.2541, 126.5601, "etc"),
+}
+
+SIDO_DEFAULT_COORDS = {
+    "서울": (37.5665, 126.9780, "seoul"),
+    "경기": (37.3943, 127.1107, "metro_non_seoul"),
+    "인천": (37.4563, 126.7052, "incheon"),
+    "부산": (35.1796, 129.0756, "busan"),
+    "울산": (35.5384, 129.3114, "ulsan"),
+    "경남": (35.2280, 128.6811, "busan"),
+    "대전": (36.3504, 127.3845, "daejeon_sejong"),
     "세종": (36.4801, 127.2890, "daejeon_sejong"),
-    "수성구": (35.8581, 128.6306, "daegu"), "달서구": (35.8299, 128.5327, "daegu"),
-    "구미시": (36.1195, 128.3446, "daegu"), "포항시": (36.0190, 129.3435, "daegu"),
-    "천안시": (36.8151, 127.1139, "etc"), "아산시": (36.7898, 127.0018, "etc"),
-    "청주시": (36.6424, 127.4890, "etc"), "춘천시": (37.8813, 127.7298, "etc"),
-    "원주시": (37.3422, 127.9202, "etc"), "제주시": (33.4996, 126.5312, "etc"),
+    "대구": (35.8714, 128.6014, "daegu"),
+    "경북": (36.1195, 128.3446, "daegu"),
+    "광주": (35.1595, 126.8526, "gwangju"),
+    "전북": (35.8242, 127.1480, "gwangju"),
+    "전남": (34.9507, 127.4872, "gwangju"),
+    "충남": (36.8151, 127.1139, "etc"),
+    "충북": (36.6424, 127.4890, "etc"),
+    "강원": (37.8813, 127.7298, "etc"),
+    "제주": (33.4996, 126.5312, "etc"),
 }
 
 REGION_DEFAULT_COORDS = {
@@ -146,8 +250,23 @@ REGION_DEFAULT_COORDS = {
 }
 
 
+def load_manual_coords() -> dict:
+    if not os.path.exists(MANUAL_COORDS_PATH):
+        return {}
+    try:
+        with open(MANUAL_COORDS_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception as e:
+        log(f"  [경고] 수동 좌표 파일({MANUAL_COORDS_PATH}) 로드 실패: {e}")
+        return {}
+
+
+MANUAL_COORDS = load_manual_coords()
+
+
 def http_get_json(url: str, headers: dict | None = None, timeout: int = 12):
-    req = urllib.request.Request(url, headers=headers or {"User-Agent": "PassHomeUpdater/2.0"})
+    req = urllib.request.Request(url, headers=headers or {"User-Agent": "PassHomeUpdater/3.0"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
@@ -185,6 +304,37 @@ def norm_region(raw_area: str, address: str = "") -> str:
     return "경기"
 
 
+def detect_exact_sido(address: str, raw_area: str = "", region: str = "") -> str:
+    for text in (address, raw_area):
+        t = str(text or "").strip()
+        if not t:
+            continue
+        first = t.split()[0]
+        if first in SIDO_FULL_MAP:
+            return SIDO_FULL_MAP[first]
+        for k, v in SIDO_FULL_MAP.items():
+            if t.startswith(k):
+                return v
+    return str(region or "").split("·")[0]
+
+
+def detect_sigungu_dong(address: str, sido: str) -> tuple[str, str]:
+    cleaned = re.sub(r"[(),]", " ", str(address or ""))
+    tokens = [t for t in cleaned.split() if t]
+    start_i = 1 if (tokens and tokens[0] in SIDO_FULL_MAP) else 0
+    sigungu = ""
+    if sido == "세종":
+        sigungu = "세종시"
+    elif start_i < len(tokens):
+        t1 = tokens[start_i]
+        if re.search(r"[시군구]$", t1):
+            sigungu = t1
+            if t1.endswith("시") and start_i + 1 < len(tokens) and tokens[start_i + 1].endswith("구"):
+                sigungu = f"{t1} {tokens[start_i + 1]}"
+    dong = next((t for t in tokens[start_i:] if re.search(r"[동읍면리가]$", t) and not re.search(r"[시군구]$", t)), "")
+    return sigungu, dong
+
+
 def short_complex_name(name: str) -> str:
     s = re.sub(r"\([^)]*\)", "", name or "").strip()
     s = re.sub(r"\s+", " ", s)
@@ -206,56 +356,195 @@ def format_move_in(ym: str | None) -> str:
     return "공고문 확인"
 
 
-def infer_bucket(address: str, region: str) -> str:
-    if "울산" in (address or ""):
+def infer_bucket(address: str, region: str, exact_sido: str = "") -> str:
+    sido = exact_sido or detect_exact_sido(address, "", region)
+    if sido == "울산" or "울산" in (address or ""):
         return "ulsan"
     return {
         "서울": "seoul",
         "경기": "metro_non_seoul",
         "인천": "incheon",
         "부산": "busan",
-        "대전·세종": "daejeon_sejong",
+        "경남": "busan",
+        "대전": "daejeon_sejong",
+        "세종": "daejeon_sejong",
         "대구": "daegu",
+        "경북": "daegu",
         "광주": "gwangju",
-    }.get(region, "etc")
+        "전남": "gwangju",
+        "전북": "gwangju",
+    }.get(sido, "etc")
 
 
-def geocode_address(address: str, region: str, idx: int) -> dict:
-    if KAKAO_REST_KEY and address and not cb_is_open("kakao"):
-        cleaned = re.sub(r"\([^)]*\)", "", address).replace("일원", "").strip()
-        for q_text in ([address, cleaned] if cleaned and cleaned != address else [address]):
-            try:
-                q = urllib.parse.urlencode({"query": q_text})
-                data = http_get_json(
-                    f"https://dapi.kakao.com/v2/local/search/address.json?{q}",
-                    headers={"Authorization": f"KakaoAK {KAKAO_REST_KEY}"},
-                    timeout=5,
-                )
-                cb_record("kakao", True)
-                docs = data.get("documents") or []
-                if docs:
-                    lat = float(docs[0]["y"])
-                    lng = float(docs[0]["x"])
-                    return {"lat": round(lat, 5), "lng": round(lng, 5), "bucket": infer_bucket(address, region)}
-            except Exception:
-                cb_record("kakao", False)
+def build_clean_address_candidates(address: str, sido: str, sigungu: str, dong: str) -> list[str]:
+    """청약홈의 공급위치 문자열에서 카카오 주소 검색 성공률이 높은 후보들을 순서대로 추출."""
+    raw = str(address or "").strip()
+    if not raw:
+        return []
+    candidates = []
+
+    def add_cand(s: str):
+        s = re.sub(r"\s+", " ", s).strip(" ,.-")
+        if len(s) >= 5 and s not in candidates:
+            candidates.append(s)
+
+    no_paren = re.sub(r"\([^)]*\)", " ", raw)
+    no_tail = re.sub(r"(외\s*\d+\s*필지.*|외\s*\d+\s*건.*|일원.*|일대.*|내\s*.*|번지\s*일원.*)", "", no_paren)
+    no_tail = re.sub(r"\b[A-Za-z]{1,3}-?\d{1,3}(BL|블록|블럭)\b.*", "", no_tail, flags=re.IGNORECASE)
+    no_tail = re.sub(r"번지\b", "", no_tail)
+    add_cand(no_tail)
+
+    m_jibun = re.search(r"([가-힣0-9]+(?:동|읍|면|리|가|로|길)\s*(?:산\s*)?\d+(?:-\d+)?)", no_paren)
+    if m_jibun:
+        prefix = " ".join(p for p in (sido, sigungu) if p)
+        add_cand(f"{prefix} {m_jibun.group(1)}")
+
+    for grp in re.findall(r"\(([^)]+)\)", raw):
+        m_in = re.search(r"([가-힣0-9]+(?:동|읍|면|리|가)\s*(?:산\s*)?\d+(?:-\d+)?)", grp)
+        if m_in:
+            prefix = " ".join(p for p in (sido, sigungu) if p)
+            add_cand(f"{prefix} {m_in.group(1)}")
+
+    add_cand(raw)
+    return candidates[:4]
+
+
+def kakao_doc_matches_region(doc: dict, sido: str, sigungu: str) -> bool:
+    if not sido:
+        return True
+    addr = f"{doc.get('address_name', '')} {doc.get('road_address_name', '')}"
+    if not addr.strip():
+        return True
+    sido_ok = sido in addr or any(k in addr for k, v in SIDO_FULL_MAP.items() if v == sido)
+    if not sido_ok:
+        return False
+    if sigungu:
+        sg_first = sigungu.split()[0]
+        if sg_first and sg_first not in addr:
+            sg_short = re.sub(r"[시군구]$", "", sg_first)
+            if sg_short and sg_short not in addr:
+                return False
+    return True
+
+
+def kakao_search_address_once(query: str, sido: str, sigungu: str) -> tuple[float, float] | None:
+    if not KAKAO_REST_KEY or not query or cb_is_open("kakao"):
+        return None
+    try:
+        q = urllib.parse.urlencode({"query": query, "size": "5"})
+        data = http_get_json(
+            f"https://dapi.kakao.com/v2/local/search/address.json?{q}",
+            headers={"Authorization": f"KakaoAK {KAKAO_REST_KEY}"},
+            timeout=5,
+        )
+        cb_record("kakao", True)
+        for d in (data.get("documents") or []):
+            if kakao_doc_matches_region(d, sido, sigungu):
+                return float(d["y"]), float(d["x"])
+    except Exception as e:
+        cb_record("kakao", False, e)
+    return None
+
+
+def kakao_search_keyword_once(query: str, sido: str, sigungu: str) -> tuple[float, float] | None:
+    if not KAKAO_REST_KEY or not query or cb_is_open("kakao"):
+        return None
+    try:
+        q = urllib.parse.urlencode({"query": query, "size": "10"})
+        data = http_get_json(
+            f"https://dapi.kakao.com/v2/local/search/keyword.json?{q}",
+            headers={"Authorization": f"KakaoAK {KAKAO_REST_KEY}"},
+            timeout=5,
+        )
+        cb_record("kakao", True)
+        for d in (data.get("documents") or []):
+            pname = str(d.get("place_name") or "")
+            cat = str(d.get("category_name") or "")
+            if any(bad in pname or bad in cat for bad in EXCLUDED_PLACE_WORDS):
+                continue
+            if not kakao_doc_matches_region(d, sido, sigungu):
+                continue
+            return float(d["y"]), float(d["x"])
+    except Exception as e:
+        cb_record("kakao", False, e)
+    return None
+
+
+def geocode_address(address: str, region: str, idx: int, name: str = "", raw_area: str = "", ann_id: str = "") -> dict:
+    exact_sido = detect_exact_sido(address, raw_area, region)
+    sigungu, dong = detect_sigungu_dong(address, exact_sido)
+    bucket = infer_bucket(address, region, exact_sido)
+
+    # 0순위: 수동 확정 좌표 (scripts/manual_coords.json)
+    if ann_id and ann_id in MANUAL_COORDS:
+        mc = MANUAL_COORDS[ann_id]
+        if isinstance(mc, dict) and mc.get("lat") is not None and mc.get("lng") is not None:
+            record_geo_stat("manual")
+            return {
+                "lat": round(float(mc["lat"]), 5),
+                "lng": round(float(mc["lng"]), 5),
+                "bucket": mc.get("bucket") or bucket,
+                "source": "manual",
+            }
+
+    if KAKAO_REST_KEY and not cb_is_open("kakao"):
+        # 1순위: 정제된 지번/도로명 주소로 카카오 주소 검색
+        for cand in build_clean_address_candidates(address, exact_sido, sigungu, dong):
+            hit = kakao_search_address_once(cand, exact_sido, sigungu)
+            if hit:
+                record_geo_stat("kakao_addr")
+                return {"lat": round(hit[0], 5), "lng": round(hit[1], 5), "bucket": bucket, "source": "kakao_addr"}
+
+        # 2순위: 단지명 / 택지지구+블록명으로 카카오 키워드 검색 (모델하우스·홍보관 자동 제외 + 시/도 검증)
+        clean_name = re.sub(r"\([^)]*\)", "", str(name or "")).strip()
+        kw_queries = []
+        if clean_name:
+            kw_queries.append(" ".join(p for p in (exact_sido, sigungu.split()[0] if sigungu else "", clean_name) if p))
+        if address and any(tag in address.upper() for tag in ("BL", "블록", "블럭", "지구", "공구")):
+            kw_queries.append(re.sub(r"\([^)]*\)", " ", address).replace("일원", "").strip())
+        for kw in kw_queries:
+            hit = kakao_search_keyword_once(kw, exact_sido, sigungu)
+            if hit:
+                record_geo_stat("kakao_kw")
+                return {"lat": round(hit[0], 5), "lng": round(hit[1], 5), "bucket": bucket, "source": "kakao_kw"}
+
+        # 3순위: 행정동(시도 + 시군구 + 동/읍/면) 중심 좌표
+        if dong:
+            dong_q = " ".join(p for p in (exact_sido, sigungu, dong) if p)
+            hit = kakao_search_address_once(dong_q, exact_sido, sigungu)
+            if hit:
+                record_geo_stat("kakao_dong")
+                return {"lat": round(hit[0], 5), "lng": round(hit[1], 5), "bucket": bucket, "source": "kakao_dong"}
+
+    # 4순위: (시/도, 시/군/구) 튜플 기반 안전 폴백 (동명 구 충돌 원천 차단)
+    sg_first = sigungu.split()[0] if sigungu else ""
+    matched = None
+    if exact_sido and sg_first and (exact_sido, sg_first) in DISTRICT_COORDS_BY_SIDO:
+        matched = DISTRICT_COORDS_BY_SIDO[(exact_sido, sg_first)]
+    elif exact_sido and address:
+        for (s_key, d_key), coords in DISTRICT_COORDS_BY_SIDO.items():
+            if s_key == exact_sido and d_key in address:
+                matched = coords
                 break
 
-    base_lat, base_lng, bucket = REGION_DEFAULT_COORDS.get(region, (36.5, 127.8, "etc"))
-    if address:
-        if "울산" in address:
-            base_lat, base_lng, bucket = DISTRICT_COORDS["울산"]
-        else:
-            for d_key, coords in DISTRICT_COORDS.items():
-                if d_key in address:
-                    base_lat, base_lng, bucket = coords
-                    break
-    jitter_lat = ((idx % 5) - 2) * 0.0045
-    jitter_lng = (((idx // 5) % 5) - 2) * 0.0055
+    if matched:
+        base_lat, base_lng, bucket = matched
+        record_geo_stat("fallback_district")
+        src = "fallback_district"
+    else:
+        base_lat, base_lng, bucket = SIDO_DEFAULT_COORDS.get(
+            exact_sido, REGION_DEFAULT_COORDS.get(region, (36.5, 127.8, "etc"))
+        )
+        record_geo_stat("fallback_region")
+        src = "fallback_region"
+
+    jitter_lat = ((idx % 5) - 2) * 0.0035
+    jitter_lng = (((idx // 5) % 5) - 2) * 0.0042
     return {
         "lat": round(base_lat + jitter_lat, 5),
         "lng": round(base_lng + jitter_lng, 5),
         "bucket": bucket,
+        "source": src,
     }
 
 
@@ -286,8 +575,8 @@ def fetch_cheongyak_apt_models(pblanc_no: str, endpoint: str, cb_name: str) -> l
                 "down": f"약 {format_manwon_eok(down_man)}" if down_man > 0 else "공고문 확인",
             })
         return out[:8]
-    except Exception:
-        cb_record(cb_name, False)
+    except Exception as e:
+        cb_record(cb_name, False, e)
         return []
 
 
@@ -373,7 +662,7 @@ def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
         "types": types,
         "schedules": schedules,
     }
-    coord = geocode_address(address, region, idx)
+    coord = geocode_address(address, region, idx, name=name, raw_area=raw_area, ann_id=ann_id)
     return ann, ann_id, coord
 
 
@@ -438,7 +727,7 @@ def build_rem_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
         "types": types,
         "schedules": schedules,
     }
-    coord = geocode_address(address, region, idx + 50)
+    coord = geocode_address(address, region, idx + 50, name=name, raw_area="", ann_id=ann_id)
     return ann, ann_id, coord
 
 
@@ -577,7 +866,7 @@ def build_lh_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
         "types": [{"area": "공고문 확인", "units": 1, "price": "LH 원문 확인", "down": "보증금 20%"}],
         "schedules": schedules,
     }
-    coord = geocode_address(f"{raw_area} {title}", region, idx + 100)
+    coord = geocode_address(f"{raw_area} {title}", region, idx + 100, name=title, raw_area=raw_area, ann_id=ann_id)
     return rental, ann_id, coord
 
 
@@ -662,6 +951,11 @@ def main():
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(js_content)
 
+    log(
+        f"[좌표 정확도 요약] 수동={_geo_stats['manual']} / 카카오주소={_geo_stats['kakao_addr']} / "
+        f"카카오키워드={_geo_stats['kakao_kw']} / 행정동={_geo_stats['kakao_dong']} / "
+        f"시군구폴백={_geo_stats['fallback_district']} / 시도폴백={_geo_stats['fallback_region']}"
+    )
     log(
         f"[완료] {OUTPUT_PATH} 저장 완료 — 분양/무순위 {len(announcements)}건, 공공임대 {len(rentals)}건 "
         f"(총 소요 {time.monotonic() - t_start:.1f}초)"
