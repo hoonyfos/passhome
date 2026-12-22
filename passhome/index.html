@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>패스홈 PASS HOME | 부적격 없는 청약 · 내 돈으로 통과하는 집</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230F172A'/%3E%3Cpath d='M7 17L18 8L29 17' stroke='%2334D399' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M10 23H26M21 18L26.5 23L21 28' stroke='%23FFFFFF' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+
+  <!-- Leaflet 지도 CSS/JS (API 키 불필요 · 경량 오픈소스 지도) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Pretendard 웹폰트 (가독성 높은 한글 산세리프) -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -4px rgba(15, 23, 42, 0.06)',
+            'panel': '0 10px 30px -10px rgba(15, 23, 42, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 전역 기본 타이포그래피 및 다크 네이비 기본 캔버스 */
+    html {
+      color-scheme: dark;
+      background-color: #070C17;
+    }
+    body {
+      font-family: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #070C17;
+      color: #F1F5F9;
+      overflow-x: clip;
+      letter-spacing: -0.01em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 커스텀 스크롤바 (패널 및 목록 내부용) */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* 같은 단지 일정 연결 하이라이트 효과 (에메랄드 글로우) */
+    .event-linked-highlight {
+      box-shadow: 0 0 0 2px #34D399, 0 2px 10px rgba(52, 211, 153, 0.35);
+      transform: translateY(-1px);
+      z-index: 10;
+    }
+
+    /* 모바일 하단 드로어 부드러운 전환 */
+    .sheet-transition {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    /* 칩 호버 트랜지션 */
+    .cal-chip {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .cal-chip:hover {
+      transform: translateY(-1px);
+    }
+
+    /* 선택된 필터 칩 강조 (패스홈 리치 에메랄드 + 선명한 흰 글씨) */
+    .filter-chip-active {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.32);
+    }
+
+    /* 2페이지 게이지 및 막대 그래프 부드러운 애니메이션 */
+    .gauge-progress {
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
+    }
+    .bar-animate {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .score-pin {
+      transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* 입력 폼 숫자 스핀버튼 깔끔 정리 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.7;
+    }
+
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-pop {
+      animation: modalPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =================================================================== */
+    /* 글자 크기 조절 (보통 / 크게) & 고대비 보정                        */
+    /* =================================================================== */
+    html.font-scale-normal {
+      font-size: 16px;
+    }
+
+    html.font-scale-large {
+      font-size: 17.5px;
+    }
+    html.font-scale-large .text-\[9px\]  { font-size: 0.70rem !important; line-height: 1.35 !important; }
+    html.font-scale-large .text-\[10px\] { font-size: 0.74rem !important; line-height: 1.38 !important; }
+    html.font-scale-large .text-\[11px\] { font-size: 0.80rem !important; line-height: 1.42 !important; }
+    html.font-scale-large .text-slate-400 { color: #CBD5E1 !important; }
+    html.font-scale-large .text-slate-500 { color: #E2E8F0 !important; }
+    html.font-scale-large .header-main-row { height: auto !important; min-height: 4rem; padding-top: 0.45rem; padding-bottom: 0.45rem; flex-wrap: wrap; }
+    html.font-scale-large .cal-chip { white-space: normal !important; line-height: 1.25 !important; padding-top: 0.2rem; padding-bottom: 0.2rem; }
+
+    /* 글자 크기 선택 버튼 활성 스타일 (다크 네이비 헤더용 에메랄드 + 흰 글씨) */
+    .font-scale-btn-active {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.32);
+    }
+  </style>
+  <!-- PC 전용 레이아웃 · 우측 패널 안정화 CSS -->
+  <style id="pc-desktop-patch">
+    html, body {
+      overflow-x: clip !important;
+    }
+
+    :root {
+      --app-header-h: 56px;
+    }
+
+    /* Tailwind v3 CDN 미지원 클래스 보정 */
+    .shadow-xs {
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+    }
+    .rounded-xs {
+      border-radius: 0.125rem;
+    }
+
+    /* 가로 스크롤 필터 바 스크롤바 숨김 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Leaflet 지도 독립 레이어 격리 (내부 타일·마커 z-index 보존 + 상단 헤더 아래 유지) */
+    #cheongyak-leaflet-map {
+      isolation: isolate;
+      z-index: 1;
+      font-family: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+    /* Tailwind Preflight(img { max-width: 100%; height: auto })로 인한 타일 찢어짐/깨짐 원천 차단 */
+    #cheongyak-leaflet-map img,
+    #cheongyak-leaflet-map img.leaflet-tile,
+    #cheongyak-leaflet-map .leaflet-pane img {
+      max-width: none !important;
+      max-height: none !important;
+    }
+    .custom-cheongyak-pin {
+      background: transparent !important;
+      border: none !important;
+      overflow: visible !important;
+    }
+    /* 프롭테크 스타일 2단 가격표 말풍선 핀 */
+    .ph-map-pin-anchor {
+      position: relative;
+      display: inline-block;
+      transform: translate(-50%, calc(-100% - 8px));
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+      will-change: transform;
+    }
+    .ph-map-pin-anchor:hover {
+      transform: translate(-50%, calc(-100% - 11px)) scale(1.05);
+    }
+    .ph-map-pin-anchor.is-selected {
+      transform: translate(-50%, calc(-100% - 12px)) scale(1.08);
+    }
+    .ph-map-pin-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 82px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+    .ph-map-pin-anchor.is-selected .ph-map-pin-card {
+      border-color: #34D399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.38), 0 12px 26px rgba(2, 6, 23, 0.72);
+    }
+    .ph-map-pin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .ph-map-pin-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 3.5px 8px 4px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #F8FAFC;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .ph-map-pin-tail {
+      width: 10px;
+      height: 10px;
+      background: #0F172A;
+      border-right: 1.5px solid rgba(255, 255, 255, 0.24);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.24);
+      transform: rotate(45deg);
+      margin: -6px auto 0;
+      box-shadow: 3px 3px 6px rgba(2, 6, 23, 0.35);
+    }
+    .ph-map-pin-anchor.is-selected .ph-map-pin-tail {
+      border-right-color: #34D399;
+      border-bottom-color: #34D399;
+    }
+
+    /* 모바일 터치 & 입력 최적화 */
+    @media (max-width: 767px) {
+      input[type="number"], input[type="text"], select {
+        font-size: 14px !important;
+      }
+      body {
+        padding-bottom: 68px;
+      }
+    }
+
+    /* PC 데스크톱 전용 레이아웃 (1024px 이상) */
+    @media (min-width: 1024px) {
+      #app-header > div > div,
+      #app-header > .header-main-row,
+      main.max-w-\[1440px\] {
+        max-width: 1600px !important;
+      }
+
+      /* 좌측 캘린더 유연 폭 + 우측 상세 패널 고정 폭 */
+      #page-1-calendar > .grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 410px !important;
+        gap: 0.85rem !important;
+        align-items: start !important;
+      }
+
+      #page-1-calendar-section,
+      #page-1-side-panel {
+        grid-column: auto !important;
+        min-width: 0 !important;
+      }
+
+      /* 실제 헤더 높이 기준 sticky 우측 패널 (글자 확대·리사이즈에도 겹침 방지) */
+      #page-1-side-panel {
+        position: sticky !important;
+        top: calc(var(--app-header-h, 56px) + 8px) !important;
+        height: calc(100vh - var(--app-header-h, 56px) - 16px) !important;
+        max-height: calc(100vh - var(--app-header-h, 56px) - 16px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+
+      #desktop-panel-body {
+        min-height: 0;
+        overscroll-behavior: contain;
+      }
+
+      #desktop-panel-body table {
+        min-width: 100%;
+      }
+      #desktop-panel-body .rounded-xl.border.border-slate-200.overflow-hidden {
+        overflow-x: auto;
+      }
+
+    }
+
+    @media (min-width: 1440px) {
+      #page-1-calendar > .grid {
+        grid-template-columns: minmax(0, 1fr) 460px !important;
+      }
+    }
+  </style>
+  <!-- ===================================================================== -->
+  <!-- 패스홈 (PASS HOME) 전체 다크 네이비 · 에메랄드 통합 테마 CSS -->
+  <!-- ===================================================================== -->
+  <style id="passhome-dark-theme">
+    /* =====================================================================
+       패스홈 (PASS HOME) 다크 네이비 · 에메랄드 시각 위계 정돈 테마 CSS
+       원칙: 1순위(핵심 수치·CTA·판정) 에메랄드·순백 집중
+             2순위(보조 정보·구조) 저채도 절제
+             3순위(해시태그·힌트·푸터) 차분히 후퇴 (검정/어두운 글씨 0%)
+       ===================================================================== */
+
+    /* 0. 기본 상속 방어 & 그림자 계층 */
+    button, input, select, textarea, table, th, td, label {
+      color: inherit;
+    }
+    .shadow-soft {
+      box-shadow: 0 8px 24px -8px rgba(2, 6, 23, 0.55) !important;
+    }
+    .shadow-panel {
+      box-shadow: 0 16px 40px -12px rgba(2, 6, 23, 0.72) !important;
+    }
+    .shadow-xs {
+      box-shadow: 0 1px 2px 0 rgba(2, 6, 23, 0.35) !important;
+    }
+
+    /* 1. 표면(Surface) 3단계 계층 & 정돈된 헤어라인 보더 */
+    .bg-white,
+    .bg-white\/98,
+    .bg-white\/95,
+    .bg-white\/90,
+    .bg-white\/85,
+    .bg-white\/80 {
+      background-color: #10192D !important;
+    }
+    .w-px.bg-white\/90 {
+      background-color: rgba(255, 255, 255, 0.38) !important;
+    }
+    .bg-slate-50,
+    .bg-slate-50\/95,
+    .bg-slate-50\/90,
+    .bg-slate-50\/80,
+    .bg-slate-50\/70,
+    .bg-slate-50\/60,
+    .bg-slate-50\/50 {
+      background-color: #0A1120 !important;
+    }
+    .bg-slate-100,
+    .bg-slate-100\/80 {
+      background-color: #152136 !important;
+    }
+    .bg-slate-200 {
+      background-color: #1E2D47 !important;
+    }
+    .bg-slate-300 {
+      background-color: #3D5070 !important;
+    }
+
+    .border-slate-100 { border-color: rgba(148, 163, 184, 0.10) !important; }
+    .border-slate-200,
+    .border-slate-200\/70,
+    .border-slate-200\/80,
+    .border-slate-200\/90 { border-color: rgba(148, 163, 184, 0.16) !important; }
+    .border-slate-300 { border-color: rgba(148, 163, 184, 0.25) !important; }
+    .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(148, 163, 184, 0.10) !important; }
+
+    /* 2. 타이포그래피 3단계 명도 위계 (검정·어두운 글씨 0%, WCAG AA 대비 유지) */
+    .text-black,
+    .text-slate-950,
+    .text-slate-900 { color: #FFFFFF !important; }
+    .text-slate-800 { color: #E8EFF8 !important; }
+    .text-slate-700 { color: #CFDCEB !important; }
+    .text-slate-600 { color: #B4C4DA !important; }
+    .text-slate-500 { color: #92A4BE !important; }
+    .text-slate-400 { color: #8093AE !important; }
+
+    .fill-black,
+    .fill-slate-950,
+    .fill-slate-900,
+    .fill-slate-800 { fill: #FFFFFF !important; }
+    .fill-slate-700,
+    .fill-slate-600 { fill: #CFDCEB !important; }
+    .fill-slate-500,
+    .fill-slate-400 { fill: #92A4BE !important; }
+
+    #calendar-grid .text-slate-300 {
+      color: #5C6F8C !important;
+    }
+
+    /* 3. 시맨틱 컬러 절제 (장식 파스텔 톤다운 · 브랜드 에메랄드 & 상태 신호만 선명) */
+    .bg-blue-50, .bg-blue-50\/70, .bg-blue-50\/60, .bg-blue-50\/50, .bg-blue-50\/40, .bg-blue-50\/25 {
+      background-color: rgba(59, 130, 246, 0.08) !important;
+    }
+    .bg-blue-100 { background-color: rgba(59, 130, 246, 0.14) !important; }
+    .border-blue-100, .border-blue-200, .border-blue-200\/60, .border-blue-200\/80 {
+      border-color: rgba(96, 165, 250, 0.20) !important;
+    }
+    .border-blue-300, .border-blue-400 { border-color: rgba(96, 165, 250, 0.36) !important; }
+    .text-blue-600 { color: #7CB3FA !important; }
+    .text-blue-700 { color: #93C5FD !important; }
+    .text-blue-800, .text-blue-800\/85 { color: #C3DCFD !important; }
+    .text-blue-900, .text-blue-950 { color: #E0EEFF !important; }
+
+    .bg-emerald-50, .bg-emerald-50\/80, .bg-emerald-50\/70, .bg-emerald-50\/60 {
+      background-color: rgba(16, 185, 129, 0.11) !important;
+    }
+    .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.18) !important; }
+    .border-emerald-200, .border-emerald-200\/80 { border-color: rgba(52, 211, 153, 0.30) !important; }
+    .border-emerald-300 { border-color: rgba(52, 211, 153, 0.48) !important; }
+    .text-emerald-600 { color: #34D399 !important; }
+    .text-emerald-700 { color: #6EE7B7 !important; }
+    .text-emerald-800 { color: #A7F3D0 !important; }
+    .text-emerald-900, .text-emerald-900\/90, .text-emerald-950 { color: #D1FAE5 !important; }
+
+    .bg-amber-50, .bg-amber-50\/80, .bg-amber-50\/75, .bg-amber-50\/60, .bg-amber-50\/25 {
+      background-color: rgba(245, 158, 11, 0.09) !important;
+    }
+    .bg-amber-100 { background-color: rgba(245, 158, 11, 0.16) !important; }
+    .border-amber-200, .border-amber-200\/80, .border-amber-200\/90 { border-color: rgba(251, 191, 36, 0.26) !important; }
+    .border-amber-300 { border-color: rgba(251, 191, 36, 0.42) !important; }
+    .text-amber-600 { color: #FBBF24 !important; }
+    .text-amber-700 { color: #FCD34D !important; }
+    .text-amber-800 { color: #FDE68A !important; }
+    .text-amber-900, .text-amber-900\/85, .text-amber-950 { color: #FEF3C7 !important; }
+
+    .bg-rose-50, .bg-rose-50\/80, .bg-rose-50\/60, .bg-rose-50\/35 {
+      background-color: rgba(244, 63, 94, 0.10) !important;
+    }
+    .bg-rose-100 { background-color: rgba(244, 63, 94, 0.18) !important; }
+    .border-rose-200, .border-rose-200\/80 { border-color: rgba(251, 113, 133, 0.28) !important; }
+    .border-rose-300 { border-color: rgba(251, 113, 133, 0.45) !important; }
+    .text-rose-500 { color: #FB7185 !important; }
+    .text-rose-600 { color: #FDA4AF !important; }
+    .text-rose-700 { color: #FDA4AF !important; }
+    .text-rose-800, .text-rose-900, .text-rose-950 { color: #FFE4E6 !important; }
+
+    .bg-indigo-50, .bg-indigo-50\/70 { background-color: rgba(99, 102, 241, 0.08) !important; }
+    .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.15) !important; }
+    .border-indigo-200 { border-color: rgba(129, 140, 248, 0.20) !important; }
+    .border-indigo-300 { border-color: rgba(129, 140, 248, 0.34) !important; }
+    .text-indigo-600 { color: #96A0FA !important; }
+    .text-indigo-700 { color: #B4BCFC !important; }
+    .text-indigo-900, .text-indigo-900\/85, .text-indigo-950 { color: #E0E7FF !important; }
+
+    .bg-violet-50, .bg-violet-50\/70 { background-color: rgba(139, 92, 246, 0.08) !important; }
+    .bg-violet-100 { background-color: rgba(139, 92, 246, 0.15) !important; }
+    .border-violet-100, .border-violet-200 { border-color: rgba(167, 139, 250, 0.20) !important; }
+    .text-violet-600 { color: #B39DFA !important; }
+    .text-violet-700 { color: #C9BAFD !important; }
+    .text-violet-800, .text-violet-900 { color: #EAE4FE !important; }
+
+    .bg-cyan-50, .bg-cyan-50\/70, .bg-cyan-50\/50, .bg-cyan-50\/40 {
+      background-color: rgba(6, 182, 212, 0.08) !important;
+    }
+    .bg-cyan-100 { background-color: rgba(6, 182, 212, 0.15) !important; }
+    .border-cyan-100, .border-cyan-200, .border-cyan-200\/80 { border-color: rgba(34, 211, 238, 0.22) !important; }
+    .border-cyan-300, .border-cyan-400 { border-color: rgba(34, 211, 238, 0.38) !important; }
+    .text-cyan-600 { color: #4FD8EC !important; }
+    .text-cyan-700 { color: #7EE4F4 !important; }
+    .text-cyan-800 { color: #B6F2FA !important; }
+    .text-cyan-900, .text-cyan-950 { color: #DBF9FE !important; }
+
+    .bg-teal-50 { background-color: rgba(20, 184, 166, 0.08) !important; }
+    .border-teal-200 { border-color: rgba(45, 212, 191, 0.22) !important; }
+    .text-teal-700 { color: #6CE5D4 !important; }
+
+    /* 4. 헤더 · 활성 컨트롤 · 브랜드 CTA 통일 (리치 에메랄드 집중) */
+    .bg-slate-100 > button.bg-white,
+    .bg-slate-100 > button.bg-white.text-blue-700,
+    .bg-slate-100 > button.bg-white.text-emerald-700,
+    .bg-slate-100 > button.bg-white.text-cyan-700,
+    #supply-btn-rental.bg-cyan-600 {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.26) !important;
+    }
+
+    button.bg-emerald-400,
+    button.bg-emerald-500,
+    a.bg-emerald-500 {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.26);
+    }
+    button.bg-emerald-400:hover,
+    button.bg-emerald-500:hover,
+    a.bg-emerald-500:hover {
+      background-color: #059669 !important;
+      color: #FFFFFF !important;
+    }
+    button.bg-emerald-400 #nav-score-pill,
+    button.bg-emerald-400 #mnav-score-pill {
+      background-color: rgba(255, 255, 255, 0.20) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+    }
+
+    #app-header {
+      background-color: rgba(7, 12, 23, 0.92) !important;
+      border-bottom-color: rgba(148, 163, 184, 0.14) !important;
+    }
+    #app-header nav button.bg-slate-800\/70 {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      color: #9FB0C7 !important;
+    }
+    #app-header nav button.bg-slate-800\/70:hover {
+      background-color: rgba(30, 41, 59, 0.75) !important;
+      color: #FFFFFF !important;
+    }
+    #header-page-badge {
+      background-color: rgba(148, 163, 184, 0.08) !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      color: #93A6C1 !important;
+    }
+
+    main button.bg-slate-900,
+    main a.bg-slate-900,
+    #mobile-sheet button.bg-slate-900,
+    #mobile-sheet a.bg-slate-900 {
+      background-color: #192640 !important;
+      color: #F8FAFC !important;
+      border: 1px solid rgba(148, 163, 184, 0.26) !important;
+    }
+    main button.bg-slate-900:hover,
+    main a.bg-slate-900:hover,
+    #mobile-sheet button.bg-slate-900:hover,
+    #mobile-sheet a.bg-slate-900:hover {
+      background-color: #223354 !important;
+      border-color: rgba(52, 211, 153, 0.45) !important;
+    }
+
+    #region-chips button.bg-blue-600,
+    #phase-chips button.bg-slate-900,
+    #p3-selected-type-bar button.bg-slate-900,
+    #btn-marital-single.bg-indigo-600,
+    #btn-marital-newlywed.bg-indigo-600,
+    #btn-marital-married.bg-indigo-600,
+    #btn-inc-mode-annual.bg-violet-600,
+    #btn-inc-mode-monthly.bg-violet-600,
+    #rm-mode-live.bg-blue-600,
+    #rm-mode-jeonse.bg-emerald-600 {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.26) !important;
+    }
+    #p1-budget-top3 span.bg-slate-900 {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* 5. [1P] 내 돈 기준 바 · 필터 바 · 캘린더 · 우측 상세 패널 위계 정돈 */
+    #page-1-budget-card {
+      background: linear-gradient(180deg, #121D34 0%, #10192D 100%) !important;
+      border-color: rgba(52, 211, 153, 0.26) !important;
+    }
+    #page-1-budget-card > div > div > span.bg-blue-50 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(52, 211, 153, 0.34) !important;
+      color: #6EE7B7 !important;
+    }
+    #p1-cash-readable {
+      color: #34D399 !important;
+    }
+
+    /* 1P 토글 버튼: OFF는 차분한 중립 칩, ON일 때만 리치 에메랄드 점등 */
+    #p1-cash-only-btn.bg-blue-50\/70,
+    #eligible-only-btn.bg-emerald-50\/70 {
+      background-color: #152136 !important;
+      border-color: rgba(148, 163, 184, 0.22) !important;
+      color: #CFDCEB !important;
+    }
+    #p1-cash-only-btn.bg-blue-50\/70:hover,
+    #eligible-only-btn.bg-emerald-50\/70:hover {
+      background-color: #1C2B46 !important;
+      border-color: rgba(52, 211, 153, 0.42) !important;
+      color: #FFFFFF !important;
+    }
+    #p1-cash-only-btn.bg-blue-600,
+    #eligible-only-btn.bg-emerald-600 {
+      background-color: #047857 !important;
+      border-color: #34D399 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 12px rgba(16, 185, 129, 0.30) !important;
+    }
+    #eligible-only-btn.bg-emerald-50\/70 #eligible-filter-score-pill {
+      background-color: #0A1120 !important;
+      border-color: rgba(52, 211, 153, 0.32) !important;
+      color: #34D399 !important;
+    }
+    #eligible-only-btn.bg-emerald-600 #eligible-filter-score-pill {
+      background-color: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+      color: #FFFFFF !important;
+    }
+
+    #page-1-filters-card {
+      background-color: #0D1527 !important;
+      border-color: rgba(148, 163, 184, 0.13) !important;
+    }
+
+    /* 1P 월간 캘린더: 무지개 칩 제거 → 통일된 다크 칩 + 좌측 2.5px 포인트 바 */
+    #calendar-grid {
+      background-color: #17233A !important;
+    }
+    #calendar-grid > div {
+      background-color: #0F182B !important;
+    }
+    #calendar-grid > div.bg-slate-50\/70 {
+      background-color: #09101E !important;
+    }
+    #calendar-grid > div:hover {
+      background-color: #142038 !important;
+    }
+    #calendar-grid > div.ring-blue-500\/80 {
+      background-color: rgba(16, 185, 129, 0.08) !important;
+    }
+    #calendar-grid span.bg-blue-600.rounded-full {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 0 1.5px #34D399;
+    }
+    #calendar-grid span.text-blue-600 {
+      color: #7CB3FA !important;
+    }
+    #calendar-month-nav button.bg-blue-50 {
+      background-color: #152136 !important;
+      border-color: rgba(52, 211, 153, 0.32) !important;
+      color: #6EE7B7 !important;
+    }
+    #calendar-month-nav button.bg-blue-50:hover {
+      background-color: rgba(16, 185, 129, 0.18) !important;
+    }
+
+    #calendar-grid .cal-chip {
+      background-color: #162238 !important;
+      border-color: rgba(148, 163, 184, 0.14) !important;
+      border-left-width: 2.5px !important;
+      color: #E2E8F0 !important;
+    }
+    #calendar-grid .cal-chip:hover {
+      background-color: #1D2C49 !important;
+      border-color: rgba(148, 163, 184, 0.30) !important;
+    }
+    #calendar-grid .cal-chip.bg-blue-50 {
+      border-left-color: #60A5FA !important;
+      color: #F8FAFC !important;
+    }
+    #calendar-grid .cal-chip.bg-violet-50 {
+      border-left-color: #A78BFA !important;
+      color: #F8FAFC !important;
+    }
+    #calendar-grid .cal-chip.bg-rose-50 {
+      border-left-color: #FB7185 !important;
+      background-color: rgba(244, 63, 94, 0.14) !important;
+      color: #FFE4E6 !important;
+    }
+    #calendar-grid .cal-chip.bg-cyan-50 {
+      border-left-color: #22D3EE !important;
+      color: #F0FDFF !important;
+    }
+    #calendar-grid .cal-chip.bg-slate-100 {
+      border-left-color: #64748B !important;
+      background-color: rgba(15, 23, 42, 0.65) !important;
+      color: #9FB0C7 !important;
+    }
+    #calendar-grid .cal-chip.bg-teal-50 {
+      border-left-color: #2DD4BF !important;
+      background-color: rgba(15, 23, 42, 0.72) !important;
+      color: #A8BBD0 !important;
+    }
+    #calendar-grid .cal-chip.bg-amber-50 {
+      border-left-color: #F59E0B !important;
+      background-color: rgba(15, 23, 42, 0.72) !important;
+      color: #CBD5E1 !important;
+    }
+    #calendar-grid .cal-chip.event-linked-highlight {
+      background-color: rgba(4, 120, 87, 0.42) !important;
+      border-color: #34D399 !important;
+      border-left-color: #34D399 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* 1P 우측 상세 패널 & 모바일 시트: 제목·가격·CTA 집중, #키워드 후퇴 */
+    #page-1-side-panel {
+      border-color: rgba(148, 163, 184, 0.18) !important;
+    }
+    #desktop-panel-body h3,
+    #mobile-sheet-body h3 {
+      font-size: 1.08rem;
+      color: #FFFFFF !important;
+      letter-spacing: -0.02em;
+    }
+    #desktop-panel-body .text-sm.font-extrabold.text-blue-700,
+    #desktop-panel-body .text-sm.font-extrabold.text-cyan-700,
+    #mobile-sheet-body .text-sm.font-extrabold.text-blue-700,
+    #mobile-sheet-body .text-sm.font-extrabold.text-cyan-700 {
+      color: #34D399 !important;
+      font-size: 0.96rem;
+    }
+    #desktop-panel-body .flex.flex-wrap.gap-1\.5 > span.rounded-lg.border,
+    #mobile-sheet-body .flex.flex-wrap.gap-1\.5 > span.rounded-lg.border,
+    #desktop-panel-body .flex.flex-wrap.gap-1 > span.rounded.border.font-semibold,
+    #mobile-sheet-body .flex.flex-wrap.gap-1 > span.rounded.border.font-semibold {
+      background-color: rgba(21, 33, 54, 0.90) !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      color: #9FB0C7 !important;
+    }
+    #desktop-panel-body .rounded-2xl.bg-slate-50,
+    #desktop-panel-body .rounded-2xl.bg-cyan-50\/50,
+    #mobile-sheet-body .rounded-2xl.bg-slate-50,
+    #mobile-sheet-body .rounded-2xl.bg-cyan-50\/50 {
+      background-color: #0A1120 !important;
+      border-color: rgba(148, 163, 184, 0.14) !important;
+      border-left: 3px solid rgba(52, 211, 153, 0.55) !important;
+    }
+    #desktop-panel-body table td.text-rose-600,
+    #mobile-sheet-body table td.text-rose-600 {
+      color: #FDE68A !important;
+    }
+    #desktop-panel-body > a[target="_blank"],
+    #mobile-sheet-body > a[target="_blank"] {
+      background-color: transparent !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      color: #92A4BE !important;
+    }
+    #desktop-panel-body > a[target="_blank"]:hover,
+    #mobile-sheet-body > a[target="_blank"]:hover {
+      background-color: #162238 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* 6. [2P] 가점 대시보드 · 연동 판독 · 가점 UP · 입력 폼 위계 정돈 */
+    #p2-gauge-card,
+    #p2-benchmark-card,
+    #p2r-type-matrix-card,
+    #p2r-threshold-card {
+      background-color: #111B30 !important;
+      border-color: rgba(148, 163, 184, 0.20) !important;
+    }
+    #p2-gauge-card .grid.grid-cols-3 > div {
+      background-color: #0A1120 !important;
+      border: 1px solid rgba(148, 163, 184, 0.12) !important;
+      border-top-width: 2.5px !important;
+    }
+    #p2-gauge-card .grid.grid-cols-3 > div:nth-child(1) { border-top-color: #60A5FA !important; }
+    #p2-gauge-card .grid.grid-cols-3 > div:nth-child(2) { border-top-color: #818CF8 !important; }
+    #p2-gauge-card .grid.grid-cols-3 > div:nth-child(3) { border-top-color: #34D399 !important; }
+    #p2-gauge-card .grid.grid-cols-3 > div > span {
+      color: #92A4BE !important;
+    }
+
+    .bg-gradient-to-r.from-teal-100 {
+      background-image: linear-gradient(90deg, rgba(45, 212, 191, 0.18) 0%, rgba(96, 165, 250, 0.20) 40%, rgba(129, 140, 248, 0.22) 70%, rgba(251, 113, 133, 0.24) 100%) !important;
+    }
+    #p2-benchmark-card .score-pin > div.bg-slate-900 {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 6px 14px rgba(2, 6, 23, 0.65) !important;
+    }
+
+    #p2-linked-announcement-banner .divide-y > div.bg-rose-50\/35,
+    #p2r-linked-banner .divide-y > div.bg-rose-50\/35 {
+      background-color: rgba(244, 63, 94, 0.09) !important;
+      border-left: 3px solid #FB7185 !important;
+    }
+    #p2-linked-announcement-banner .divide-y > div.bg-amber-50\/25,
+    #p2r-linked-banner .divide-y > div.bg-amber-50\/25 {
+      background-color: rgba(245, 158, 11, 0.07) !important;
+      border-left: 3px solid #FBBF24 !important;
+    }
+    #p2-linked-announcement-banner .rounded-2xl.bg-amber-50\/75,
+    #p2r-linked-banner .rounded-2xl.bg-amber-50\/75 {
+      background-color: #0A1120 !important;
+      border-color: rgba(251, 191, 36, 0.22) !important;
+      border-left: 3px solid #F59E0B !important;
+      color: #CBD5E1 !important;
+    }
+
+    #p2-score-booster-section .booster-sim-on {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+    }
+    #p2-score-booster-section .booster-year-on {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.40);
+    }
+
+    section.bg-gradient-to-br.from-slate-900 {
+      background-image: linear-gradient(145deg, #0D182D 0%, #0A1324 100%) !important;
+      border: 1px solid rgba(52, 211, 153, 0.22) !important;
+    }
+
+    #pf-input-section span.rounded-full.border,
+    #rp-input-section span.rounded-full.border {
+      background-color: #162238 !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+      color: #93A6C1 !important;
+    }
+    #score-badge-homeless,
+    #score-badge-dep,
+    #score-badge-sub,
+    #score-badge-region,
+    #rp-badge-tier,
+    #rp-badge-region,
+    #rp-badge-income,
+    #rp-badge-asset {
+      background-color: #0A1120 !important;
+      border: 1px solid rgba(52, 211, 153, 0.30) !important;
+      color: #F8FAFC !important;
+    }
+    #pf-input-section .rounded-xl.bg-violet-50\/70,
+    #rp-input-section .rounded-xl.bg-cyan-50\/70 {
+      background-color: #0A1120 !important;
+      border-color: rgba(148, 163, 184, 0.14) !important;
+      color: #B4C4DA !important;
+    }
+
+    /* 7. [3P] 자금 로드맵 위계 정돈 — 4칸 납부 요약 · 판정 히어로 · 조달 막대 */
+    #p3-complex-selector button.border-blue-600 {
+      border-color: #34D399 !important;
+      background-color: rgba(16, 185, 129, 0.10) !important;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.30) !important;
+    }
+    #p3-complex-selector button .text-blue-700 {
+      color: #6EE7B7 !important;
+    }
+
+    /* 3P 납부 금액 4칸: 1~3번 차분한 다크 카드, 4번(총 필요·실현금) 에메랄드 주인공 */
+    #p3-selected-type-bar .bg-gradient-to-br.from-blue-50,
+    #p3-selected-type-bar .bg-gradient-to-br.from-amber-50,
+    #p3-selected-type-bar .bg-gradient-to-br.from-indigo-50 {
+      background-image: none !important;
+      background-color: #0C1527 !important;
+      border-width: 1px !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+      box-shadow: none !important;
+    }
+    #p3-selected-type-bar .bg-gradient-to-br.from-blue-50 span.bg-blue-600,
+    #p3-selected-type-bar .bg-gradient-to-br.from-amber-50 span.bg-amber-600,
+    #p3-selected-type-bar .bg-gradient-to-br.from-indigo-50 span.bg-indigo-600 {
+      background-color: #192844 !important;
+      color: #CBD5E1 !important;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    #p3-selected-type-bar .bg-gradient-to-br.from-blue-50 .text-blue-900,
+    #p3-selected-type-bar .bg-gradient-to-br.from-amber-50 .text-amber-900,
+    #p3-selected-type-bar .bg-gradient-to-br.from-indigo-50 .text-indigo-900 {
+      color: #9FB0C7 !important;
+    }
+    #p3-selected-type-bar .bg-gradient-to-br.from-blue-50 .text-blue-950,
+    #p3-selected-type-bar .bg-gradient-to-br.from-amber-50 .text-amber-950,
+    #p3-selected-type-bar .bg-gradient-to-br.from-indigo-50 .text-indigo-950 {
+      color: #FFFFFF !important;
+    }
+    #p3-selected-type-bar .bg-gradient-to-br.from-blue-50 .text-blue-800\/85,
+    #p3-selected-type-bar .bg-gradient-to-br.from-amber-50 .text-amber-900\/85,
+    #p3-selected-type-bar .bg-gradient-to-br.from-indigo-50 .text-indigo-900\/85 {
+      color: #8295B0 !important;
+    }
+    #p3-selected-type-bar .bg-gradient-to-br.from-slate-900 {
+      background-image: linear-gradient(135deg, #0B2729 0%, #101E34 100%) !important;
+      border-width: 1.5px !important;
+      border-color: rgba(52, 211, 153, 0.58) !important;
+      box-shadow: 0 6px 20px -6px rgba(16, 185, 129, 0.28) !important;
+    }
+
+    .bg-gradient-to-r.from-emerald-50 {
+      background-image: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.04) 55%, #10192D 100%) !important;
+    }
+    .bg-gradient-to-r.from-amber-50 {
+      background-image: linear-gradient(90deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.04) 55%, #10192D 100%) !important;
+    }
+    .bg-gradient-to-r.from-rose-50 {
+      background-image: linear-gradient(90deg, rgba(244, 63, 94, 0.16) 0%, rgba(244, 63, 94, 0.04) 55%, #10192D 100%) !important;
+    }
+
+    #page-3-roadmap .rounded-2xl.bg-blue-50\/60 {
+      background-color: rgba(16, 185, 129, 0.07) !important;
+      border-color: rgba(52, 211, 153, 0.28) !important;
+    }
+    #page-3-roadmap .rounded-2xl.bg-blue-50\/60 label {
+      color: #6EE7B7 !important;
+    }
+    #page-3-roadmap .rounded-2xl.bg-blue-50\/60 .text-blue-900 {
+      color: #A7F3D0 !important;
+    }
+    #rm-monthlySave-slider {
+      accent-color: #10B981;
+    }
+    #page-3-roadmap .rounded-2xl.bg-blue-50\/60 button {
+      background-color: #0D1628 !important;
+      border-color: rgba(148, 163, 184, 0.20) !important;
+      color: #CBD5E1 !important;
+    }
+    #page-3-roadmap .rounded-2xl.bg-blue-50\/60 button:hover {
+      border-color: #34D399 !important;
+      color: #FFFFFF !important;
+    }
+
+    #p3-funding-bars-card .bg-slate-800 {
+      background-color: #2B3B58 !important;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    #p3-funding-bars-card .rounded-2xl.bg-blue-50\/40 {
+      background-color: #0A1120 !important;
+      border-color: rgba(52, 211, 153, 0.20) !important;
+    }
+    #p3-funding-bars-card .rounded-2xl.bg-blue-50\/40 .text-blue-900 {
+      color: #6EE7B7 !important;
+    }
+
+    /* 8. 링 · 호버 · 입력창 · 게이지 · 지도 · 푸터 · 모달 */
+    .ring-emerald-100\/80 { --tw-ring-color: rgba(52, 211, 153, 0.18) !important; }
+    .ring-amber-100\/80   { --tw-ring-color: rgba(251, 191, 36, 0.18) !important; }
+    .ring-rose-100\/80    { --tw-ring-color: rgba(251, 113, 133, 0.18) !important; }
+    .ring-blue-300         { --tw-ring-color: rgba(52, 211, 153, 0.42) !important; }
+    .ring-blue-500\/80    { --tw-ring-color: rgba(52, 211, 153, 0.72) !important; }
+
+    .hover\:bg-slate-50:hover,
+    .hover\:bg-slate-100:hover,
+    .hover\:bg-slate-100\/80:hover {
+      background-color: #192640 !important;
+    }
+    .hover\:bg-slate-200:hover,
+    .hover\:bg-slate-200\/70:hover,
+    .hover\:bg-slate-200\/80:hover {
+      background-color: #223352 !important;
+    }
+    .hover\:bg-blue-50:hover,
+    .hover\:bg-blue-50\/30:hover,
+    .hover\:bg-blue-50\/60:hover,
+    .hover\:bg-blue-100:hover {
+      background-color: rgba(59, 130, 246, 0.16) !important;
+    }
+    .hover\:bg-emerald-50:hover,
+    .hover\:bg-emerald-100:hover {
+      background-color: rgba(16, 185, 129, 0.18) !important;
+    }
+    .hover\:bg-amber-100:hover  { background-color: rgba(245, 158, 11, 0.18) !important; }
+    .hover\:bg-rose-100:hover   { background-color: rgba(244, 63, 94, 0.18) !important; }
+    .hover\:bg-violet-100:hover { background-color: rgba(139, 92, 246, 0.18) !important; }
+    .hover\:bg-cyan-100:hover   { background-color: rgba(6, 182, 212, 0.18) !important; }
+    .hover\:bg-teal-100:hover   { background-color: rgba(20, 184, 166, 0.18) !important; }
+
+    .hover\:text-slate-900:hover,
+    .hover\:text-slate-800:hover,
+    .hover\:text-slate-700:hover {
+      color: #FFFFFF !important;
+    }
+    .hover\:text-blue-700:hover,
+    .hover\:text-blue-600:hover,
+    .group:hover .group-hover\:text-blue-700 {
+      color: #6EE7B7 !important;
+    }
+
+    main input[type="number"],
+    main input[type="text"],
+    main select,
+    main select.bg-white,
+    main input.bg-white,
+    #mobile-sheet input[type="number"],
+    #mobile-sheet input[type="text"],
+    #mobile-sheet select {
+      background-color: #080E1C !important;
+      color: #FFFFFF !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+    }
+    main input[type="number"]:focus,
+    main input[type="text"]:focus,
+    main select:focus,
+    #mobile-sheet input:focus,
+    #mobile-sheet select:focus {
+      border-color: #34D399 !important;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.20) !important;
+    }
+    main input:disabled,
+    main select:disabled,
+    main select.bg-white:disabled,
+    main input.bg-white:disabled {
+      background-color: #0B1222 !important;
+      color: #64748B !important;
+      border-color: rgba(148, 163, 184, 0.10) !important;
+    }
+    select option {
+      background-color: #0F172A;
+      color: #F8FAFC;
+    }
+
+    #p2-gauge-card svg path[stroke="#E2E8F0"] {
+      stroke: #1B2944 !important;
+    }
+    #p2-gauge-card svg text {
+      fill: #FFFFFF !important;
+    }
+    #p2-gauge-card svg text.fill-slate-400 {
+      fill: #9FB0C7 !important;
+    }
+
+    #cheongyak-leaflet-map {
+      background-color: #0B1222 !important;
+    }
+    #cheongyak-leaflet-map.map-style-dark .leaflet-tile-pane {
+      filter: brightness(1.08) contrast(1.05);
+    }
+    #cheongyak-leaflet-map .leaflet-control-zoom {
+      border: 1px solid rgba(148, 163, 184, 0.24) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45) !important;
+    }
+    #cheongyak-leaflet-map .leaflet-control-zoom a {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      color: #F8FAFC !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      width: 32px !important;
+      height: 32px !important;
+      line-height: 32px !important;
+      font-weight: 800;
+    }
+    #cheongyak-leaflet-map .leaflet-control-zoom a:hover {
+      background-color: #1E293B !important;
+      color: #34D399 !important;
+    }
+    #cheongyak-leaflet-map .leaflet-control-attribution {
+      background-color: rgba(11, 18, 34, 0.78) !important;
+      color: #94A3B8 !important;
+      font-size: 9px !important;
+      padding: 1px 6px !important;
+      border-top-left-radius: 8px;
+    }
+    #cheongyak-leaflet-map .leaflet-control-attribution a {
+      color: #34D399 !important;
+    }
+    #map-style-switcher .map-style-on {
+      background-color: #047857 !important;
+      color: #FFFFFF !important;
+      border-color: #34D399 !important;
+    }
+
+    footer.bg-white\/80 {
+      background-color: #070C17 !important;
+      border-top-color: rgba(148, 163, 184, 0.12) !important;
+    }
+    footer p {
+      color: #7E92AE !important;
+    }
+    footer strong {
+      color: #B4C4DA !important;
+    }
+
+    #disclaimer-gate-modal {
+      background-color: rgba(2, 6, 23, 0.62) !important;
+    }
+    #disclaimer-gate-modal .modal-pop {
+      border-color: rgba(148, 163, 184, 0.24) !important;
+    }
+    #mobile-sheet-backdrop {
+      background-color: rgba(2, 6, 23, 0.74) !important;
+    }
+    #toast-container .bg-slate-900 {
+      background-color: #162238 !important;
+      border: 1px solid #34D399;
+    }
+
+    /* 글자 '크게' 모드 가독성 보강 */
+    html.font-scale-large .text-slate-400 { color: #A6B8D0 !important; }
+    html.font-scale-large .text-slate-500 { color: #CBD5E1 !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ===================================================================== -->
+  <!-- 1. 상단 고정 헤더 (글자 크기 바 · 브랜드 · 1P/2P/3P 전환 · 검색) -->
+  <!-- ===================================================================== -->
+  <header id="app-header" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-md">
+    <div class="header-main-row max-w-[1440px] mx-auto px-3.5 sm:px-5 h-14 lg:h-[54px] flex items-center justify-between gap-2 sm:gap-3">
+      <!-- 좌측 로고 (지붕 아래 통과 화살표 아이콘 + 패스홈 PASS HOME) -->
+      <div class="flex items-center gap-2.5 shrink-0 cursor-pointer group" onclick="goToPage('calendar')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 border border-emerald-400/45 flex items-center justify-center shadow-sm group-hover:border-emerald-300/80 transition shrink-0">
+          <!-- 패스홈 지붕 + 통과 화살표 심볼 -->
+          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M7 17L18 8L29 17" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 23H26M21 18L26.5 23L21 28" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-black text-white text-base sm:text-lg tracking-tight"><span class="text-emerald-400">패스</span>홈</span>
+            <span class="text-[9.5px] font-black tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-400/15 text-emerald-300 border border-emerald-400/35">PASS HOME</span>
+            <span id="header-page-badge" class="hidden xl:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">1P · 청약 일정</span>
+          </div>
+          <p id="header-page-subtitle" class="hidden 2xl:block text-[11px] text-slate-400">부적격 없는 청약 · 내 돈으로 통과하는 집</p>
+        </div>
+      </div>
+
+      <!-- 중앙: 1페이지 전용 검색창 (데스크톱 · 다크 테마) -->
+      <div id="header-search-wrap" class="hidden md:flex flex-1 max-w-xs lg:max-w-sm mx-1 relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="단지명, 동네, 키워드 검색"
+          class="w-full pl-9 pr-8 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:bg-slate-800 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 outline-none transition"
+        />
+        <button
+          id="search-clear-btn"
+          onclick="clearSearch()"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-white hover:bg-slate-700 transition"
+          title="검색어 지우기"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 우측: 메인 3탭 스위처 + 관심 + 글자 크기 (다크 네이비 + 에메랄드 강조) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- 1P · 2P(분양/임대 통합) · 3P 메인 네비게이션 -->
+        <nav aria-label="주요 페이지 이동" class="hidden md:flex items-center gap-1.5 bg-slate-800/90 p-1 rounded-2xl border border-slate-700/90">
+          <button
+            id="nav-page-calendar"
+            onclick="goToPage('calendar')"
+            class="px-3.5 lg:px-4 py-1.5 rounded-xl text-xs lg:text-[13px] font-extrabold transition whitespace-nowrap flex items-center gap-1.5 shrink-0"
+          >
+            <span>📅</span>
+            <span>청약 일정</span>
+          </button>
+          <button
+            id="nav-page-profile"
+            onclick="goToPage('profile')"
+            class="px-3.5 lg:px-4 py-1.5 rounded-xl text-xs lg:text-[13px] font-extrabold transition whitespace-nowrap flex items-center gap-1.5 shrink-0"
+          >
+            <span>🎯</span>
+            <span>내 자격·가점</span>
+            <span id="nav-score-pill" class="inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums">0점</span>
+          </button>
+          <button
+            id="nav-page-roadmap"
+            onclick="goToPage('roadmap')"
+            class="px-3.5 lg:px-4 py-1.5 rounded-xl text-xs lg:text-[13px] font-extrabold transition whitespace-nowrap flex items-center gap-1.5 shrink-0"
+          >
+            <span>💰</span>
+            <span>자금 로드맵</span>
+          </button>
+        </nav>
+
+        <button
+          id="bookmark-only-btn"
+          onclick="toggleBookmarkFilter()"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-200 hover:bg-slate-800 transition"
+          title="관심 공고만 보기"
+        >
+          <svg id="bookmark-only-icon" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+          </svg>
+          <span id="bookmark-count" class="tabular-nums text-[11px] font-extrabold text-slate-200">0</span>
+        </button>
+
+        <!-- 컴팩트 글자 크기 조절 (보통 / 크게) -->
+        <div class="hidden sm:inline-flex items-center bg-slate-800/90 p-0.5 rounded-xl border border-slate-700 gap-0.5" role="group" aria-label="글자 크기 조절" title="글자 크기 조절">
+          <button type="button" data-font-scale-btn="normal" onclick="setFontScale('normal')" class="px-2 py-1.5 rounded-lg border border-transparent text-[11px] font-bold text-slate-300 hover:text-white transition whitespace-nowrap">
+            보통
+          </button>
+          <button type="button" data-font-scale-btn="large" onclick="setFontScale('large')" class="px-2 py-1.5 rounded-lg border border-transparent text-[11px] font-extrabold text-slate-300 hover:text-white transition whitespace-nowrap">
+            크게
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모바일 전용 검색바 + 글자 크기 (1페이지에서만 노출 · 다크 테마) -->
+    <div id="mobile-search-bar" class="md:hidden px-4 pb-2.5 flex items-center gap-2">
+      <div class="relative flex-1">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          id="search-input-mobile"
+          type="text"
+          placeholder="단지명, 동네, 키워드 검색"
+          class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder:text-slate-400 focus:border-emerald-400 outline-none"
+        />
+      </div>
+      <div class="sm:hidden inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 shrink-0">
+        <button type="button" data-font-scale-btn="normal" onclick="setFontScale('normal')" class="px-2 py-1.5 rounded-md border border-transparent text-[10px] font-bold text-slate-300">보통</button>
+        <button type="button" data-font-scale-btn="large" onclick="setFontScale('large')" class="px-2 py-1.5 rounded-md border border-transparent text-[10px] font-extrabold text-slate-300">크게</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. 메인 콘텐츠 컨테이너 -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3 lg:py-2.5 space-y-3 lg:space-y-2.5">
+
+    <!-- =================================================================== -->
+    <!-- [1 PAGE] 청약 일정 캘린더 & 다중 지역 필터 -->
+    <!-- =================================================================== -->
+    <div id="page-1-calendar" class="space-y-2.5">
+
+      <!-- ★ 내 현금·월 저축 기준 빠른 필터 & 접이식 감당 가능 TOP 3 카드 -->
+      <section id="page-1-budget-card" class="bg-white rounded-2xl border border-blue-200/80 shadow-soft px-3 py-2.5 lg:px-3.5 lg:py-2 space-y-2.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 flex-1">
+            <span class="self-start sm:self-center inline-flex items-center gap-1 text-xs font-black text-blue-800 bg-blue-50 border border-blue-200/80 px-2.5 py-1 rounded-xl whitespace-nowrap">
+              💰 내 돈 기준 청약 찾기
+            </span>
+
+            <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5">
+              <label class="flex items-center justify-between sm:justify-start gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
+                <span class="font-bold text-slate-600 whitespace-nowrap">현금</span>
+                <div class="flex items-center gap-1">
+                  <input id="p1-quick-cash" type="number" min="0" max="500000" step="100" class="w-20 sm:w-20 bg-white border border-slate-300 rounded-lg px-2 py-0.5 text-right font-extrabold text-slate-900 tabular-nums focus:border-blue-500 outline-none" />
+                  <span class="font-bold text-slate-500 whitespace-nowrap">만</span>
+                </div>
+                <span id="p1-cash-readable" class="hidden xl:inline text-[11px] font-bold text-blue-700 tabular-nums whitespace-nowrap"></span>
+              </label>
+
+              <label class="flex items-center justify-between sm:justify-start gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
+                <span class="font-bold text-slate-600 whitespace-nowrap">월저축</span>
+                <div class="flex items-center gap-1">
+                  <input id="p1-quick-monthlySave" type="number" min="0" max="2000" step="10" class="w-16 sm:w-16 bg-white border border-slate-300 rounded-lg px-2 py-0.5 text-right font-extrabold text-slate-900 tabular-nums focus:border-blue-500 outline-none" />
+                  <span class="font-bold text-slate-500 whitespace-nowrap">만</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              id="p1-cash-only-btn"
+              onclick="toggleCashOnlyFilter()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-800 text-xs font-extrabold transition whitespace-nowrap"
+            >
+              <span>계약금 가능만 보기</span>
+            </button>
+            <button
+              type="button"
+              id="btn-toggle-top3"
+              onclick="toggleBudgetTop3()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition whitespace-nowrap"
+            >
+              <span>감당 가능 TOP 3</span>
+              <span id="p1-top3-ok-pill" class="text-[10px] font-extrabold px-1.5 py-px rounded-full bg-emerald-100 text-emerald-700 tabular-nums">0곳</span>
+              <svg id="icon-budget-top3" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 내 현금·월 저축 기준 감당 가능한 분양 공고 TOP 3 (기본 접힘 → PC 첫 화면 캘린더 확보) -->
+        <div id="p1-budget-top3-wrap" class="hidden pt-2 border-t border-slate-100 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+            <span class="font-extrabold text-slate-700">내 현금 · 월 저축 기준 감당 가능 분양 공고 TOP 3 <span class="font-semibold text-slate-400">(참고용 모의 계산 · 클릭 시 3P 자금 로드맵)</span></span>
+            <button type="button" onclick="openPage3BestEligible()" class="font-bold text-blue-600 hover:underline whitespace-nowrap">3P 전체 비교 →</button>
+          </div>
+          <div id="p1-budget-top3" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- 슬림 1줄 핵심 필터 바 + 접이식 상세 필터 -->
+      <section id="page-1-filters-card" class="bg-white rounded-2xl border border-slate-200/80 shadow-soft px-3 py-2 lg:px-3.5 lg:py-2 space-y-2.5">
+        <!-- 기본 1줄 바: 공급유형 · 권역 · 내 조건 가능만 · 상세필터 토글 · 결과 요약 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <!-- 공급 유형 세그먼트 -->
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 gap-0.5 shrink-0">
+              <button type="button" id="supply-btn-all" onclick="setSupplyTypeFilter('all')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                전체
+              </button>
+              <button type="button" id="supply-btn-sale" onclick="setSupplyTypeFilter('sale')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                분양·무순위
+              </button>
+              <button type="button" id="supply-btn-rental" onclick="setSupplyTypeFilter('rental')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                공공임대
+              </button>
+            </div>
+
+            <!-- 빠른 권역 프리셋 -->
+            <div class="inline-flex items-center gap-1 overflow-x-auto custom-scroll shrink-0">
+              <button id="preset-all" onclick="applyRegionPreset('all')" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold transition whitespace-nowrap filter-chip-active">전국</button>
+              <button id="preset-capital" onclick="applyRegionPreset('capital')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold transition whitespace-nowrap">수도권</button>
+              <button id="preset-seoul-gyeonggi" onclick="applyRegionPreset('seoul_gyeonggi')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold transition whitespace-nowrap">서울·경기</button>
+              <button id="preset-noncapital" onclick="applyRegionPreset('noncapital')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold transition whitespace-nowrap">지방권</button>
+            </div>
+
+            <!-- 내 조건 지원가능만 보기 -->
+            <div class="inline-flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                id="eligible-only-btn"
+                onclick="toggleEligibleFilter()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold transition whitespace-nowrap"
+              >
+                <span>가능 공고만</span>
+                <span id="eligible-filter-score-pill" class="text-[10px] font-extrabold px-1.5 py-px rounded-full bg-white text-emerald-700 border border-emerald-200 tabular-nums">16점</span>
+              </button>
+
+              <div id="eligible-sub-modes" class="hidden items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                <button type="button" id="eligible-mode-all" onclick="setEligibleFilterMode('eligible')" class="px-2 py-1 rounded-md text-[10px] font-bold transition whitespace-nowrap">O·△</button>
+                <button type="button" id="eligible-mode-go" onclick="setEligibleFilterMode('go_only')" class="px-2 py-1 rounded-md text-[10px] font-bold transition whitespace-nowrap">O만</button>
+              </div>
+            </div>
+
+            <!-- 상세 필터(개별 지역·일정 단계) 접기/펼치기 버튼 -->
+            <button
+              type="button"
+              id="btn-toggle-advanced-filters"
+              onclick="toggleAdvancedFilters()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition whitespace-nowrap"
+            >
+              <span>상세 필터</span>
+              <span id="advanced-filter-badge" class="hidden px-1.5 py-px rounded-full bg-blue-600 text-white text-[10px] font-extrabold tabular-nums">0</span>
+              <svg id="icon-advanced-filters" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div id="active-filter-summary" class="text-[11px] sm:text-xs text-slate-500 tabular-nums"></div>
+            <button onclick="resetAllFilters()" class="text-[11px] font-bold text-slate-400 hover:text-blue-600 transition whitespace-nowrap">
+              초기화
+            </button>
+          </div>
+        </div>
+
+        <!-- 접이식 상세 필터 영역 (개별 시/도 칩 + 일정 단계 칩) -->
+        <div id="advanced-filters-panel" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="text-[11px] font-extrabold text-slate-500 whitespace-nowrap sm:w-16 shrink-0">개별 지역</span>
+            <div id="region-chips" class="flex items-center gap-1.5 flex-wrap flex-1 min-w-0"></div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="text-[11px] font-extrabold text-slate-500 whitespace-nowrap sm:w-16 shrink-0">일정 단계</span>
+            <div id="phase-chips" class="flex items-center gap-1.5 flex-wrap flex-1 min-w-0"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 메인 12칼럼 그리드 (좌측 8칸: 캘린더/목록 · 우측 4칸: 키워드 요약 패널) -->
+      <!-- ================================================================= -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- 좌측 영역: 월간 캘린더 / 목록 카드 -->
+        <section id="page-1-calendar-section" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-soft overflow-hidden">
+          <!-- 캘린더 상단 컨트롤 바 (월 이동 · 오늘 버튼 · 보기 전환) -->
+          <div class="px-3.5 sm:px-4 py-2.5 lg:py-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div id="calendar-month-nav" class="flex items-center gap-2">
+              <button onclick="changeMonth(-1)" class="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition" title="이전 달">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <h2 id="calendar-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight min-w-[104px] text-center tabular-nums">
+                2026년 12월
+              </h2>
+              <button onclick="changeMonth(1)" class="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition" title="다음 달">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button onclick="goToday()" class="ml-1 px-2.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[11px] font-bold text-blue-700 transition">
+                오늘
+              </button>
+            </div>
+
+            <!-- 1P 보기 전환: 월간 캘린더 ↔ 위치 지도 -->
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-0.5 ml-auto">
+              <button type="button" id="btn-1p-view-calendar" onclick="set1PViewMode('calendar')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap bg-white text-blue-700 shadow-xs">
+                📅 월간 캘린더
+              </button>
+              <button type="button" id="btn-1p-view-map" onclick="set1PViewMode('map')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
+                🗺️ 위치 지도
+              </button>
+            </div>
+          </div>
+
+          <!-- 색상 범례 바 (작은 안내) -->
+          <div id="calendar-legend-bar" class="px-3.5 sm:px-4 py-1.5 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 font-medium">
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-slate-500"></i>모집공고</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-violet-600"></i>특공</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-blue-600"></i>1순위</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-teal-600"></i>2순위</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-rose-500"></i>무순위</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-cyan-600"></i>임대접수</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-500"></i>당첨발표</span>
+            </div>
+            <span class="text-slate-400 hidden sm:inline">일정을 클릭하면 오른쪽에 요약과 자격 판독이 열립니다</span>
+          </div>
+
+          <!-- [뷰 A] 월간 캘린더 그리드 -->
+          <div id="calendar-view-container">
+            <!-- 요일 헤더 -->
+            <div class="grid grid-cols-7 border-b border-slate-200 bg-white text-center text-[11px] sm:text-xs font-bold py-1.5">
+              <div class="text-rose-500">일</div>
+              <div class="text-slate-600">월</div>
+              <div class="text-slate-600">화</div>
+              <div class="text-slate-600">수</div>
+              <div class="text-slate-600">목</div>
+              <div class="text-slate-600">금</div>
+              <div class="text-blue-600">토</div>
+            </div>
+
+            <!-- 날짜 셀 동적 생성 영역 -->
+            <div id="calendar-grid" class="grid grid-cols-7 bg-slate-200 gap-px"></div>
+
+            <!-- 모바일 전용: 선택한 날짜의 일정 카드 리스트 (캘린더 바로 아래 노출) -->
+            <div id="mobile-day-agenda" class="lg:hidden border-t border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5"></div>
+          </div>
+
+          <!-- [뷰 B] 위치 지도 보기 (서울 / 서울 제외 수도권 / 각 광역시 따로 포커스) -->
+          <div id="map-view-container" class="hidden">
+            <!-- 지역별 지도 포커스 바 -->
+            <div class="px-3.5 sm:px-5 py-2.5 bg-slate-50/90 border-b border-slate-200 space-y-2">
+              <div id="map-region-focus-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-500">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+                  <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-blue-600"></i>분양</span>
+                  <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-600"></i>무순위</span>
+                  <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-cyan-600"></i>공공임대</span>
+                  <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-400"></i>입주 여유</span>
+                </div>
+                <span class="text-slate-400">핀을 누르면 상세 요약·자격 판독이 열립니다</span>
+              </div>
+            </div>
+
+            <!-- Leaflet 고해상도 지도 캔버스 + 플로팅 HUD -->
+            <div class="relative overflow-hidden">
+              <div id="cheongyak-leaflet-map" class="w-full h-[380px] sm:h-[440px] lg:h-[470px] xl:h-[520px] bg-slate-100"></div>
+
+              <!-- 우측 상단: 지도 테마 전환(다크 · 모던 · 위성) & 전국 초기화 HUD -->
+              <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+                <div id="map-style-switcher" class="inline-flex items-center p-1 rounded-xl bg-slate-900/90 backdrop-blur-md border border-slate-700/90 shadow-lg gap-0.5">
+                  <button type="button" id="btn-map-style-dark" onclick="setMapTileStyle('dark')" class="px-2.5 py-1 rounded-lg border border-transparent text-[11px] font-extrabold text-slate-200 transition whitespace-nowrap">
+                    🌙 다크
+                  </button>
+                  <button type="button" id="btn-map-style-voyager" onclick="setMapTileStyle('voyager')" class="px-2.5 py-1 rounded-lg border border-transparent text-[11px] font-extrabold text-slate-200 transition whitespace-nowrap">
+                    ☀️ 모던
+                  </button>
+                  <button type="button" id="btn-map-style-satellite" onclick="setMapTileStyle('satellite')" class="px-2.5 py-1 rounded-lg border border-transparent text-[11px] font-extrabold text-slate-200 transition whitespace-nowrap">
+                    🛰️ 위성
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onclick="setMapRegionFocus('all')"
+                  title="전국 전체 보기"
+                  class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md border border-slate-700/90 text-[11px] font-extrabold text-slate-200 shadow-lg transition whitespace-nowrap"
+                >
+                  전국
+                </button>
+              </div>
+
+              <!-- 좌측 하단: 선택된 단지 플로팅 요약 카드 (네이버지도·카카오맵 바로 열기) -->
+              <div id="map-selected-hud" class="hidden absolute left-3 bottom-6 right-3 sm:right-auto sm:max-w-sm z-20"></div>
+
+              <!-- 오프라인 / 라이브러리 미로드 폴백 -->
+              <div id="map-offline-fallback" class="hidden absolute inset-0 bg-slate-50/95 flex flex-col items-center justify-center p-6 text-center gap-2 z-20">
+                <span class="text-sm font-extrabold text-slate-800">지도 타일을 불러오지 못했어요</span>
+                <span class="text-xs text-slate-500">인터넷 연결을 확인하거나 아래 목록에서 각 단지를 바로 열어볼 수 있어요.</span>
+                <button type="button" onclick="retryMapInit()" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                  다시 불러오기
+                </button>
+              </div>
+            </div>
+
+            <!-- 선택 권역 공고 빠른 카드 목록 -->
+            <div id="map-region-list" class="p-3.5 sm:p-4 bg-slate-50/60 border-t border-slate-200"></div>
+          </div>
+
+          <!-- 하단 안내 배너 -->
+          <div class="px-4 sm:px-5 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span id="data-updated-banner">※ <strong>2026년 12월 실제 청약홈·LH청약플러스 공고(24건)</strong> 기준 반영 (동·호별 금액·옵션은 참고 데이터 · 실제 청약 전 원문 확인 필수)</span>
+            <span id="data-updated-date" class="tabular-nums">기준일 2026-12-18</span>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 우측 영역 (데스크톱 고정 사이드 패널): 키워드 요약 & 일정 상세 -->
+        <aside id="page-1-side-panel" class="hidden lg:flex lg:col-span-4 flex-col bg-white rounded-2xl border border-slate-200/80 shadow-soft sticky top-28 max-h-[calc(100vh-8rem)] overflow-hidden">
+          <!-- 패널 상단 헤더 -->
+          <div id="desktop-panel-header" class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60 shrink-0"></div>
+          <!-- 패널 본문 (스크롤 가능) -->
+          <div id="desktop-panel-body" class="p-5 overflow-y-auto custom-scroll space-y-4 flex-1"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- [2 PAGE] 내 자격 입력 · 가점 합산 그래프 · 맞춤 청약 전략 추천 -->
+    <!-- =================================================================== -->
+    <div id="page-2-profile" class="hidden space-y-3.5 lg:space-y-3 page-enter">
+
+      <!-- ★ 2P 통합 상단 컨트롤 바: 분양·무순위 ↔ 공공임대 + 자동저장/초기화 -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 gap-1">
+          <button type="button" id="p2-tab-sale" onclick="setProfileTab('sale')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition whitespace-nowrap">
+            분양 · 무순위
+          </button>
+          <button type="button" id="p2-tab-rental" onclick="setProfileTab('rental')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition whitespace-nowrap">
+            공공임대
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-full">
+            ● 자동 저장
+          </span>
+          <button type="button" id="p2-reset-active-btn" onclick="resetActiveProfile()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 transition">
+            입력 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- [2P-A] 분양 · 무순위 패널 -->
+      <div id="p2-sale-panel" class="space-y-5">
+
+      <!-- 1페이지에서 특정 공고를 클릭해서 넘어왔을 때 보여주는 연동 판독 리포트 카드 -->
+      <div id="p2-linked-announcement-banner" class="hidden"></div>
+
+      <!-- ★ 최상단 핵심 대시보드: 내 가점 만점 대비 게이지 그래프 + 지역 커트라인 수준 비교 그래프 -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- 좌측 (5칸): 84점 만점 대비 반원 게이지 그래프 & 총점 요약 -->
+        <div id="p2-gauge-card" class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <!-- 우측 (7칸): 지역별 커트라인 대비 내 가점 수준 그래프 + 항목별 구성 바 -->
+        <div id="p2-benchmark-card" class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </section>
+
+      <!-- ★ 가점 높이는 방법 & 저가점 현실 돌파구 (현 가점·상황 대시보드 바로 아래 배치) -->
+      <section id="p2-score-booster-section" class="bg-white rounded-3xl border border-slate-200/80 shadow-soft overflow-hidden">
+        <!-- JS 동적 렌더링 -->
+      </section>
+
+      <!-- ★ 이 가점이면 어떤 청약을 노리는 게 좋을까? (맞춤 전략 의견 + 추천 단지) -->
+      <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white rounded-3xl p-5 sm:p-6 shadow-panel space-y-5">
+        <div id="p2-strategy-content" class="space-y-4">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <!-- 현재 1페이지 캘린더 공고 중 내 조건 적합 추천 단지 -->
+        <div class="pt-4 border-t border-white/10 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+              <span>🎯</span> 캘린더 예정 공고 중 내 조건 맞춤 추천
+            </h3>
+            <button onclick="goToPage('calendar')" class="text-xs font-bold text-blue-300 hover:text-blue-200 transition">
+              1페이지 캘린더 전체 보기 →
+            </button>
+          </div>
+          <div id="p2-recommended-complexes" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ★ 모든 가점 & 자격 항목 입력 폼 섹션 -->
+      <section id="pf-input-section" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 px-1">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">내 청약 자격 & 가점 항목 전체 입력</h2>
+            <p class="text-xs text-slate-500 mt-0.5">아래 항목을 수정하면 상단 만점 그래프와 추천 전략이 실시간으로 다시 계산됩니다. (2026년 최신 주택공급규칙 기준)</p>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-400">※ 실제 청약 전 청약홈·모집공고 원문 최종 확인 필수</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+          <!-- 입력 카드 1: [가점 ①] 무주택 기간 (최대 32점) -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">가점 항목 1 · 비중 38.1%</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">무주택 기간 (만점 32점)</h3>
+              </div>
+              <span id="score-badge-homeless" class="text-base sm:text-lg font-extrabold px-3 py-1 rounded-xl bg-blue-50 text-blue-700 tabular-nums shrink-0">0 / 32점</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">세대 주택 소유 여부</label>
+                <select id="pf-isHomeless" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none">
+                  <option value="true">무주택세대구성원 (전원 무주택)</option>
+                  <option value="false">유주택자 (1주택 이상 소유)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">신청자 만 나이 (세)</label>
+                <input id="pf-age" type="number" min="18" max="90" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" />
+              </div>
+            </div>
+
+            <div class="text-xs">
+              <label class="block font-bold text-slate-700 mb-1.5">무주택 인정 기간 (만 30세 또는 혼인신고일 중 빠른 날부터 기산)</label>
+              <select id="pf-homelessYears" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none">
+                <option value="0">1년 미만 (2점 · 단, 30세 미만 미혼은 0점)</option>
+                <option value="1">1년 이상 ~ 2년 미만 (4점)</option>
+                <option value="2">2년 이상 ~ 3년 미만 (6점)</option>
+                <option value="3">3년 이상 ~ 4년 미만 (8점)</option>
+                <option value="4">4년 이상 ~ 5년 미만 (10점)</option>
+                <option value="5">5년 이상 ~ 6년 미만 (12점)</option>
+                <option value="6">6년 이상 ~ 7년 미만 (14점)</option>
+                <option value="7">7년 이상 ~ 8년 미만 (16점)</option>
+                <option value="8">8년 이상 ~ 9년 미만 (18점)</option>
+                <option value="9">9년 이상 ~ 10년 미만 (20점)</option>
+                <option value="10">10년 이상 ~ 11년 미만 (22점)</option>
+                <option value="11">11년 이상 ~ 12년 미만 (24점)</option>
+                <option value="12">12년 이상 ~ 13년 미만 (26점)</option>
+                <option value="13">13년 이상 ~ 14년 미만 (28점)</option>
+                <option value="14">14년 이상 ~ 15년 미만 (30점)</option>
+                <option value="15">15년 이상 (32점 · 만점)</option>
+              </select>
+            </div>
+
+            <div id="pf-homeless-hint" class="text-[11px] rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-slate-600 leading-relaxed">
+              <!-- JS 동적 안내 -->
+            </div>
+          </div>
+
+          <!-- 입력 카드 2: [가점 ②] 부양가족 수 (최대 35점) -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">가점 항목 2 · 비중 41.7% (가장 큼)</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">부양가족 수 (만점 35점 · 본인 제외)</h3>
+              </div>
+              <span id="score-badge-dep" class="text-base sm:text-lg font-extrabold px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 tabular-nums shrink-0">5 / 35점</span>
+            </div>
+
+            <!-- 혼인 상태 (배우자 자동 연동) -->
+            <div class="text-xs">
+              <label class="block font-bold text-slate-700 mb-1.5">혼인 상태 (기혼 시 배우자 +1명 자동 인정 · 분리세대 포함)</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="setMaritalStatus('single')" id="btn-marital-single" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition">미혼</button>
+                <button type="button" onclick="setMaritalStatus('newlywed')" id="btn-marital-newlywed" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition">신혼(7년내)</button>
+                <button type="button" onclick="setMaritalStatus('married')" id="btn-marital-married" class="py-2.5 px-2 rounded-xl border text-xs font-bold transition">기혼(7년↑)</button>
+              </div>
+            </div>
+
+            <!-- 가족 구성원 카운터 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- 직계존속 (부모·조부모) -->
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-slate-800">직계존속 (부모·조부모)</div>
+                  <div class="text-[10px] text-slate-500">세대주 + 3년↑ 동거 + 무주택</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="adjustProfileCount('parents', -1, 0, 4)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">−</button>
+                  <span id="pf-parents-val" class="w-5 text-center text-sm font-extrabold tabular-nums">0</span>
+                  <button type="button" onclick="adjustProfileCount('parents', 1, 0, 4)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">+</button>
+                </div>
+              </div>
+
+              <!-- 직계비속 (미혼 자녀) -->
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-slate-800">미혼 자녀 (직계비속)</div>
+                  <div class="text-[10px] text-slate-500">만 30세↑은 1년↑ 동거 필수</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="adjustProfileCount('children', -1, 0, 6)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">−</button>
+                  <span id="pf-children-val" class="w-5 text-center text-sm font-extrabold tabular-nums">0</span>
+                  <button type="button" onclick="adjustProfileCount('children', 1, 0, 6)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="pf-dep-hint" class="text-[11px] rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-slate-600 leading-relaxed">
+              <!-- JS 동적 안내 (총 부양가족 수, 세대주 주의, 태아 제외 안내) -->
+            </div>
+          </div>
+
+          <!-- 입력 카드 3: [가점 ③] 청약통장 가입기간 (최대 17점) + 배우자 합산 3점 + 예치금 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">가점 항목 3 · 비중 20.2% · 배우자 합산</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">청약통장 가입기간 & 예치금 (만점 17점)</h3>
+              </div>
+              <span id="score-badge-sub" class="text-base sm:text-lg font-extrabold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 tabular-nums shrink-0">0 / 17점</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">본인 통장 가입기간</label>
+                <select id="pf-subBracket" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 tabular-nums focus:border-blue-500 outline-none">
+                  <option value="0">6개월 미만 (1점)</option>
+                  <option value="0.5">6개월 이상 ~ 1년 미만 (2점)</option>
+                  <option value="1">1년 이상 ~ 2년 미만 (3점)</option>
+                  <option value="2">2년 이상 ~ 3년 미만 (4점)</option>
+                  <option value="3">3년 이상 ~ 4년 미만 (5점)</option>
+                  <option value="4">4년 이상 ~ 5년 미만 (6점)</option>
+                  <option value="5">5년 이상 ~ 6년 미만 (7점)</option>
+                  <option value="6">6년 이상 ~ 7년 미만 (8점)</option>
+                  <option value="7">7년 이상 ~ 8년 미만 (9점)</option>
+                  <option value="8">8년 이상 ~ 9년 미만 (10점)</option>
+                  <option value="9">9년 이상 ~ 10년 미만 (11점)</option>
+                  <option value="10">10년 이상 ~ 11년 미만 (12점)</option>
+                  <option value="11">11년 이상 ~ 12년 미만 (13점)</option>
+                  <option value="12">12년 이상 ~ 13년 미만 (14점)</option>
+                  <option value="13">13년 이상 ~ 14년 미만 (15점)</option>
+                  <option value="14">14년 이상 ~ 15년 미만 (16점)</option>
+                  <option value="15">15년 이상 (17점 · 만점)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">
+                  배우자 통장 합산 <span class="text-emerald-600 font-semibold">(최대 +3점)</span>
+                </label>
+                <select id="pf-spouseSubYears" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 tabular-nums focus:border-blue-500 outline-none disabled:bg-slate-100 disabled:text-slate-400">
+                  <option value="0">미가입 / 6개월 미만 (+0점)</option>
+                  <option value="1">6개월 이상 ~ 1년 미만 (+1점)</option>
+                  <option value="2">1년 이상 ~ 2년 미만 (+2점)</option>
+                  <option value="3">2년 이상 (+3점 최대)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">현재 예치금 (만원)</label>
+                <input id="pf-deposit" type="number" min="0" max="5000" step="50" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">납입 인정 횟수 (공공용)</label>
+                <input id="pf-payCount" type="number" min="0" max="360" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">인정총액 (만원 · 공공용)</label>
+                <input id="pf-recognizedTotal" type="number" min="0" max="10000" step="25" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-blue-500 outline-none" />
+              </div>
+            </div>
+
+            <div id="pf-sub-hint" class="text-[11px] rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-slate-600 leading-relaxed">
+              <!-- JS 동적 안내 (배우자 합산 상한 17점, 미성년자 최대 5년 인정, 지역별 예치금 기준) -->
+            </div>
+          </div>
+
+          <!-- 입력 카드 4: 거주지역 · 세대주 · 규제 이력 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">1순위 · 우선공급 판정 기준</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">거주 지역 · 세대주 · 청약 이력</h3>
+              </div>
+              <span id="score-badge-region" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 shrink-0">지역 정보</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">현재 주민등록 거주 시/도</label>
+                <select id="pf-region" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-blue-500 outline-none">
+                  <option value="서울">서울</option>
+                  <option value="경기">경기</option>
+                  <option value="인천">인천</option>
+                  <option value="대전·세종">대전·세종</option>
+                  <option value="충남">충남</option>
+                  <option value="부산">부산</option>
+                  <option value="대구">대구</option>
+                  <option value="광주">광주</option>
+                  <option value="강원·제주">강원·제주</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">해당 시·도 계속 거주기간</label>
+                <select id="pf-resYears" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-blue-500 outline-none">
+                  <option value="0">6개월 미만</option>
+                  <option value="0.5">6개월 이상 ~ 1년 미만</option>
+                  <option value="1">1년 이상 ~ 2년 미만</option>
+                  <option value="2">2년 이상 ~ 5년 미만</option>
+                  <option value="5">5년 이상 ~ 10년 미만</option>
+                  <option value="10">10년 이상</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer select-none">
+                <input id="pf-isHead" type="checkbox" class="w-4 h-4 rounded accent-blue-600" />
+                <div>
+                  <span class="font-extrabold text-slate-800 block">세대주입니다</span>
+                  <span class="text-[10px] text-slate-500">투기과열 1순위·직계존속 부양 필수</span>
+                </div>
+              </label>
+
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer select-none">
+                <input id="pf-recentWin" type="checkbox" class="w-4 h-4 rounded accent-rose-500" />
+                <div>
+                  <span class="font-extrabold text-slate-800 block">과거 5년 내 당첨 이력</span>
+                  <span class="text-[10px] text-slate-500">재당첨 제한·가점제 제한 체크</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="text-xs">
+              <label class="block font-bold text-slate-700 mb-1.5">보유 가용 현금 (계약금 참고용 · 만원)</label>
+              <input id="pf-cash" type="number" min="0" max="500000" step="500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-blue-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- 입력 카드 5: 특별공급 자격 & 소득 구간 (전 폭) -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">특별공급 & 소득·추가 자격 판정</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">특별공급 자격 체크 및 월평균 가구소득 구간</h3>
+              </div>
+              <div id="pf-special-badges" class="flex flex-wrap gap-1.5">
+                <!-- JS 동적: 지원 가능한 특공 칩 표시 -->
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs items-start">
+              <!-- 좌측: 체크박스 6종 (8칸) -->
+              <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-violet-300 bg-slate-50/50 cursor-pointer select-none">
+                  <input id="pf-firstHome" type="checkbox" class="w-4 h-4 rounded accent-violet-600" />
+                  <div>
+                    <span class="font-extrabold text-slate-800 block">생애최초 구입자</span>
+                    <span class="text-[10px] text-slate-500">전원 주택 소유 이력 없음</span>
+                  </div>
+                </label>
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-violet-300 bg-slate-50/50 cursor-pointer select-none">
+                  <input id="pf-hasNewborn" type="checkbox" class="w-4 h-4 rounded accent-violet-600" />
+                  <div>
+                    <span class="font-extrabold text-slate-800 block">신생아·태아 있음</span>
+                    <span class="text-[10px] text-slate-500">만 2세 미만 출산·임신</span>
+                  </div>
+                </label>
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-violet-300 bg-slate-50/50 cursor-pointer select-none">
+                  <input id="pf-oldParent" type="checkbox" class="w-4 h-4 rounded accent-violet-600" />
+                  <div>
+                    <span class="font-extrabold text-slate-800 block">노부모 부양 해당</span>
+                    <span class="text-[10px] text-slate-500">만 65세↑ 3년↑ 동거</span>
+                  </div>
+                </label>
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-violet-300 bg-slate-50/50 cursor-pointer select-none">
+                  <input id="pf-incomeTax5y" type="checkbox" class="w-4 h-4 rounded accent-violet-600" />
+                  <div>
+                    <span class="font-extrabold text-slate-800 block">소득세 5년 이상 납부</span>
+                    <span class="text-[10px] text-slate-500">생애최초 특공 필수 요건</span>
+                  </div>
+                </label>
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-violet-300 bg-slate-50/50 cursor-pointer select-none">
+                  <input id="pf-agencyRec" type="checkbox" class="w-4 h-4 rounded accent-violet-600" />
+                  <div>
+                    <span class="font-extrabold text-slate-800 block">기관추천 대상 여부</span>
+                    <span class="text-[10px] text-slate-500">국가유공자·장기복무·장애인 등</span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- 우측: 가구소득 구간 (4칸) -->
+              <div class="md:col-span-4 space-y-2.5">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <label for="pf-incomeBracket" class="font-bold text-slate-700">전년도 도시근로자 월평균 소득 구간</label>
+                    <span id="pf-income-sync-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 shrink-0">자동 계산됨</span>
+                  </div>
+                  <select id="pf-incomeBracket" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-violet-500 outline-none">
+                    <option value="100">100% 이하 (우선공급 최유리)</option>
+                    <option value="120">100% 초과 ~ 120% 이하</option>
+                    <option value="140">120% 초과 ~ 140% 이하 (맞벌이 유리)</option>
+                    <option value="160">140% 초과 ~ 160% 이하 (일반/추첨)</option>
+                    <option value="200">160% 초과 (상위소득 추첨제 공략)</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  id="btn-toggle-income-calc"
+                  onclick="toggleIncomeCalc()"
+                  class="w-full py-2 px-3 rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800 text-[11px] font-extrabold transition flex items-center justify-between gap-2"
+                >
+                  <span class="flex items-center gap-1.5">🧮 내 소득구간 쉬운 계산기 & 설명</span>
+                  <svg id="icon-income-calc" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div class="rounded-xl bg-violet-50/70 border border-violet-100 p-2.5 text-[11px] text-violet-900 leading-relaxed">
+                  <strong>팁:</strong> 소득 160%를 넘어도 민영 <strong>생애최초·신혼부부 추첨제</strong>는 부동산 자산(3.31억 이하) 요건 충족 시 도전할 수 있어요!
+                </div>
+              </div>
+            </div>
+
+            <!-- ★ 초보자용 전년도 도시근로자 월평균 소득구간 쉬운 설명 & 자동 계산기 -->
+            <div id="income-calc-panel" class="hidden rounded-2xl bg-slate-50/90 border border-slate-200 p-4 sm:p-5 space-y-4">
+              <!-- 상단 설명 헤더 -->
+              <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                      <span>🧮</span> 초보자용 월평균 소득구간 자동 계산기
+                    </span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-violet-200 text-violet-700">2026년 청약 적용 (2025년 LH 통계 기준)</span>
+                  </div>
+                  <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+                    <strong>"전년도 도시근로자 월평균 소득"</strong>은 통계청이 발표한 대한민국 도시 직장인 가구의 <strong>세전 한 달 평균 수입을 100% 기준선</strong>으로 삼은 숫자예요.
+                    월 실수령액이 아니라 <strong>세금·4대보험 떼기 전(상여 포함)</strong> 기준이며, <strong>나 + 배우자 + 성인 세대원</strong> 소득을 모두 합산해 비교해요.
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="setIncomeMode('annual')" id="btn-inc-mode-annual" class="px-3 py-1.5 rounded-lg border text-[11px] font-bold transition whitespace-nowrap">연봉으로 입력</button>
+                  <button type="button" onclick="setIncomeMode('monthly')" id="btn-inc-mode-monthly" class="px-3 py-1.5 rounded-lg border text-[11px] font-bold transition whitespace-nowrap">월평균으로 입력</button>
+                </div>
+              </div>
+
+              <!-- 입력 폼 (가구원수 + 본인 + 배우자 + 기타 성인 세대원) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label for="pf-inc-hh-override" class="block font-bold text-slate-700 mb-1">
+                    기준 가구원 수 <span class="text-[10px] font-semibold text-violet-600">(태아 포함)</span>
+                  </label>
+                  <select id="pf-inc-hh-override" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-violet-500 outline-none">
+                    <option value="auto">자동 연동 (입력한 가족수 기준)</option>
+                    <option value="3">3인 이하 (1·2·3인 공통)</option>
+                    <option value="4">4인 가구</option>
+                    <option value="5">5인 가구</option>
+                    <option value="6">6인 가구</option>
+                    <option value="7">7인 가구</option>
+                    <option value="8">8인 가구 이상</option>
+                  </select>
+                  <p id="pf-inc-hh-hint" class="text-[10px] text-slate-500 mt-1 tabular-nums"></p>
+                </div>
+
+                <div>
+                  <label for="pf-inc-my" class="block font-bold text-slate-700 mb-1">
+                    본인 세전 <span class="inc-unit-label">연봉 (만원)</span>
+                  </label>
+                  <input id="pf-inc-my" type="number" min="0" max="50000" step="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 tabular-nums focus:border-violet-500 outline-none" />
+                  <p id="pf-inc-my-hint" class="text-[10px] text-slate-500 mt-1 tabular-nums"></p>
+                </div>
+
+                <div>
+                  <label for="pf-inc-spouse" class="block font-bold text-slate-700 mb-1">
+                    배우자 세전 <span class="inc-unit-label">연봉 (만원)</span>
+                  </label>
+                  <input id="pf-inc-spouse" type="number" min="0" max="50000" step="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 tabular-nums focus:border-violet-500 outline-none disabled:bg-slate-100 disabled:text-slate-400" />
+                  <p id="pf-inc-spouse-hint" class="text-[10px] text-slate-500 mt-1 tabular-nums"></p>
+                </div>
+
+                <div>
+                  <label for="pf-inc-other" class="block font-bold text-slate-700 mb-1">
+                    기타 성인 세대원 <span class="inc-unit-label">연봉 (만원)</span>
+                  </label>
+                  <input id="pf-inc-other" type="number" min="0" max="50000" step="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 tabular-nums focus:border-violet-500 outline-none" />
+                  <p class="text-[10px] text-slate-500 mt-1">만 19세↑ 부모·자녀 합산(없으면 0)</p>
+                </div>
+              </div>
+
+              <!-- 실시간 계산 결과 & 구간 게이지 바 -->
+              <div id="pf-inc-result-card" class="rounded-2xl bg-white border border-violet-200 p-4 space-y-3 shadow-xs">
+                <!-- JS 동적 렌더링 -->
+              </div>
+
+              <!-- 초보자용 내 소득 정확히 확인하는 방법 + 기준표 토글 -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                <div class="lg:col-span-8 rounded-xl bg-white/85 border border-slate-200/80 p-3 text-[11px] text-slate-600 leading-relaxed space-y-1">
+                  <div class="font-extrabold text-slate-800">💡 정확한 내 전년도 월평균 소득 확인하는 법</div>
+                  <div>• <strong>직장인:</strong> 국민건강보험(nhis.or.kr) → 민원여기요 → 보험료 조회 → 직장보험료 조회에서 <strong>'평균 보수월액'</strong> 확인 (상여금 포함 세전 평균치)</div>
+                  <div>• <strong>프리랜서·자영업:</strong> 국세청 홈택스(hometax.go.kr) → <strong>소득금액증명원</strong>의 연간 소득금액 ÷ 12개월</div>
+                  <div class="text-slate-400">※ 분양주택 특별공급은 1인·2인·3인 가구 모두 <strong>'3인 이하'</strong> 통합 기준(100%=월 753.4만원)을 적용합니다. (국민임대·행복주택만 1인·2인 별도표 사용)</div>
+                </div>
+                <div class="lg:col-span-4 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    id="btn-toggle-income-table"
+                    onclick="toggleIncomeTable()"
+                    class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-extrabold text-slate-800 transition flex items-center justify-center gap-1.5"
+                  >
+                    <span>📊 2026년 공식 소득 기준표 보기</span>
+                    <svg id="icon-income-table" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  </button>
+                  <p class="text-[10px] text-center text-slate-400">표를 열면 내 가구원수·구간이 자동 강조돼요</p>
+                </div>
+              </div>
+
+              <!-- 접이식 2026년 LH 공식 가구원수별 월평균 소득 기준표 -->
+              <div id="income-table-wrap" class="hidden overflow-x-auto custom-scroll rounded-xl border border-slate-200 bg-white">
+                <div id="income-table-container">
+                  <!-- JS 동적 렌더링 -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+      </div><!-- /#p2-sale-panel -->
+
+      <!-- [2P-B] 공공임대 패널 (2P 통합) -->
+      <div id="p2-rental-panel" class="hidden space-y-5">
+      <!-- 1페이지에서 공공임대 공고를 눌렀을 때 표시되는 연동 판독 리포트 카드 -->
+      <div id="p2r-linked-banner" class="hidden"></div>
+
+      <!-- ★ 최상단 대시보드: 공공임대 4대 유형 지원가능 매트릭스 + 소득·총자산·자동차 3대 관문 게이지 -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div id="p2r-type-matrix-card" class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <div id="p2r-threshold-card" class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </section>
+
+      <!-- ★ 맞춤 공공임대 전략 & 추천 공고 -->
+      <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950 text-white rounded-3xl p-5 sm:p-6 shadow-panel space-y-5">
+        <div id="p2r-strategy-content" class="space-y-3.5">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <div class="pt-4 border-t border-white/10 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+              <span>🏠</span> 현재 일정 중 내 조건에 맞는 공공임대 추천
+            </h3>
+            <button onclick="openRentalInPage1()" class="text-xs font-bold text-cyan-300 hover:text-cyan-200 transition">
+              1P 공공임대 일정 전체 보기 →
+            </button>
+          </div>
+          <div id="p2r-recommended-list" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ★ 공공임대 전용 자격 입력 폼 -->
+      <section id="rp-input-section" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 px-1">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">내 공공임대 자격 조건 입력 (2026년 LH/SH 기준)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">공공임대는 분양 가점이 아닌 <strong>계층 · 소득(1/2인 가산) · 총자산 · 자동차 가액 · 거주/직장 순위</strong>로 판독합니다.</p>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-400">※ 실제 신청 전 LH·SH·GH 원문 모집공고 최종 확인 필수</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+          <!-- 입력 카드 1: 공급 계층 & 무주택·혼인 정보 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200">관문 1 · 계층 & 무주택</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">신청 계층 및 가족·주택 정보</h3>
+              </div>
+              <span id="rp-badge-tier" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-cyan-50 text-cyan-800 shrink-0">청년</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="rp-tier" class="block font-bold text-slate-700 mb-1.5">주요 신청 계층</label>
+                <select id="rp-tier" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-cyan-600 outline-none">
+                  <option value="student">대학생 (재학·입복학예정·취준 2년내)</option>
+                  <option value="youth">청년 (만 19~39세 미혼 · 사회초년생)</option>
+                  <option value="newlywed">신혼부부·예비신혼 (혼인 7년내/자녀6세↓)</option>
+                  <option value="singleParent">한부모가족 (만 6세↓ 자녀 양육)</option>
+                  <option value="senior">고령자 (만 65세 이상)</option>
+                  <option value="benefit">주거급여 수급자</option>
+                  <option value="general">일반 무주택세대구성원 (국민·통합)</option>
+                </select>
+              </div>
+              <div>
+                <label for="rp-age" class="block font-bold text-slate-700 mb-1.5">신청자 만 나이 (세)</label>
+                <input id="rp-age" type="number" min="18" max="95" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-cyan-600 outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer select-none">
+                <input id="rp-selfHomeless" type="checkbox" class="w-4 h-4 rounded accent-cyan-600" />
+                <div>
+                  <span class="font-extrabold text-slate-800 block">신청자 본인 무주택</span>
+                  <span class="text-[10px] text-slate-500">행복주택 대학생·청년 필수</span>
+                </div>
+              </label>
+
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer select-none">
+                <input id="rp-hhHomeless" type="checkbox" class="w-4 h-4 rounded accent-cyan-600" />
+                <div>
+                  <span class="font-extrabold text-slate-800 block">세대원 전원 무주택</span>
+                  <span class="text-[10px] text-slate-500">국민·통합·신혼·고령자 필수</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+              <div>
+                <label for="rp-hhSize" class="block font-bold text-slate-700 mb-1">소득 산정 가구원수</label>
+                <select id="rp-hhSize" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-cyan-600 outline-none">
+                  <option value="1">1인 가구 (+20%p 가산)</option>
+                  <option value="2">2인 가구 (+10%p 가산)</option>
+                  <option value="3">3인 가구</option>
+                  <option value="4">4인 가구</option>
+                  <option value="5">5인 가구</option>
+                  <option value="6">6인 이상</option>
+                </select>
+              </div>
+              <div>
+                <label for="rp-children" class="block font-bold text-slate-700 mb-1">미성년 자녀(태아포함)</label>
+                <input id="rp-children" type="number" min="0" max="6" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-cyan-600 outline-none" />
+              </div>
+              <div>
+                <label for="rp-newbornAfter2023" class="block font-bold text-slate-700 mb-1">23.3월↑ 출산자녀</label>
+                <select id="rp-newbornAfter2023" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-cyan-600 outline-none">
+                  <option value="0">없음</option>
+                  <option value="1">1명 (+10% 완화)</option>
+                  <option value="2">2명↑ (+20% 완화)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer select-none">
+                <input id="rp-dualIncome" type="checkbox" class="w-4 h-4 rounded accent-cyan-600" />
+                <div>
+                  <span class="font-bold text-slate-800 block">신혼 맞벌이 (120% 완화)</span>
+                  <span class="text-[10px] text-slate-500">배우자 소득 있을 때 체크</span>
+                </div>
+              </label>
+
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer select-none">
+                <input id="rp-isBenefit" type="checkbox" class="w-4 h-4 rounded accent-cyan-600" />
+                <div>
+                  <span class="font-bold text-slate-800 block">주거급여 수급자</span>
+                  <span class="text-[10px] text-slate-500">영구·행복 소득기준 면제</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- 입력 카드 2: 거주지 · 직장/학교 소재지 · 청약통장 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">관문 2 · 순위 결정 기준</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">거주지 · 직장/학교 소재지 & 통장</h3>
+              </div>
+              <span id="rp-badge-region" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 shrink-0">지역</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="rp-region" class="block font-bold text-slate-700 mb-1.5">주민등록 거주 시/도</label>
+                <select id="rp-region" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-cyan-600 outline-none">
+                  <option value="서울">서울</option>
+                  <option value="경기">경기</option>
+                  <option value="인천">인천</option>
+                  <option value="대전·세종">대전·세종</option>
+                  <option value="충남">충남</option>
+                  <option value="부산">부산</option>
+                  <option value="대구">대구</option>
+                  <option value="광주">광주</option>
+                  <option value="강원·제주">강원·제주</option>
+                </select>
+              </div>
+              <div>
+                <label for="rp-workRegion" class="block font-bold text-slate-700 mb-1.5">
+                  직장·학교 소재지 <span class="text-cyan-600 font-semibold">(행복 1순위)</span>
+                </label>
+                <select id="rp-workRegion" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-cyan-600 outline-none">
+                  <option value="same">거주지와 동일 / 없음</option>
+                  <option value="서울">서울</option>
+                  <option value="경기">경기</option>
+                  <option value="인천">인천</option>
+                  <option value="대전·세종">대전·세종</option>
+                  <option value="충남">충남</option>
+                  <option value="부산">부산</option>
+                  <option value="대구">대구</option>
+                  <option value="광주">광주</option>
+                  <option value="강원·제주">강원·제주</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="rp-subPayCount" class="block font-bold text-slate-700 mb-1.5">청약통장 납입 인정 횟수</label>
+                <input id="rp-subPayCount" type="number" min="0" max="360" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-cyan-600 outline-none" />
+                <p class="text-[10px] text-slate-500 mt-1">행복주택 청년은 입주 전 가입 증명만 필요 (국민 50㎡↑는 24회↑ 유리)</p>
+              </div>
+              <div>
+                <label for="rp-monthlySave" class="block font-bold text-slate-700 mb-1.5">월 저축 가능액 (참고 · 만원)</label>
+                <input id="rp-monthlySave" type="number" min="0" max="2000" step="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-cyan-600 outline-none" />
+                <p class="text-[10px] text-slate-500 mt-1">맞춤 전략 요약의 참고 지표로 표시됩니다</p>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-cyan-50/70 border border-cyan-200/80 p-3 text-[11px] text-cyan-950 leading-relaxed">
+              <strong>💡 행복주택 1순위 꿀팁:</strong> 집은 경기도지만 직장이 서울이면 <strong>서울 행복주택에도 1순위(소득근거지)</strong>로 넣을 수 있어요! (단, 통합공공임대·국민임대는 주민등록 거주지 기준)
+            </div>
+          </div>
+
+          <!-- 입력 카드 3: 소득 입력 & 2026년 LH 공공임대 1인·2인 가산 기준표 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">관문 3 · 월평균 소득 기준</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">해당 세대 세전 월평균 소득</h3>
+              </div>
+              <span id="rp-badge-income" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-violet-50 text-violet-700 tabular-nums shrink-0">0%</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="rp-monthlyIncomeMan" class="block font-bold text-slate-700 mb-1.5">본인/세대 세전 월평균 소득 (만원)</label>
+                <input id="rp-monthlyIncomeMan" type="number" min="0" max="5000" step="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-violet-600 outline-none" />
+                <p id="rp-income-annual-hint" class="text-[10px] text-slate-500 mt-1 tabular-nums"></p>
+              </div>
+              <div class="flex flex-col justify-end gap-1.5">
+                <button type="button" onclick="syncIncomeFromSaleProfile()" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">
+                  2P(분양) 소득 계산기 값 불러오기
+                </button>
+                <button type="button" onclick="toggleRentalIncomeTable()" id="btn-toggle-rp-inc-table" class="w-full py-2 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-[11px] font-extrabold text-violet-800 transition">
+                  📊 2026 공공임대 소득 기준표 보기 ↓
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-[11px] text-slate-600 leading-relaxed">
+              <strong>분양과 다른 점:</strong> 분양 특공은 1·2인도 '3인 이하' 표를 쓰지만, <strong>행복주택·국민임대는 1인·2인 별도 기준</strong>을 적용하며 <strong>1인 +20%p(120%), 2인 +10%p(110%)</strong> 가산 완화가 붙습니다!
+            </div>
+
+            <div id="rp-income-table-wrap" class="hidden overflow-x-auto custom-scroll rounded-xl border border-slate-200 bg-white">
+              <div id="rp-income-table-inner"></div>
+            </div>
+          </div>
+
+          <!-- 입력 카드 4: 총자산 자동 계산기 & 자동차 가액 & 보유 현금 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">관문 4 · 총자산 & 자동차</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">총자산 계산기 & 자동차·현금</h3>
+              </div>
+              <span id="rp-badge-asset" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 tabular-nums shrink-0">0만원</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div>
+                <label for="rp-assetRealEstate" class="block font-bold text-slate-700 mb-1">부동산(만원)</label>
+                <input id="rp-assetRealEstate" type="number" min="0" max="500000" step="100" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="rp-assetFinancial" class="block font-bold text-slate-700 mb-1">금융자산(만원)</label>
+                <input id="rp-assetFinancial" type="number" min="0" max="500000" step="100" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="rp-assetDebt" class="block font-bold text-slate-700 mb-1">부채 차감(−)</label>
+                <input id="rp-assetDebt" type="number" min="0" max="500000" step="100" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-bold text-rose-700 tabular-nums outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label for="rp-cash" class="block font-bold text-slate-700 mb-1">보유 현금(만원)</label>
+                <input id="rp-cash" type="number" min="0" max="500000" step="100" class="w-full px-2.5 py-2 rounded-xl border border-cyan-300 bg-cyan-50/40 font-extrabold text-cyan-900 tabular-nums outline-none focus:border-cyan-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+              <div class="space-y-1.5">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input id="rp-hasCar" type="checkbox" class="w-4 h-4 rounded accent-amber-600" />
+                  <span class="font-bold text-slate-800">비영업용 승용차 보유 중</span>
+                </label>
+                <input id="rp-carValue" type="number" min="0" max="20000" step="100" placeholder="보험개발원 기준가액(만원)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums outline-none focus:border-amber-500 disabled:bg-slate-100 disabled:text-slate-400" />
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 flex flex-col justify-center tabular-nums">
+                <span class="text-[10px] font-bold text-slate-500">자동 합산 총자산 (자동차 포함 − 부채)</span>
+                <strong id="rp-total-asset-display" class="text-base font-black text-slate-900 mt-0.5">0원</strong>
+                <span class="text-[10px] text-slate-400 mt-0.5">※ 대학생 1.08억 · 청년 2.51억 · 그외 3.45억 이하</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+      </div><!-- /#p2-rental-panel -->
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- [3 PAGE] 지원가능 공고 선택 · 월 저축 현실성 진단 · 계약~입주 로드맵 -->
+    <!-- =================================================================== -->
+    <div id="page-3-roadmap" class="hidden space-y-3.5 lg:space-y-3 page-enter">
+
+      <!-- ① 지원가능 공고 & 평형(타입) 선택 + 예상 납부 금액 요약 섹션 -->
+      <section class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">STEP 1 · 목표 단지</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">로드맵을 볼 공고와 평형을 선택하세요</h2>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0 self-start sm:self-center">
+            <button id="rm-filter-eligible" onclick="setRoadmapFilter('eligible')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+              지원가능(O·△)만
+            </button>
+            <button id="rm-filter-all" onclick="setRoadmapFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+              전체 공고
+            </button>
+          </div>
+        </div>
+
+        <!-- 공고 카드 가로 스크롤 선택기 -->
+        <div id="p3-complex-selector" class="flex gap-2 overflow-x-auto pb-1 custom-scroll">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <!-- 선택된 공고 평형 선택 + 계약금·중도금·입주 시 예상 납부 금액 4칸 요약 -->
+        <div id="p3-selected-type-bar" class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 sm:p-3.5 space-y-3">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </section>
+
+      <!-- ② 최상단 현실성 판정 히어로 카드 -->
+      <section id="p3-verdict-hero" class="rounded-3xl border-2 shadow-panel overflow-hidden">
+        <!-- JS 동적 렌더링 -->
+      </section>
+
+      <!-- ③ 좌측(5칸): 저축·자금 계획 입력 컨트롤 / 우측(7칸): 월별 누적 곡선 & 조달 막대 그래프 -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- 좌측: 내 저축·자금 조건 입력 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">STEP 2 · 내 저축 여력 입력</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1">앞으로 한 달에 얼마 모을 수 있나요?</h3>
+              </div>
+              <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">실시간 반영</span>
+            </div>
+
+            <!-- 현재 보유 가용 현금 (2P와 연동) -->
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center justify-between">
+                <label for="rm-cash" class="font-bold text-slate-700">현재 보유 가용 현금 (2P 연동 · 만원)</label>
+                <span id="rm-cash-readable" class="font-extrabold text-slate-900 tabular-nums"></span>
+              </div>
+              <input id="rm-cash" type="number" min="0" max="500000" step="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-extrabold text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" />
+            </div>
+
+            <!-- 월 저축 가능액 (핵심 입력: 슬라이더 + 숫자 + 프리셋 + 소득대비 비율) -->
+            <div class="rounded-2xl bg-blue-50/60 border border-blue-200/80 p-3.5 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <label for="rm-monthlySave" class="font-extrabold text-blue-950">월 저축 가능액 (만원)</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="rm-monthlySave" type="number" min="0" max="2000" step="10" class="w-24 px-2.5 py-1.5 rounded-lg border border-blue-300 bg-white text-right font-black text-blue-700 tabular-nums focus:border-blue-600 outline-none" />
+                  <span class="font-bold text-blue-900">만원/월</span>
+                </div>
+              </div>
+              <input id="rm-monthlySave-slider" type="range" min="0" max="600" step="10" class="w-full h-2 accent-blue-600 cursor-pointer" />
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="setMonthlySavePreset(50)" class="px-2 py-1 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 text-[10px] font-bold text-blue-800 transition">50만</button>
+                <button type="button" onclick="setMonthlySavePreset(100)" class="px-2 py-1 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 text-[10px] font-bold text-blue-800 transition">100만</button>
+                <button type="button" onclick="setMonthlySavePreset(150)" class="px-2 py-1 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 text-[10px] font-bold text-blue-800 transition">150만</button>
+                <button type="button" onclick="setMonthlySavePreset(200)" class="px-2 py-1 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 text-[10px] font-bold text-blue-800 transition">200만</button>
+                <button type="button" onclick="setMonthlySavePreset(300)" class="px-2 py-1 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 text-[10px] font-bold text-blue-800 transition">300만</button>
+                <button type="button" onclick="setMonthlySavePreset(400)" class="px-2 py-1 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 text-[10px] font-bold text-blue-800 transition">400만</button>
+              </div>
+              <div id="rm-save-income-ratio" class="pt-1.5 border-t border-blue-200/60 text-[11px] leading-snug">
+                <!-- JS 동적: 세후 추정 소득 대비 저축률 -->
+              </div>
+            </div>
+
+            <!-- 추가 조달 가능액 & 예적금 세후 수익률 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="rm-extraFund" class="block font-bold text-slate-700 mb-1">추가 예정 자금 (만원)</label>
+                <input id="rm-extraFund" type="number" min="0" max="300000" step="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-blue-500 outline-none" />
+                <p class="text-[10px] text-slate-400 mt-0.5">보증금반환·지원금·상여 등</p>
+              </div>
+              <div>
+                <label for="rm-savingRate" class="block font-bold text-slate-700 mb-1">예적금 수익률 (세후 연%)</label>
+                <input id="rm-savingRate" type="number" min="0" max="10" step="0.2" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 tabular-nums focus:border-blue-500 outline-none" />
+                <p class="text-[10px] text-slate-400 mt-0.5">파킹통장·정기예금 평균</p>
+              </div>
+            </div>
+
+            <!-- 입주 시점 자금 조달 전략 (실거주 주담대 vs 전세 전환) -->
+            <div class="pt-3 border-t border-slate-100 space-y-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-800">입주 잔금 조달 전략</span>
+                <span id="rm-jeonse-lock-note" class="text-[10px] font-bold"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="rm-mode-live" onclick="setRoadmapFundingMode('live')" class="py-2.5 px-2.5 rounded-xl border text-xs font-bold transition">
+                  실거주 (주담대 실행)
+                </button>
+                <button type="button" id="rm-mode-jeonse" onclick="setRoadmapFundingMode('jeonse')" class="py-2.5 px-2.5 rounded-xl border text-xs font-bold transition">
+                  전세 전환 (보증금 충당)
+                </button>
+              </div>
+
+              <!-- 실거주 대출 조건 슬라이더 -->
+              <div id="rm-live-controls" class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-2.5">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <div class="flex justify-between font-bold text-slate-700 mb-1">
+                      <span>주담대 금리</span>
+                      <span id="rm-loanRate-label" class="text-blue-700 tabular-nums">3.9%</span>
+                    </div>
+                    <input id="rm-loanRate" type="range" min="2.2" max="6.0" step="0.1" class="w-full h-1.5 accent-blue-600 cursor-pointer" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-bold text-slate-700 mb-1">
+                      <span>대출 만기</span>
+                      <span id="rm-loanTerm-label" class="text-blue-700 tabular-nums">30년</span>
+                    </div>
+                    <input id="rm-loanTerm" type="range" min="10" max="40" step="5" class="w-full h-1.5 accent-blue-600 cursor-pointer" />
+                  </div>
+                </div>
+                <div id="rm-loan-summary-line" class="text-[11px] text-slate-600 tabular-nums">
+                  <!-- JS 동적: 적용 대출상품, LTV/DSR 한도, 월 상환액 -->
+                </div>
+              </div>
+
+              <!-- 전세 전환 시 전세가율 컨트롤 -->
+              <div id="rm-jeonse-controls" class="hidden rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-2">
+                <div class="flex justify-between font-bold text-emerald-900">
+                  <span>예상 전세가율 (분양가 대비)</span>
+                  <span id="rm-jeonseRatio-label" class="tabular-nums">58%</span>
+                </div>
+                <input id="rm-jeonseRatio" type="range" min="40" max="75" step="1" class="w-full h-1.5 accent-emerald-600 cursor-pointer" />
+                <div id="rm-jeonse-summary-line" class="text-[11px] text-emerald-900 tabular-nums">
+                  <!-- JS 동적 -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-[10px] text-slate-400 leading-relaxed pt-2 border-t border-slate-100">
+            ※ 발코니 확장비·옵션은 평형별 평균치(59㎡ 1,500만 / 84㎡ 2,200만 / 102㎡↑ 2,800만) 기준이며, 실제 계약 시 공고문과 금융기관 한도를 반드시 재확인하세요.
+          </div>
+        </div>
+
+        <!-- 우측: 총 소요자금 vs 조달 구조 막대 비교 및 세부 요약 (현금 성장 곡선 제거) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div id="p3-funding-bars-card" class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between gap-5 flex-1">
+            <!-- JS 동적: 총 필요자금 vs 조달 구성 막대 비교 + 핵심 금액 요약 표 -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- 상시 하단 면책 및 개인정보 안심 푸터 -->
+  <footer class="border-t border-slate-200/80 bg-white/80 mt-6">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-2.5 text-[11px] text-slate-500">
+      <div class="space-y-1 leading-relaxed">
+        <p><strong class="text-slate-700">면책 안내:</strong> 본 서비스의 모든 가점·자격·대출·자금 계산 결과는 사용자가 입력한 값을 바탕으로 한 <strong>참고용 모의 계산</strong>입니다. 실제 청약 자격, 당첨 기준, 대출 한도는 반드시 공식 모집공고문과 청약홈·LH·금융기관 심사를 통해 최종 확인해야 하며, 청약 신청 및 계약의 최종 책임은 본인에게 있습니다.</p>
+        <p class="text-slate-400">🔒 입력하신 소득·현금·가족 정보는 외부 서버로 전송·저장되지 않으며, 현재 사용 중인 기기(브라우저) 내부에만 보관됩니다.</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://www.applyhome.co.kr" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold transition whitespace-nowrap">청약홈 공식 ↗</a>
+        <a href="https://apply.lh.or.kr" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold transition whitespace-nowrap">LH청약플러스 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 3. 모바일 하단 상세 시트 & 토스트 알림 컨테이너 -->
+  <!-- ===================================================================== -->
+  <div id="mobile-sheet-backdrop" onclick="closeMobileSheet()" class="hidden lg:hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-[1px]"></div>
+  <div id="mobile-sheet" class="lg:hidden fixed inset-x-0 bottom-0 z-50 max-h-[82vh] bg-white rounded-t-3xl border-t border-slate-200 shadow-2xl flex flex-col translate-y-full sheet-transition">
+    <!-- 상단 드래그 핸들 -->
+    <div class="pt-2.5 pb-1 flex justify-center shrink-0">
+      <div class="w-10 h-1 rounded-full bg-slate-300"></div>
+    </div>
+    <!-- 시트 헤더 (동적 제목 + 고정 닫기 버튼) -->
+    <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70 shrink-0">
+      <div id="mobile-sheet-header" class="flex-1 flex items-center justify-between gap-2 min-w-0"></div>
+      <button type="button" onclick="closeMobileSheet()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition shrink-0" title="닫기">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <!-- 시트 본문 (스크롤 가능) -->
+    <div id="mobile-sheet-body" class="p-4 overflow-y-auto custom-scroll space-y-4 flex-1"></div>
+  </div>
+
+  <!-- 모바일 전용 하단 고정 3탭 네비게이션 바 (엄지 손가락 조작 최적화) -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 shadow-[0_-4px_16px_rgba(15,23,42,0.22)] px-2 py-1.5">
+    <div class="grid grid-cols-3 gap-1">
+      <button type="button" id="mnav-calendar" onclick="goToPage('calendar')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-extrabold transition">
+        <span class="text-base leading-none mb-0.5">📅</span>
+        <span>1P 일정·지도</span>
+      </button>
+      <button type="button" id="mnav-profile" onclick="goToPage('profile')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+        <span class="text-base leading-none mb-0.5">🎯</span>
+        <span class="inline-flex items-center gap-1">2P 자격 <em id="mnav-score-pill" class="not-italic text-[9px] px-1 rounded bg-slate-200 text-slate-700 tabular-nums">0점</em></span>
+      </button>
+      <button type="button" id="mnav-roadmap" onclick="goToPage('roadmap')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+        <span class="text-base leading-none mb-0.5">💰</span>
+        <span>3P 자금</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- 첫 방문 안내 모달 (확인 버튼 클릭 전 화면 잠금 · 뒤쪽 홈페이지 은은히 노출) -->
+  <!-- ===================================================================== -->
+  <div
+    id="disclaimer-gate-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="gate-modal-title"
+    class="hidden fixed inset-0 z-[100] bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-4"
+  >
+    <div class="modal-pop w-full max-w-md bg-white/98 rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden">
+      <!-- 상단 패스홈 다크 네이비 웰컴 헤더 -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 px-6 pt-6 pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-slate-950/80 border border-emerald-400/45 flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M7 17L18 8L29 17" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 23H26M21 18L26.5 23L21 28" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black text-white"><span class="text-emerald-400">패스</span>홈</span>
+              <span class="text-[9.5px] font-black tracking-wider px-1.5 py-0.5 rounded bg-emerald-400/15 text-emerald-300 border border-emerald-400/35">PASS HOME</span>
+              <span class="text-[9.5px] font-bold text-slate-400">· 시작 전 안내</span>
+            </div>
+            <h2 id="gate-modal-title" class="text-base sm:text-lg font-black text-white tracking-tight mt-0.5">
+              내 돈으로 통과하는 집, 편하게 계산해 보세요
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- 본문: 친근하고 안심되는 2가지 핵심 안내 -->
+      <div class="px-6 py-5 space-y-3.5 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-sm shrink-0 mt-0.5">🧭</span>
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-slate-900">참고용 모의 계산 서비스예요</div>
+            <p class="text-[11.5px] sm:text-xs text-slate-600">
+              일정·가점·자금 결과는 입력하신 조건을 바탕으로 미리 가늠해 보는 참고 자료입니다. 실제 청약 신청 전에는 <strong>공식 모집공고문과 청약홈·금융기관 안내</strong>를 꼭 한 번 더 확인해 주세요.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm shrink-0 mt-0.5">🔒</span>
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-emerald-950">개인정보는 서버에 저장되지 않아요</div>
+            <p class="text-[11.5px] sm:text-xs text-emerald-900/90">
+              입력하시는 현금·소득·가족 정보는 외부 서버로 전송되거나 수집되지 않으며, 오직 <strong>현재 사용 중인 기기(브라우저)</strong>에만 안전하게 보관됩니다.
+            </p>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 text-center pt-0.5">
+          아래 버튼을 누르시면 이후 같은 기기에서는 다시 뜨지 않아요.
+        </p>
+
+        <button
+          type="button"
+          id="btn-gate-confirm"
+          onclick="acknowledgeDisclaimer()"
+          class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white text-sm font-black shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-1.5"
+        >
+          <span>네, 확인하고 시작할게요</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 (모바일 하단 탭 위로 띄움) -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-[90] flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. 애플리케이션 외부 스크립트 로드 (실행 순서 유지 필수) -->
+  <!-- ===================================================================== -->
+  <script src="live_data.js"></script>
+  <script src="data.js"></script>
+  <script src="core.js"></script>
+  <script src="rental.js"></script>
+  <script src="sale_p2.js"></script>
+  <script src="sale_p3.js"></script>
+  <script src="infra_data.js"></script>
+  <script src="passhome_location_overlay_v4.js"></script>
+  <script src="map_view.js"></script>
+  <script src="calendar_tour.js"></script>
+</body>
+</html>
