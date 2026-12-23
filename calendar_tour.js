@@ -122,16 +122,18 @@
       if (winnerLegendItem) {
         winnerLegendItem.classList.toggle('hidden', !state.showWinnerPhase);
       }
-      const winnerToggleBtn = document.getElementById('toggle-winner-phase-btn');
-      if (winnerToggleBtn) {
+      ['toggle-winner-phase-btn', 'map-toggle-winner-phase-btn'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        const sizeCls = btnId.startsWith('map-') ? 'text-[10.5px]' : 'text-[11px]';
         if (state.showWinnerPhase) {
-          winnerToggleBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500 text-white text-[11px] font-extrabold shadow-xs transition whitespace-nowrap';
-          winnerToggleBtn.innerHTML = `<i class="w-1.5 h-1.5 rounded-full bg-white"></i><span>✓ 발표단계 함께보는 중</span>`;
+          btn.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500 text-white ${sizeCls} font-extrabold shadow-xs transition whitespace-nowrap`;
+          btn.innerHTML = `<i class="w-1.5 h-1.5 rounded-full bg-white"></i><span>✓ 발표단계 함께보는 중</span>`;
         } else {
-          winnerToggleBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 text-[11px] font-bold text-slate-600 transition whitespace-nowrap';
-          winnerToggleBtn.innerHTML = `<i class="w-1.5 h-1.5 rounded-full bg-amber-500"></i><span>발표단계도 함께보기</span>`;
+          btn.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 ${sizeCls} font-bold text-slate-600 transition whitespace-nowrap`;
+          btn.innerHTML = `<i class="w-1.5 h-1.5 rounded-full bg-amber-500"></i><span>발표단계도 함께보기</span>`;
         }
-      }
+      });
 
       // 내 가점으로 지원 가능한 공고만 보기 토글 상태 업데이트
       const sc = calculateSubscriptionScores(state.profile);
@@ -146,7 +148,7 @@
           const shortT = { student: '대학생', youth: '청년', newlywed: '신혼', singleParent: '한부모', senior: '고령자', benefit: '수급자', general: '일반' }[state.rentalProfile.tier] || '청년';
           eligScorePill.textContent = shortT;
         } else {
-          eligScorePill.textContent = state.profile.isHomeless ? `${sc.totalScore}점` : '유주택';
+          eligScorePill.textContent = !sc.isComplete ? '미입력' : (state.profile.isHomeless === false ? '추첨전용' : `${sc.totalScore}점`);
         }
       }
 
@@ -490,12 +492,12 @@
 
               <!-- 2P 공공임대 자격 판독 바로가기 (3줄 요약 바로 아래 배치) -->
               <div class="space-y-2">
-                <div class="rounded-xl border p-2.5 flex items-center justify-between gap-2 text-xs ${rStyle.soft}">
-                  <div class="flex items-center gap-2 min-w-0">
+                <div class="rounded-xl border p-2.5 space-y-1 text-xs ${rStyle.soft}">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${rStyle.badge}">${rd.overall.shortLabel}</span>
-                    <span class="font-bold truncate">${rd.overall.shortSummary}</span>
+                    <span class="text-[10px] font-bold opacity-80 shrink-0">${RENTAL_TIER_META[state.rentalProfile.tier]?.label.split('(')[0]}</span>
                   </div>
-                  <span class="text-[10px] font-bold opacity-80 shrink-0">${RENTAL_TIER_META[state.rentalProfile.tier]?.label.split('(')[0]}</span>
+                  <p class="text-[11.5px] font-bold leading-snug">${rd.overall.shortSummary}</p>
                 </div>
                 <button
                   onclick="openPage2RentalForAnnouncement('${ann.id}')"
@@ -600,12 +602,12 @@
 
             <!-- 2P 자격 & 3P 내 자금 판독 바로가기 (3줄 핵심 요약 바로 아래 배치) -->
             <div class="space-y-2">
-              <div class="rounded-xl border p-2.5 flex items-center justify-between gap-2 text-xs ${previewStyle.soft}">
-                <div class="flex items-center gap-2 min-w-0">
+              <div class="rounded-xl border p-2.5 space-y-1 text-xs ${previewStyle.soft}">
+                <div class="flex items-center justify-between gap-2">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${previewStyle.badge}">${previewDiag.overall.shortLabel}</span>
-                  <span class="font-bold truncate">${previewDiag.overall.shortSummary}</span>
+                  <span class="text-[10px] font-bold opacity-80 shrink-0 tabular-nums">${!scPreview.isComplete ? '필수 미입력' : state.profile.isHomeless === false ? '유주택(추첨 전용)' : `가점 ${scPreview.totalScore}점`}</span>
                 </div>
-                <span class="text-[10px] font-bold opacity-80 shrink-0 tabular-nums">가점 ${scPreview.totalScore}점</span>
+                <p class="text-[11.5px] font-bold leading-snug">${previewDiag.overall.shortSummary}</p>
               </div>
               ${(() => {
                 const cr = getCashReadinessForAnnouncement(ann);

@@ -1,3 +1,4 @@
+// PassHome rev 2026-12-23
     /**
      * [기준 날짜] 자동 갱신(live_data.js)이 존재하면 최신 갱신일 기준, 없으면 기본 시드 날짜 사용
      */
@@ -9,7 +10,7 @@
       : '2026-12-18';
     const INIT_DATE_PARTS = TODAY_STR.split('-').map(Number);
     const BOOKMARK_STORAGE_KEY = 'cheongyak_kok_page1_bookmarks_v1';
-    const PROFILE_STORAGE_KEY = 'cheongyak_kok_profile_v1';
+    const PROFILE_STORAGE_KEY = 'cheongyak_kok_profile_v2';
     const RENTAL_PROFILE_STORAGE_KEY = 'cheongyak_kok_rental_profile_v1';
     const FONT_SCALE_STORAGE_KEY = 'cheongyak_kok_font_scale_v1';
 
@@ -81,38 +82,38 @@
      * [2페이지 기본 자격 프로필 상태]
      */
     const DEFAULT_PROFILE = {
-      isHomeless: true,
-      age: 31,
-      homelessYears: 1,
-      maritalStatus: 'single',
+      isHomeless: '',        // 미선택 (필수)
+      age: '',               // 미입력 (무주택 시 필수)
+      homelessYears: '',     // 미선택 (무주택 시 필수)
+      maritalStatus: '',     // 미선택 (필수)
       parents: 0,
       children: 0,
       fetusCount: 0,
       infantCount: 0,
-      subBracket: 5,
+      subBracket: '',        // 미선택 (필수 · -1=미가입 0점)
       spouseSubYears: 0,
-      deposit: 300,
-      payCount: 60,
-      recognizedTotal: 600,
-      region: '서울',
-      resYears: 2,
-      isHead: true,
+      deposit: '',
+      payCount: '',
+      recognizedTotal: '',
+      region: '',
+      resYears: '',
+      isHead: false,
       recentWin: false,
-      cash: 8500,
-      firstHome: true,
+      cash: '',
+      firstHome: false,
       hasNewborn: false,
       oldParent: false,
-      incomeTax5y: true,
+      incomeTax5y: false,
       threeGenOrSingleParent: false,
       agencyRec: false,
-      incomeBracket: '100',
+      incomeBracket: '',
       incomeMode: 'annual',
-      myIncome: 5200,
-      spouseIncome: 0,
-      otherAdultIncome: 0,
+      myIncome: '',
+      spouseIncome: '',
+      otherAdultIncome: '',
       householdSizeOverride: 'auto',
       // 3페이지 계약·자금 로드맵 전용 필드
-      monthlySave: 180,
+      monthlySave: '',
       savingRatePct: 3.0,
       extraFund: 0,
       fundingMode: 'live',
@@ -166,11 +167,11 @@
       { label: '광주·전남', members: ['광주', '전남'] },
     ];
 
-    function normalizeUserRegion(val) {
-      if (!val) return '서울';
+    function normalizeUserRegion(val, allowEmpty = false) {
+      if (!val) return allowEmpty ? '' : '서울';
       if (val === '대전·세종') return '대전';
       if (val === '강원·제주') return '강원';
-      return ALL_SIDO_LIST.includes(val) ? val : '서울';
+      return ALL_SIDO_LIST.includes(val) ? val : (allowEmpty ? '' : '서울');
     }
 
     function getAnnouncementExactSido(ann) {

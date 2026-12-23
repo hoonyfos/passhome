@@ -332,24 +332,59 @@
       const failCount = checks.filter(c => c.status === 'fail').length;
       const criticalFails = checks.filter(c => c.status === 'fail' && c.title !== '초기 계약금 현금').length;
 
+      // 미충족·주의 사유를 초보자도 바로 이해하는 쉬운 1줄 문장으로 생성
+      const failPlainReasons = [];
+      if (!homelessOk) {
+        failPlainReasons.push(needsAllHhHomeless
+          ? '세대원 중 주택을 보유해 무주택 전용 공공임대 신청이 불가해요'
+          : '유주택 상태라 무주택 전용 공공임대 신청이 불가해요');
+      }
+      if (!tierAllowed) {
+        failPlainReasons.push(`현재 선택한 '${m.tMeta.label.split('(')[0]}' 계층은 이 공고 모집 대상에 포함되지 않아요`);
+      }
+      if (!incOk) {
+        const overMan = Math.round((m.incWon - incLimitWon) / 10000);
+        failPlainReasons.push(`월 소득이 기준보다 약 ${overMan.toLocaleString()}만원 초과해 지원이 어려워요`);
+      }
+      if (!m.assetOk) {
+        failPlainReasons.push(`총자산이 한도(${formatManwonReadable(m.maxAssetMan)})보다 ${formatManwonReadable(m.totalAssetMan - m.maxAssetMan)} 초과했어요`);
+      }
+      if (!m.carOk) {
+        failPlainReasons.push(m.tMeta.carForbidden
+          ? '대학생 계층은 본인 명의 자동차 소유 시 지원이 불가해요'
+          : `자동차 기준가액이 한도(${formatManwonReadable(m.maxCarMan)})를 넘었어요`);
+      }
+      if (regionStatus === 'fail') {
+        failPlainReasons.push(`거주지(${userResSido})가 이 공고 지역(${annSido}) 권역 밖이라 지원이 어려워요`);
+      }
+
+      const warnPlainReasons = [];
+      if (ageTierWarn) warnPlainReasons.push(ageTierWarn);
+      if (regionStatus === 'warn') warnPlainReasons.push(`인근 권역 2·3순위권이라 당해(${annSido}) 거주자보다 경쟁이 높아요`);
+      if (cashStatus === 'warn') warnPlainReasons.push(`기본 계약금보다 약 ${formatManwonReadable(Math.abs(cashDiff))} 부족해 보증금 전환 확인이 필요해요`);
+      if (ann.requireSubAccount && !subOk) warnPlainReasons.push('전용 50㎡ 이상은 청약통장 납입 횟수 요건을 확인하세요');
+
       let overall = {};
       if (criticalFails > 0) {
         const failNames = checks.filter(c => c.status === 'fail').map(c => c.title).slice(0, 2).join('·');
+        const primaryReason = failPlainReasons[0] || '공고의 핵심 자격 기준에 미달합니다';
+        const extraCnt = failPlainReasons.length > 1 ? ` (외 ${failPlainReasons.length - 1}건)` : '';
         overall = {
           code: 'STOP',
-          shortLabel: '미달 예상 (✕)',
-          headline: `모의 계산상 기준에 미달할 수 있어요 (${failNames})`,
-          shortSummary: `미충족 예상: ${failNames}`,
-          subline: '아래 빨간색(✕) 항목이 기준과 다르게 계산되었습니다. 완화 조건 여부는 LH/SH 공식 공고 원문에서 확인하세요.',
+          shortLabel: !homelessOk ? '임대 신청 불가 (✕)' : '미달 예상 (✕)',
+          headline: !homelessOk ? '유주택자는 공공임대 신청이 불가합니다' : `기준 미달 예상 — ${failNames}`,
+          shortSummary: `${primaryReason}${extraCnt}`,
+          subline: `${failPlainReasons.slice(0, 2).join('. ')}. 예외·완화 조건은 LH/SH 공식 공고 원문에서 확인하세요.`,
           passCount, warnCount, failCount, priority: 15
         };
       } else if (warnCount > 0) {
+        const primaryWarn = warnPlainReasons[0] || '세부 자격과 보증금 조건을 원문에서 확인하세요';
         overall = {
           code: 'WARN',
           shortLabel: '조건 확인 (△)',
-          headline: '도전 검토권 — 아래 주의 항목을 원문으로 확인하세요',
-          shortSummary: isRank1 ? '자격 충족 예상 · 계약금 점검' : '2순위권·세부 조건 확인 필요',
-          subline: '소득·총자산·자동차 핵심 기준은 충족 예상됩니다. 공식 공고문에서 보증금 전환 조건과 거주 순위를 최종 확인하세요.',
+          headline: '도전 검토권 — 아래 주의 항목만 원문으로 확인하세요',
+          shortSummary: primaryWarn,
+          subline: `${warnPlainReasons.slice(0, 2).join(' · ')}. 공식 공고문에서 세부 조건을 최종 확인하세요.`,
           passCount, warnCount, failCount, priority: isRank1 ? 78 : 60
         };
       } else {

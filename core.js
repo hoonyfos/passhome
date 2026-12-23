@@ -31,6 +31,20 @@
       document.body.classList.remove('overflow-hidden');
     }
 
+    function openPhaseGuideModal() {
+      const modal = document.getElementById('phase-guide-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closePhaseGuideModal() {
+      const modal = document.getElementById('phase-guide-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
     function toggleCashOnlyFilter() {
       cashFilterOnly = !cashFilterOnly;
       if (cashFilterOnly) {
@@ -116,9 +130,11 @@
       const cashEl = document.getElementById('p1-quick-cash');
       const saveEl = document.getElementById('p1-quick-monthlySave');
       const readEl = document.getElementById('p1-cash-readable');
-      if (cashEl && document.activeElement !== cashEl) cashEl.value = state.profile.cash;
-      if (saveEl && document.activeElement !== saveEl) saveEl.value = state.profile.monthlySave;
-      if (readEl) readEl.textContent = `(${formatManwonReadable(state.profile.cash)})`;
+      const cashVal = state.profile.cash === '' || state.profile.cash === null || state.profile.cash === undefined ? '' : state.profile.cash;
+      const saveVal = state.profile.monthlySave === '' || state.profile.monthlySave === null || state.profile.monthlySave === undefined ? '' : state.profile.monthlySave;
+      if (cashEl && document.activeElement !== cashEl) cashEl.value = cashVal;
+      if (saveEl && document.activeElement !== saveEl) saveEl.value = saveVal;
+      if (readEl) readEl.textContent = cashVal === '' ? '(미입력)' : `(${formatManwonReadable(cashVal)})`;
     }
 
     function bindQuickBudgetInputs() {
@@ -126,18 +142,20 @@
       const saveEl = document.getElementById('p1-quick-monthlySave');
       if (cashEl) {
         cashEl.addEventListener('input', e => {
-          state.profile.cash = Math.max(0, parseInt(e.target.value, 10) || 0);
+          const raw = String(e.target.value || '').trim();
+          state.profile.cash = raw === '' ? '' : Math.max(0, parseInt(raw, 10) || 0);
           saveProfile();
           syncProfileInputs();
           syncRoadmapInputs();
           const readEl = document.getElementById('p1-cash-readable');
-          if (readEl) readEl.textContent = `(${formatManwonReadable(state.profile.cash)})`;
+          if (readEl) readEl.textContent = state.profile.cash === '' ? '(미입력)' : `(${formatManwonReadable(state.profile.cash)})`;
           renderAll();
         });
       }
       if (saveEl) {
         saveEl.addEventListener('input', e => {
-          state.profile.monthlySave = Math.max(0, Math.min(2000, parseInt(e.target.value, 10) || 0));
+          const raw = String(e.target.value || '').trim();
+          state.profile.monthlySave = raw === '' ? '' : Math.max(0, Math.min(2000, parseInt(raw, 10) || 0));
           saveProfile();
           syncRoadmapInputs();
           renderAll();
@@ -306,6 +324,36 @@
       return events;
     }
 
+    /**
+     * [위치 지도 전용 일정·발표단계 필터 동기화]
+     * - 캘린더의 일정 단계 복수 필터(selectedPhases)와 '발표단계도 함께보기'(showWinnerPhase) 상태를 지도에 똑같이 적용합니다.
+     * - 기본(발표 숨김)일 때는 ① 발표 일정만 있거나 ② 접수 단계가 모두 끝나고 발표 일정만 남은 공고를 지도에서 숨깁니다.
+     */
+    function getMapVisibleAnnouncements(filteredAnns) {
+      const visibleEvents = getFilteredEvents();
+      const visibleIds = new Set(visibleEvents.map(ev => ev.announcement.id));
+      const includeWinner = state.showWinnerPhase || state.selectedPhases.has('winner');
+      const hasExplicitPhase = state.selectedPhases.size > 0;
+
+      return filteredAnns.filter(ann => {
+        if (!visibleIds.has(ann.id)) return false;
+        if (!includeWinner && !hasExplicitPhase) {
+          const schs = Array.isArray(ann.schedules) ? ann.schedules : [];
+          const hasWinner = schs.some(s => s.phase === 'winner');
+          const applySchs = schs.filter(s => s.phase !== 'winner' && s.phase !== 'notice');
+          // 접수 단계가 이미 모두 종료(TODAY_STR 이전)되어 발표단계만 남은 공고는 기본 숨김
+          if (hasWinner && applySchs.length > 0 && applySchs.every(s => s.date < TODAY_STR)) {
+            return false;
+          }
+          // 아예 접수/공고 없이 발표만 있는 경우도 제외
+          if (hasWinner && schs.every(s => s.phase === 'winner')) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
     function setSupplyTypeFilter(type) {
       state.supplyTypeFilter = type;
       state.selectedAnnouncementId = null;
@@ -381,7 +429,11 @@
           showToast(`공공임대(${tLabel}) 조건으로 지원 가능한 공고만 표시해요!`, 'blue');
         } else {
           const sc = calculateSubscriptionScores(state.profile);
-          showToast(`내 가점(${sc.totalScore}점) · 임대 자격 기준으로 지원 가능한 공고만 표시해요!`, 'blue');
+          if (!sc.isComplete) {
+            showToast('2P에서 필수 가점 항목 3가지를 입력하면 더 정확하게 걸러드려요!', 'amber');
+          } else {
+            showToast(`내 가점(${sc.totalScore}점) · 임대 자격 기준으로 지원 가능한 공고만 표시해요!`, 'blue');
+          }
         }
       } else {
         state.eligibleFilterMode = 'off';
@@ -773,7 +825,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             state.profile = { ...DEFAULT_PROFILE, ...parsed };
-            state.profile.region = normalizeUserRegion(state.profile.region);
+            state.profile.region = normalizeUserRegion(state.profile.region, true);
           }
         }
       } catch (err) {
@@ -887,11 +939,13 @@
       const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
       const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
 
-      setVal('pf-isHomeless', String(p.isHomeless));
-      setVal('pf-age', p.age);
-      setVal('pf-homelessYears', String(p.homelessYears));
+      setVal('pf-isHomeless', p.isHomeless === '' ? '' : String(p.isHomeless));
+      setVal('pf-age', p.age === '' || p.age === null || p.age === undefined ? '' : p.age);
+      setVal('pf-homelessYears', p.homelessYears === '' || p.homelessYears === null || p.homelessYears === undefined ? '' : String(p.homelessYears));
+      const hyEl = document.getElementById('pf-homelessYears');
+      if (hyEl) hyEl.disabled = (p.isHomeless === false);
 
-      // 혼인 상태 버튼 스타일 갱신
+      // 혼인 상태 버튼 스타일 갱신 (미선택 시 3개 모두 비활성)
       ['single', 'newlywed', 'married'].forEach(st => {
         const btn = document.getElementById(`btn-marital-${st}`);
         if (!btn) return;
@@ -907,20 +961,20 @@
       if (parentsValEl) parentsValEl.textContent = p.parents;
       if (childrenValEl) childrenValEl.textContent = p.children;
 
-      setVal('pf-subBracket', String(p.subBracket));
-      setVal('pf-spouseSubYears', String(p.spouseSubYears));
+      setVal('pf-subBracket', p.subBracket === '' || p.subBracket === null || p.subBracket === undefined ? '' : String(p.subBracket));
+      setVal('pf-spouseSubYears', String(p.spouseSubYears || 0));
       const spouseSubEl = document.getElementById('pf-spouseSubYears');
-      if (spouseSubEl) spouseSubEl.disabled = (p.maritalStatus === 'single');
+      if (spouseSubEl) spouseSubEl.disabled = (p.maritalStatus === 'single' || p.maritalStatus === '');
 
-      setVal('pf-deposit', p.deposit);
-      setVal('pf-payCount', p.payCount);
-      setVal('pf-recognizedTotal', p.recognizedTotal);
+      setVal('pf-deposit', p.deposit === '' || p.deposit === null || p.deposit === undefined ? '' : p.deposit);
+      setVal('pf-payCount', p.payCount === '' || p.payCount === null || p.payCount === undefined ? '' : p.payCount);
+      setVal('pf-recognizedTotal', p.recognizedTotal === '' || p.recognizedTotal === null || p.recognizedTotal === undefined ? '' : p.recognizedTotal);
 
-      setVal('pf-region', p.region);
-      setVal('pf-resYears', String(p.resYears));
+      setVal('pf-region', p.region || '');
+      setVal('pf-resYears', p.resYears === '' || p.resYears === null || p.resYears === undefined ? '' : String(p.resYears));
       setChk('pf-isHead', p.isHead);
       setChk('pf-recentWin', p.recentWin);
-      setVal('pf-cash', p.cash);
+      setVal('pf-cash', p.cash === '' || p.cash === null || p.cash === undefined ? '' : p.cash);
       syncQuickBudgetInputs();
 
       setChk('pf-firstHome', p.firstHome);
@@ -929,14 +983,14 @@
       setChk('pf-incomeTax5y', p.incomeTax5y);
       setChk('pf-agencyRec', p.agencyRec);
 
-      setVal('pf-incomeBracket', String(p.incomeBracket));
+      setVal('pf-incomeBracket', p.incomeBracket === '' || p.incomeBracket === null || p.incomeBracket === undefined ? '' : String(p.incomeBracket));
       setVal('pf-inc-hh-override', String(p.householdSizeOverride || 'auto'));
-      setVal('pf-inc-my', p.myIncome);
-      setVal('pf-inc-spouse', p.spouseIncome);
-      setVal('pf-inc-other', p.otherAdultIncome);
+      setVal('pf-inc-my', p.myIncome === '' ? '' : p.myIncome);
+      setVal('pf-inc-spouse', p.spouseIncome === '' ? '' : p.spouseIncome);
+      setVal('pf-inc-other', p.otherAdultIncome === '' ? '' : p.otherAdultIncome);
 
       const spouseIncEl = document.getElementById('pf-inc-spouse');
-      if (spouseIncEl) spouseIncEl.disabled = (p.maritalStatus === 'single');
+      if (spouseIncEl) spouseIncEl.disabled = (p.maritalStatus === 'single' || p.maritalStatus === '');
 
       // 소득 입력 모드 버튼 및 라벨 갱신
       const btnAnn = document.getElementById('btn-inc-mode-annual');
@@ -981,21 +1035,43 @@
         if (el) el.addEventListener('change', (e) => applyChange(() => fn(e.target.checked)));
       };
 
-      bindSelect('pf-isHomeless', v => { state.profile.isHomeless = (v === 'true'); });
-      bindNumber('pf-age', v => { state.profile.age = Math.max(18, Math.min(90, parseInt(v, 10) || 18)); });
-      bindSelect('pf-homelessYears', v => { state.profile.homelessYears = parseInt(v, 10) || 0; });
+      bindSelect('pf-isHomeless', v => {
+        state.profile.isHomeless = v === '' ? '' : (v === 'true');
+        syncProfileInputs();
+      });
+      bindNumber('pf-age', v => {
+        const raw = String(v || '').trim();
+        state.profile.age = raw === '' ? '' : Math.max(0, Math.min(99, parseInt(raw, 10) || 0));
+      });
+      bindSelect('pf-homelessYears', v => {
+        state.profile.homelessYears = v === '' ? '' : (parseInt(v, 10) || 0);
+      });
 
-      bindSelect('pf-subBracket', v => { state.profile.subBracket = parseFloat(v) || 0; });
+      bindSelect('pf-subBracket', v => {
+        state.profile.subBracket = v === '' ? '' : parseFloat(v);
+      });
       bindSelect('pf-spouseSubYears', v => { state.profile.spouseSubYears = parseInt(v, 10) || 0; });
-      bindNumber('pf-deposit', v => { state.profile.deposit = Math.max(0, parseInt(v, 10) || 0); });
-      bindNumber('pf-payCount', v => { state.profile.payCount = Math.max(0, parseInt(v, 10) || 0); });
-      bindNumber('pf-recognizedTotal', v => { state.profile.recognizedTotal = Math.max(0, parseInt(v, 10) || 0); });
+      bindNumber('pf-deposit', v => {
+        const raw = String(v || '').trim();
+        state.profile.deposit = raw === '' ? '' : Math.max(0, parseInt(raw, 10) || 0);
+      });
+      bindNumber('pf-payCount', v => {
+        const raw = String(v || '').trim();
+        state.profile.payCount = raw === '' ? '' : Math.max(0, parseInt(raw, 10) || 0);
+      });
+      bindNumber('pf-recognizedTotal', v => {
+        const raw = String(v || '').trim();
+        state.profile.recognizedTotal = raw === '' ? '' : Math.max(0, parseInt(raw, 10) || 0);
+      });
 
       bindSelect('pf-region', v => { state.profile.region = v; });
-      bindSelect('pf-resYears', v => { state.profile.resYears = parseFloat(v) || 0; });
+      bindSelect('pf-resYears', v => { state.profile.resYears = v === '' ? '' : (parseFloat(v) || 0); });
       bindCheck('pf-isHead', c => { state.profile.isHead = c; });
       bindCheck('pf-recentWin', c => { state.profile.recentWin = c; });
-      bindNumber('pf-cash', v => { state.profile.cash = Math.max(0, parseInt(v, 10) || 0); });
+      bindNumber('pf-cash', v => {
+        const raw = String(v || '').trim();
+        state.profile.cash = raw === '' ? '' : Math.max(0, parseInt(raw, 10) || 0);
+      });
 
       bindCheck('pf-firstHome', c => { state.profile.firstHome = c; });
       bindCheck('pf-hasNewborn', c => { state.profile.hasNewborn = c; });
@@ -1219,59 +1295,109 @@
     /**
      * [2026년 최신 청약 가점(84점) · 특별공급 · 다자녀 배점(100점) 계산 엔진]
      */
+    function validateScoringProfile(p) {
+      const isHomelessMissing = (p.isHomeless !== true && p.isHomeless !== false);
+      const ageNum = (p.age === '' || p.age === null || p.age === undefined) ? NaN : Number(p.age);
+      const ageMissing = (p.isHomeless === true) && (isNaN(ageNum) || ageNum < 18);
+      const isUnder30Single = (p.isHomeless === true && p.maritalStatus === 'single' && !isNaN(ageNum) && ageNum >= 18 && ageNum < 30);
+      const homelessYearsMissing = (p.isHomeless === true) && !isUnder30Single && (p.homelessYears === '' || p.homelessYears === null || p.homelessYears === undefined);
+      const card1Missing = isHomelessMissing || ageMissing || homelessYearsMissing;
+
+      const maritalMissing = !['single', 'newlywed', 'married'].includes(p.maritalStatus);
+      const card2Missing = maritalMissing;
+
+      const subMissing = (p.subBracket === '' || p.subBracket === null || p.subBracket === undefined);
+      const card3Missing = subMissing;
+
+      const missingList = [];
+      if (isHomelessMissing) missingList.push({ id: 'pf-isHomeless', label: '주택 소유 여부' });
+      if (ageMissing) missingList.push({ id: 'pf-age', label: '신청자 만 나이' });
+      if (homelessYearsMissing) missingList.push({ id: 'pf-homelessYears', label: '무주택 인정 기간' });
+      if (maritalMissing) missingList.push({ id: 'pf-marital-group', label: '혼인 상태(부양가족)' });
+      if (subMissing) missingList.push({ id: 'pf-subBracket', label: '청약통장 가입기간' });
+
+      return {
+        isHomelessMissing,
+        ageMissing,
+        homelessYearsMissing,
+        maritalMissing,
+        subMissing,
+        card1Missing,
+        card2Missing,
+        card3Missing,
+        missingCards: (card1Missing ? 1 : 0) + (card2Missing ? 1 : 0) + (card3Missing ? 1 : 0),
+        missingList,
+        firstMissingId: missingList[0]?.id || 'pf-isHomeless',
+        isComplete: !card1Missing && !card2Missing && !card3Missing,
+      };
+    }
+
     function calculateSubscriptionScores(p) {
+      const v = validateScoringProfile(p);
+      const ageNum = (p.age === '' || p.age === null || p.age === undefined) ? 0 : (Number(p.age) || 0);
+
       // ① 무주택 기간 (최대 32점)
       let homelessScore = 0;
       let homelessReason = '';
-      if (!p.isHomeless) {
+      if (v.card1Missing) {
         homelessScore = 0;
-        homelessReason = '유주택자는 무주택 가점(32점) 및 가점제 청약이 불가합니다.';
-      } else if (p.maritalStatus === 'single' && p.age < 30) {
+        homelessReason = '주택 소유 여부 · 나이 · 무주택 인정 기간을 선택해 주세요.';
+      } else if (p.isHomeless === false) {
+        homelessScore = 0;
+        homelessReason = '유주택자는 무주택 가점(0점)이며, 가점제 대신 비규제 추첨제 위주로 도전할 수 있습니다.';
+      } else if (p.maritalStatus === 'single' && ageNum < 30) {
         homelessScore = 0;
         homelessReason = '만 30세 미만 미혼자는 무주택 기간이 0점으로 산정됩니다.';
       } else {
-        homelessScore = Math.min(32, (Number(p.homelessYears) || 0) * 2 + 2);
-        homelessReason = p.homelessYears >= 15
+        const hy = Number(p.homelessYears) || 0;
+        homelessScore = Math.min(32, hy * 2 + 2);
+        homelessReason = hy >= 15
           ? '무주택 기간 15년 이상으로 만점(32점)을 달성했어요!'
-          : `1년 늘어날 때마다 +2점씩 상승합니다 (만점까지 ${15 - p.homelessYears}년 남음).`;
+          : `1년 늘어날 때마다 +2점씩 상승합니다 (만점까지 ${15 - hy}년 남음).`;
       }
 
       // ② 부양가족 수 (최대 35점, 본인 제외)
-      const spouseCount = p.maritalStatus === 'single' ? 0 : 1;
+      const spouseCount = (p.maritalStatus === 'newlywed' || p.maritalStatus === 'married') ? 1 : 0;
       const parentsInput = Number(p.parents) || 0;
       const recognizedParents = p.isHead ? parentsInput : 0;
       const childrenCount = Number(p.children) || 0;
       const totalDependents = spouseCount + recognizedParents + childrenCount;
-      const depScore = Math.min(35, 5 + totalDependents * 5);
+      const depScore = v.card2Missing ? 0 : Math.min(35, 5 + totalDependents * 5);
 
-      // ③ 청약통장 가입기간 (최대 17점, 배우자 합산 최대 +3점)
-      const sb = Number(p.subBracket) || 0;
-      let mySubScore = 1;
-      let subMonthsEst = 3;
-      if (sb === 0) { mySubScore = 1; subMonthsEst = 3; }
-      else if (sb === 0.5) { mySubScore = 2; subMonthsEst = 9; }
-      else if (sb >= 15) { mySubScore = 17; subMonthsEst = 180; }
-      else {
-        mySubScore = Math.min(17, Math.floor(sb) + 2);
-        subMonthsEst = Math.floor(sb) * 12 + 6;
+      // ③ 청약통장 가입기간 (최대 17점, 미가입=0점, 배우자 합산 최대 +3점)
+      let mySubScore = 0;
+      let subMonthsEst = 0;
+      if (!v.card3Missing) {
+        const sb = Number(p.subBracket);
+        if (sb < 0) { mySubScore = 0; subMonthsEst = 0; }
+        else if (sb === 0) { mySubScore = 1; subMonthsEst = 3; }
+        else if (sb === 0.5) { mySubScore = 2; subMonthsEst = 9; }
+        else if (sb >= 15) { mySubScore = 17; subMonthsEst = 180; }
+        else {
+          mySubScore = Math.min(17, Math.floor(sb) + 2);
+          subMonthsEst = Math.floor(sb) * 12 + 6;
+        }
       }
-      const spouseBonus = p.maritalStatus === 'single' ? 0 : Math.min(3, Math.max(0, Number(p.spouseSubYears) || 0));
-      const subScore = Math.min(17, mySubScore + spouseBonus);
+      const spouseBonus = (p.maritalStatus === 'newlywed' || p.maritalStatus === 'married')
+        ? Math.min(3, Math.max(0, Number(p.spouseSubYears) || 0))
+        : 0;
+      const subScore = v.card3Missing ? 0 : Math.min(17, mySubScore + spouseBonus);
 
-      // 총점 (유주택자는 가점제 지원 불가하므로 0점 처리)
-      const gajeomEligible = Boolean(p.isHomeless && !p.recentWin);
+      // 총점 (필수 미입력 또는 유주택자는 0점)
+      const gajeomEligible = Boolean(v.isComplete && p.isHomeless === true && !p.recentWin);
       const rawSum = homelessScore + depScore + subScore;
-      const totalScore = p.isHomeless ? rawSum : 0;
+      const totalScore = (v.isComplete && p.isHomeless === true) ? rawSum : 0;
 
       // 특별공급 가능 트랙
       const minorChildrenWithFetus = childrenCount + (Number(p.fetusCount) || 0);
+      const isHomelessTrue = p.isHomeless === true;
       const specialTracks = {
-        firstHome: Boolean(p.isHomeless && p.firstHome && p.incomeTax5y && subMonthsEst >= 6),
-        newborn: Boolean(p.isHomeless && p.hasNewborn && subMonthsEst >= 6),
-        newlywed: Boolean(p.isHomeless && p.maritalStatus === 'newlywed' && subMonthsEst >= 6),
-        multichild: Boolean(p.isHomeless && minorChildrenWithFetus >= 2 && subMonthsEst >= 6),
-        oldParent: Boolean(p.isHomeless && p.oldParent && p.isHead && subMonthsEst >= 6),
-        agencyRec: Boolean(p.isHomeless && p.agencyRec),
+        firstHome: Boolean(isHomelessTrue && p.firstHome && p.incomeTax5y && subMonthsEst >= 6),
+        newborn: Boolean(isHomelessTrue && p.hasNewborn && subMonthsEst >= 6),
+        newlywed: Boolean(isHomelessTrue && p.maritalStatus === 'newlywed' && subMonthsEst >= 6),
+        multichild: Boolean(isHomelessTrue && minorChildrenWithFetus >= 2 && subMonthsEst >= 6),
+        oldParent: Boolean(isHomelessTrue && p.oldParent && p.isHead && subMonthsEst >= 6),
+        agencyRec: Boolean(isHomelessTrue && p.agencyRec),
       };
 
       return {
@@ -1290,7 +1416,9 @@
         rawSum,
         totalScore,
         gajeomEligible,
-        specialTracks
+        specialTracks,
+        validation: v,
+        isComplete: v.isComplete,
       };
     }
 
@@ -1301,25 +1429,35 @@
       const pill = document.getElementById('nav-score-pill');
       const mPill = document.getElementById('mnav-score-pill');
       const sc = calculateSubscriptionScores(state.profile);
-      const txt = !state.profile.isHomeless ? '유주택' : `${sc.totalScore}점`;
-      const toneCls = !state.profile.isHomeless
-        ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-        : sc.totalScore >= 65
-          ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
-          : sc.totalScore >= 45
-            ? 'bg-sky-400/20 text-sky-300 border border-sky-400/30'
-            : 'bg-slate-700 text-slate-200 border border-slate-600';
+      const txt = !sc.isComplete
+        ? '미입력'
+        : state.profile.isHomeless === false
+          ? '추첨전용'
+          : `${sc.totalScore}점`;
+      const toneCls = !sc.isComplete
+        ? 'bg-rose-500/25 text-rose-300 border border-rose-400/50'
+        : state.profile.isHomeless === false
+          ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
+          : sc.totalScore >= 65
+            ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
+            : sc.totalScore >= 45
+              ? 'bg-sky-400/20 text-sky-300 border border-sky-400/30'
+              : 'bg-slate-700 text-slate-200 border border-slate-600';
       const isProfileActive = state.currentPage === 'profile';
       if (pill) {
         pill.textContent = txt;
         pill.className = isProfileActive
-          ? 'inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums bg-slate-950/20 text-slate-950 border border-slate-950/20'
+          ? (!sc.isComplete
+              ? 'inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums bg-rose-600 text-white border border-rose-400'
+              : 'inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums bg-slate-950/20 text-slate-950 border border-slate-950/20')
           : `inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums ${toneCls}`;
       }
       if (mPill) {
         mPill.textContent = txt;
         mPill.className = isProfileActive
-          ? 'not-italic text-[9px] px-1 rounded tabular-nums bg-slate-950/20 text-slate-950'
+          ? (!sc.isComplete
+              ? 'not-italic text-[9px] px-1 rounded tabular-nums bg-rose-600 text-white'
+              : 'not-italic text-[9px] px-1 rounded tabular-nums bg-slate-950/20 text-slate-950')
           : `not-italic text-[9px] px-1 rounded tabular-nums ${toneCls}`;
       }
     }

@@ -1,3 +1,4 @@
+// PassHome rev 2026-12-23
     /**
      * =====================================================================
      * [3 PAGE] 지원가능 공고 선택 · 월 저축 현실성 진단 · 계약~입주 로드맵 엔진
@@ -279,10 +280,10 @@
 
       const youthCap = p.maritalStatus === 'single' ? 30000 : 40000;
       const youthIncomeLimit = p.maritalStatus === 'single' ? 7000 : 10000;
-      const youthOk = p.age <= 39 && p.isHomeless && price <= 60000 && areaNum <= 85 && annualIncomeMan <= youthIncomeLimit;
+      const youthOk = p.age !== '' && Number(p.age) > 0 && Number(p.age) <= 39 && p.isHomeless === true && price <= 60000 && areaNum <= 85 && annualIncomeMan <= youthIncomeLimit;
       const youthLimit = youthOk ? Math.min(youthCap, Math.floor(price * 0.80), calcDsrMax(0.45)) : 0;
 
-      const fnOk = p.isHomeless && (p.firstHome || p.hasNewborn);
+      const fnOk = p.isHomeless === true && (p.firstHome || p.hasNewborn);
       const fnLimit = fnOk ? Math.min(p.hasNewborn ? 50000 : 60000, Math.floor(price * (isRegulated ? 0.70 : 0.80)), calcDsrMax(0.40)) : 0;
 
       const genLtv = isRegulated ? 0.50 : 0.70;

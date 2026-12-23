@@ -1,3 +1,4 @@
+// PassHome rev 2026-12-23
     /**
      * =====================================================================
      * [1P 위치 지도 모듈 v2] 고해상도 레티나(CARTO Dark / Voyager / 위성) +
@@ -528,11 +529,16 @@
     }
 
     function renderMapView(filteredAnns, shouldFly = false) {
+      // 캘린더와 동일하게 일정 단계(다중 선택) & '발표단계도 함께보기' 필터를 지도에 적용
+      const phaseSyncedAnns = typeof getMapVisibleAnnouncements === 'function'
+        ? getMapVisibleAnnouncements(filteredAnns)
+        : filteredAnns;
+
       // 1) 지역별 포커스 버튼 렌더링 (서울 / 서울 제외 수도권 / 각 광역시 따로따로)
       const focusBar = document.getElementById('map-region-focus-bar');
       if (focusBar) {
         focusBar.innerHTML = MAP_FOCUS_PRESETS.map(p => {
-          const cnt = filteredAnns.filter(a => matchesMapFocus(a, p.id)).length;
+          const cnt = phaseSyncedAnns.filter(a => matchesMapFocus(a, p.id)).length;
           const active = activeMapFocus === p.id;
           return `
             <button
@@ -551,7 +557,7 @@
         }).join('');
       }
 
-      const mapAnns = filteredAnns.filter(a => matchesMapFocus(a, activeMapFocus));
+      const mapAnns = phaseSyncedAnns.filter(a => matchesMapFocus(a, activeMapFocus));
 
       // 2) Leaflet 지도 프롭테크 말풍선 마커 업데이트
       if (current1PView === 'map' && initLeafletMapIfNeeded()) {
