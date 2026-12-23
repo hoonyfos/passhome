@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 =====================================================================
-패스홈(PASS HOME) 3일 자동 공고 갱신 파이프라인 (v3 — 4단계 정밀 지오코딩 · 실시간 로그)
+패스홈(PASS HOME) 3일 자동 공고 갱신 파이프라인 (v4 — 4단계 정밀 지오코딩 · 실시간 로그)
 - 수집 대상 1: 공공데이터포털 [한국부동산원 청약홈 분양정보 조회 서비스]
   * APT 분양정보 상세조회 / 주택형별 분양가 / 무순위 상세 / 무순위 주택형별
 - 수집 대상 2: 공공데이터포털 [LH 분양임대공고문 조회 서비스]
@@ -55,6 +55,7 @@ _cb_lock = threading.Lock()
 _cb_failures = {"mdl_apt": 0, "mdl_rem": 0, "kakao": 0}
 _logged_first_err = set()
 _geo_stats = {"manual": 0, "kakao_addr": 0, "kakao_kw": 0, "kakao_dong": 0, "fallback_district": 0, "fallback_region": 0}
+_fallback_items: list[str] = []
 CB_LIMIT = 5
 
 # 모델하우스·분양홍보관·중개소 제외 필터 (키워드 검색 시 실제 단지 대신 홍보관 핀 찍힘 방지)
@@ -165,11 +166,23 @@ DISTRICT_COORDS_BY_SIDO = {
     ("경기", "군포시"): (37.3617, 126.9352, "metro_non_seoul"), ("경기", "의왕시"): (37.3449, 126.9683, "metro_non_seoul"),
     ("경기", "안성시"): (37.0079, 127.2797, "metro_non_seoul"), ("경기", "포천시"): (37.8949, 127.2003, "metro_non_seoul"),
     ("경기", "여주시"): (37.2983, 127.6374, "metro_non_seoul"), ("경기", "동두천시"): (37.9035, 127.0605, "metro_non_seoul"),
+    ("경기", "가평군"): (37.8315, 127.5095, "metro_non_seoul"), ("경기", "양평군"): (37.4917, 127.4876, "metro_non_seoul"),
+    ("경기", "연천군"): (38.0965, 127.0749, "metro_non_seoul"),
+    # 경기 주요 신도시 · 화성특례시 신설구 (폴백 시에도 성남으로 뭉개지지 않도록 정밀 매핑)
+    ("경기", "동탄구"): (37.2006, 127.0764, "metro_non_seoul"), ("경기", "동탄시"): (37.2006, 127.0764, "metro_non_seoul"),
+    ("경기", "동탄"): (37.2006, 127.0764, "metro_non_seoul"), ("경기", "병점구"): (37.2072, 127.0332, "metro_non_seoul"),
+    ("경기", "만세구"): (37.1995, 126.8312, "metro_non_seoul"), ("경기", "효행구"): (37.2218, 126.9570, "metro_non_seoul"),
+    ("경기", "고덕"): (37.0435, 127.0510, "metro_non_seoul"), ("경기", "운정"): (37.7170, 126.7470, "metro_non_seoul"),
+    ("경기", "위례"): (37.4750, 127.1420, "metro_non_seoul"), ("경기", "다산"): (37.6240, 127.1520, "metro_non_seoul"),
+    ("경기", "미사"): (37.5610, 127.1910, "metro_non_seoul"), ("경기", "광교"): (37.2908, 127.0496, "metro_non_seoul"),
+    ("경기", "판교"): (37.3948, 127.1112, "metro_non_seoul"), ("경기", "분당"): (37.3827, 127.1189, "metro_non_seoul"),
     # 인천
     ("인천", "연수구"): (37.4102, 126.6783, "incheon"), ("인천", "서구"): (37.5454, 126.6760, "incheon"),
     ("인천", "미추홀구"): (37.4636, 126.6503, "incheon"), ("인천", "부평구"): (37.5074, 126.7219, "incheon"),
     ("인천", "남동구"): (37.4473, 126.7315, "incheon"), ("인천", "계양구"): (37.5374, 126.7377, "incheon"),
     ("인천", "중구"): (37.4738, 126.6216, "incheon"), ("인천", "동구"): (37.4739, 126.6432, "incheon"),
+    ("인천", "송도"): (37.3860, 126.6450, "incheon"), ("인천", "검단"): (37.5960, 126.7120, "incheon"),
+    ("인천", "청라"): (37.5340, 126.6520, "incheon"), ("인천", "영종"): (37.4930, 126.5310, "incheon"),
     # 부산
     ("부산", "해운대구"): (35.1631, 129.1636, "busan"), ("부산", "수영구"): (35.1456, 129.1132, "busan"),
     ("부산", "동래구"): (35.2049, 129.0837, "busan"), ("부산", "부산진구"): (35.1628, 129.0531, "busan"),
@@ -219,7 +232,7 @@ DISTRICT_COORDS_BY_SIDO = {
 
 SIDO_DEFAULT_COORDS = {
     "서울": (37.5665, 126.9780, "seoul"),
-    "경기": (37.3943, 127.1107, "metro_non_seoul"),
+    "경기": (37.2750, 127.0094, "metro_non_seoul"),
     "인천": (37.4563, 126.7052, "incheon"),
     "부산": (35.1796, 129.0756, "busan"),
     "울산": (35.5384, 129.3114, "ulsan"),
@@ -239,7 +252,7 @@ SIDO_DEFAULT_COORDS = {
 
 REGION_DEFAULT_COORDS = {
     "서울": (37.5665, 126.9780, "seoul"),
-    "경기": (37.3943, 127.1107, "metro_non_seoul"),
+    "경기": (37.2750, 127.0094, "metro_non_seoul"),
     "인천": (37.4563, 126.7052, "incheon"),
     "대전·세종": (36.3504, 127.3845, "daejeon_sejong"),
     "충남": (36.8151, 127.1139, "etc"),
@@ -318,8 +331,32 @@ def detect_exact_sido(address: str, raw_area: str = "", region: str = "") -> str
     return str(region or "").split("·")[0]
 
 
+# 2026년 화성특례시 신설구 및 특례시·신도시 별칭 정규화 맵
+SIGUNGU_ALIAS_TO_BASE = {
+    "동탄시": "화성시",
+    "동탄구": "화성시",
+    "만세구": "화성시",
+    "효행구": "화성시",
+    "병점구": "화성시",
+}
+NEW_GU_NAMES = ("동탄구", "만세구", "효행구", "병점구")
+
+
+def normalize_admin_text(text: str) -> str:
+    """'화성특례시' -> '화성시', 앞쪽 우편번호 제거, '동탄시' -> '화성시' 등 지오코딩용 행정명 정규화."""
+    s = str(text or "").strip()
+    # 앞쪽 우편번호([18454], (18454), 18454 ) 제거
+    s = re.sub(r"^[\[\(]?\d{5}[\]\)]?\s*", "", s)
+    # 특례시 -> 시 (화성특례시·수원특례시·용인특례시·고양특례시·창원특례시 등)
+    s = re.sub(r"([가-힣]+)특례시", r"\1시", s)
+    # '동탄시' 같은 비공식/신설 표기 -> '화성시'
+    s = re.sub(r"\b동탄시\b", "화성시", s)
+    return s.strip()
+
+
 def detect_sigungu_dong(address: str, sido: str) -> tuple[str, str]:
-    cleaned = re.sub(r"[(),]", " ", str(address or ""))
+    norm_addr = normalize_admin_text(address)
+    cleaned = re.sub(r"[(),]", " ", norm_addr)
     tokens = [t for t in cleaned.split() if t]
     start_i = 1 if (tokens and tokens[0] in SIDO_FULL_MAP) else 0
     sigungu = ""
@@ -328,9 +365,10 @@ def detect_sigungu_dong(address: str, sido: str) -> tuple[str, str]:
     elif start_i < len(tokens):
         t1 = tokens[start_i]
         if re.search(r"[시군구]$", t1):
-            sigungu = t1
-            if t1.endswith("시") and start_i + 1 < len(tokens) and tokens[start_i + 1].endswith("구"):
-                sigungu = f"{t1} {tokens[start_i + 1]}"
+            base_t1 = SIGUNGU_ALIAS_TO_BASE.get(t1, t1)
+            sigungu = base_t1
+            if base_t1.endswith("시") and start_i + 1 < len(tokens) and tokens[start_i + 1].endswith("구"):
+                sigungu = f"{base_t1} {tokens[start_i + 1]}"
     dong = next((t for t in tokens[start_i:] if re.search(r"[동읍면리가]$", t) and not re.search(r"[시군구]$", t)), "")
     return sigungu, dong
 
@@ -378,7 +416,7 @@ def infer_bucket(address: str, region: str, exact_sido: str = "") -> str:
 
 def build_clean_address_candidates(address: str, sido: str, sigungu: str, dong: str) -> list[str]:
     """청약홈의 공급위치 문자열에서 카카오 주소 검색 성공률이 높은 후보들을 순서대로 추출."""
-    raw = str(address or "").strip()
+    raw = normalize_admin_text(address)
     if not raw:
         return []
     candidates = []
@@ -388,40 +426,56 @@ def build_clean_address_candidates(address: str, sido: str, sigungu: str, dong: 
         if len(s) >= 5 and s not in candidates:
             candidates.append(s)
 
+    # 화성특례시 신설구(동탄구 등)가 카카오 주소 DB에 아직 구 행정체계(화성시 반송동)로만 남아 있는 경우 대비
+    sg_no_new_gu = sigungu
+    for ngu in NEW_GU_NAMES:
+        sg_no_new_gu = sg_no_new_gu.replace(f" {ngu}", "").replace(ngu, "화성시").strip()
+
     no_paren = re.sub(r"\([^)]*\)", " ", raw)
     no_tail = re.sub(r"(외\s*\d+\s*필지.*|외\s*\d+\s*건.*|일원.*|일대.*|내\s*.*|번지\s*일원.*)", "", no_paren)
     no_tail = re.sub(r"\b[A-Za-z]{1,3}-?\d{1,3}(BL|블록|블럭)\b.*", "", no_tail, flags=re.IGNORECASE)
     no_tail = re.sub(r"번지\b", "", no_tail)
     add_cand(no_tail)
 
+    # 신설 구명(동탄구·만세구·효행구·병점구) 제거 버전 우선 추가
+    no_new_gu_tail = no_tail
+    for ngu in NEW_GU_NAMES:
+        if ngu in no_new_gu_tail:
+            no_new_gu_tail = no_new_gu_tail.replace(ngu, " ")
+    add_cand(no_new_gu_tail)
+
     m_jibun = re.search(r"([가-힣0-9]+(?:동|읍|면|리|가|로|길)\s*(?:산\s*)?\d+(?:-\d+)?)", no_paren)
     if m_jibun:
-        prefix = " ".join(p for p in (sido, sigungu) if p)
+        prefix = " ".join(p for p in (sido, sg_no_new_gu) if p)
         add_cand(f"{prefix} {m_jibun.group(1)}")
+        if sigungu != sg_no_new_gu:
+            add_cand(f"{' '.join(p for p in (sido, sigungu) if p)} {m_jibun.group(1)}")
 
     for grp in re.findall(r"\(([^)]+)\)", raw):
         m_in = re.search(r"([가-힣0-9]+(?:동|읍|면|리|가)\s*(?:산\s*)?\d+(?:-\d+)?)", grp)
         if m_in:
-            prefix = " ".join(p for p in (sido, sigungu) if p)
+            prefix = " ".join(p for p in (sido, sg_no_new_gu) if p)
             add_cand(f"{prefix} {m_in.group(1)}")
 
     add_cand(raw)
-    return candidates[:4]
+    return candidates[:6]
 
 
-def kakao_doc_matches_region(doc: dict, sido: str, sigungu: str) -> bool:
+def kakao_doc_matches_region(doc: dict, sido: str, sigungu: str, strict_sigungu: bool = True) -> bool:
     if not sido:
         return True
-    addr = f"{doc.get('address_name', '')} {doc.get('road_address_name', '')}"
+    addr = normalize_admin_text(f"{doc.get('address_name', '')} {doc.get('road_address_name', '')}")
     if not addr.strip():
         return True
     sido_ok = sido in addr or any(k in addr for k, v in SIDO_FULL_MAP.items() if v == sido)
     if not sido_ok:
         return False
-    if sigungu:
-        sg_first = sigungu.split()[0]
-        if sg_first and sg_first not in addr:
-            sg_short = re.sub(r"[시군구]$", "", sg_first)
+    if strict_sigungu and sigungu:
+        sg_norm = normalize_admin_text(sigungu)
+        sg_first = sg_norm.split()[0]
+        sg_base = SIGUNGU_ALIAS_TO_BASE.get(sg_first, sg_first)
+        if sg_base and sg_base not in addr:
+            sg_short = re.sub(r"(특례시|[시군구])$", "", sg_base)
             if sg_short and sg_short not in addr:
                 return False
     return True
@@ -438,8 +492,14 @@ def kakao_search_address_once(query: str, sido: str, sigungu: str) -> tuple[floa
             timeout=5,
         )
         cb_record("kakao", True)
-        for d in (data.get("documents") or []):
-            if kakao_doc_matches_region(d, sido, sigungu):
+        docs = data.get("documents") or []
+        # 1차: 시/도 + 시/군/구 모두 일치 우선
+        for d in docs:
+            if kakao_doc_matches_region(d, sido, sigungu, strict_sigungu=True):
+                return float(d["y"]), float(d["x"])
+        # 2차: 행정구역 개편(특례시·신설구·동탄시 등)으로 시/군/구 표기만 다를 때 시/도 일치 결과 채택
+        for d in docs:
+            if kakao_doc_matches_region(d, sido, sigungu, strict_sigungu=False):
                 return float(d["y"]), float(d["x"])
     except Exception as e:
         cb_record("kakao", False, e)
@@ -457,14 +517,19 @@ def kakao_search_keyword_once(query: str, sido: str, sigungu: str) -> tuple[floa
             timeout=5,
         )
         cb_record("kakao", True)
+        valid_docs = []
         for d in (data.get("documents") or []):
             pname = str(d.get("place_name") or "")
             cat = str(d.get("category_name") or "")
             if any(bad in pname or bad in cat for bad in EXCLUDED_PLACE_WORDS):
                 continue
-            if not kakao_doc_matches_region(d, sido, sigungu):
-                continue
-            return float(d["y"]), float(d["x"])
+            valid_docs.append(d)
+        for d in valid_docs:
+            if kakao_doc_matches_region(d, sido, sigungu, strict_sigungu=True):
+                return float(d["y"]), float(d["x"])
+        for d in valid_docs:
+            if kakao_doc_matches_region(d, sido, sigungu, strict_sigungu=False):
+                return float(d["y"]), float(d["x"])
     except Exception as e:
         cb_record("kakao", False, e)
     return None
@@ -474,6 +539,9 @@ def geocode_address(address: str, region: str, idx: int, name: str = "", raw_are
     exact_sido = detect_exact_sido(address, raw_area, region)
     sigungu, dong = detect_sigungu_dong(address, exact_sido)
     bucket = infer_bucket(address, region, exact_sido)
+    sg_no_new_gu = sigungu
+    for ngu in NEW_GU_NAMES:
+        sg_no_new_gu = sg_no_new_gu.replace(f" {ngu}", "").replace(ngu, "화성시").strip()
 
     # 0순위: 수동 확정 좌표 (scripts/manual_coords.json)
     if ann_id and ann_id in MANUAL_COORDS:
@@ -499,31 +567,52 @@ def geocode_address(address: str, region: str, idx: int, name: str = "", raw_are
         clean_name = re.sub(r"\([^)]*\)", "", str(name or "")).strip()
         kw_queries = []
         if clean_name:
-            kw_queries.append(" ".join(p for p in (exact_sido, sigungu.split()[0] if sigungu else "", clean_name) if p))
+            for q in (
+                " ".join(p for p in (exact_sido, sg_no_new_gu.split()[0] if sg_no_new_gu else "", clean_name) if p),
+                " ".join(p for p in (exact_sido, dong, clean_name) if p),
+                " ".join(p for p in (exact_sido, clean_name) if p),
+            ):
+                if q and q not in kw_queries:
+                    kw_queries.append(q)
         if address and any(tag in address.upper() for tag in ("BL", "블록", "블럭", "지구", "공구")):
-            kw_queries.append(re.sub(r"\([^)]*\)", " ", address).replace("일원", "").strip())
+            q_bl = re.sub(r"\([^)]*\)", " ", normalize_admin_text(address)).replace("일원", "").strip()
+            if q_bl and q_bl not in kw_queries:
+                kw_queries.append(q_bl)
         for kw in kw_queries:
             hit = kakao_search_keyword_once(kw, exact_sido, sigungu)
             if hit:
                 record_geo_stat("kakao_kw")
                 return {"lat": round(hit[0], 5), "lng": round(hit[1], 5), "bucket": bucket, "source": "kakao_kw"}
 
-        # 3순위: 행정동(시도 + 시군구 + 동/읍/면) 중심 좌표
+        # 3순위: 행정동(시도 + 시군구 + 동/읍/면) 중심 좌표 (신설구 제거본 포함)
         if dong:
-            dong_q = " ".join(p for p in (exact_sido, sigungu, dong) if p)
-            hit = kakao_search_address_once(dong_q, exact_sido, sigungu)
-            if hit:
-                record_geo_stat("kakao_dong")
-                return {"lat": round(hit[0], 5), "lng": round(hit[1], 5), "bucket": bucket, "source": "kakao_dong"}
+            dong_candidates = [
+                " ".join(p for p in (exact_sido, sg_no_new_gu, dong) if p),
+                " ".join(p for p in (exact_sido, dong) if p),
+            ]
+            for dq in dict.fromkeys(dong_candidates):
+                hit = kakao_search_address_once(dq, exact_sido, sigungu)
+                if hit:
+                    record_geo_stat("kakao_dong")
+                    return {"lat": round(hit[0], 5), "lng": round(hit[1], 5), "bucket": bucket, "source": "kakao_dong"}
 
-    # 4순위: (시/도, 시/군/구) 튜플 기반 안전 폴백 (동명 구 충돌 원천 차단)
-    sg_first = sigungu.split()[0] if sigungu else ""
+    # 4순위: (시/도, 시/군/구 · 신도시) 튜플 기반 안전 폴백 (동명 구 충돌 원천 차단)
+    search_text = f"{address or ''} {name or ''}"
+    sg_first = sg_no_new_gu.split()[0] if sg_no_new_gu else ""
     matched = None
-    if exact_sido and sg_first and (exact_sido, sg_first) in DISTRICT_COORDS_BY_SIDO:
-        matched = DISTRICT_COORDS_BY_SIDO[(exact_sido, sg_first)]
-    elif exact_sido and address:
+    # 신도시/신설구(예: 동탄·고덕·송도·검단)가 명시돼 있으면 시 전체 중심보다 우선 적용
+    if exact_sido:
         for (s_key, d_key), coords in DISTRICT_COORDS_BY_SIDO.items():
-            if s_key == exact_sido and d_key in address:
+            if s_key == exact_sido and d_key in ("동탄구", "동탄시", "동탄", "병점구", "고덕", "운정", "위례", "다산", "미사", "광교", "판교", "분당", "송도", "검단", "청라", "영종"):
+                if d_key in search_text:
+                    matched = coords
+                    break
+    if not matched and exact_sido and sg_first and (exact_sido, sg_first) in DISTRICT_COORDS_BY_SIDO:
+        matched = DISTRICT_COORDS_BY_SIDO[(exact_sido, sg_first)]
+    if not matched and exact_sido and search_text:
+        norm_search = normalize_admin_text(search_text)
+        for (s_key, d_key), coords in DISTRICT_COORDS_BY_SIDO.items():
+            if s_key == exact_sido and d_key in norm_search:
                 matched = coords
                 break
 
@@ -538,8 +627,12 @@ def geocode_address(address: str, region: str, idx: int, name: str = "", raw_are
         record_geo_stat("fallback_region")
         src = "fallback_region"
 
-    jitter_lat = ((idx % 5) - 2) * 0.0035
-    jitter_lng = (((idx // 5) % 5) - 2) * 0.0042
+    with _cb_lock:
+        if len(_fallback_items) < 25:
+            _fallback_items.append(f"  - [{src}] {ann_id} | {name} | 주소: {address}")
+
+    jitter_lat = ((idx % 5) - 2) * 0.0025
+    jitter_lng = (((idx // 5) % 5) - 2) * 0.0030
     return {
         "lat": round(base_lat + jitter_lat, 5),
         "lng": round(base_lng + jitter_lng, 5),
@@ -956,6 +1049,10 @@ def main():
         f"카카오키워드={_geo_stats['kakao_kw']} / 행정동={_geo_stats['kakao_dong']} / "
         f"시군구폴백={_geo_stats['fallback_district']} / 시도폴백={_geo_stats['fallback_region']}"
     )
+    if _fallback_items:
+        log(f"[참고위치(폴백) 공고 목록 — {len(_fallback_items)}건]")
+        for item_line in _fallback_items:
+            log(item_line)
     log(
         f"[완료] {OUTPUT_PATH} 저장 완료 — 분양/무순위 {len(announcements)}건, 공공임대 {len(rentals)}건 "
         f"(총 소요 {time.monotonic() - t_start:.1f}초)"
