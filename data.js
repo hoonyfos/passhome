@@ -1264,7 +1264,7 @@
         const bannerEl = document.getElementById('data-updated-banner');
         const dateEl = document.getElementById('data-updated-date');
         if (bannerEl) {
-          bannerEl.innerHTML = `※ <strong>청약홈 · LH 공식 API 자동 갱신 공고(${totalCnt}건)</strong> 기준 반영 (매일 자동 수집 · 실제 청약 전 원문 확인 필수)`;
+          bannerEl.innerHTML = `※ <strong>청약홈(분양·무순위·오피스텔·민간임대) · LH · SH · GH 자동 갱신 공고(${totalCnt}건)</strong> 기준 반영 (매일 자동 수집 · 원문 확인 필수)`;
         }
         if (dateEl) {
           dateEl.textContent = `자동갱신 ${PASSHOME_LIVE.updatedAt || TODAY_STR}`;

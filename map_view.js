@@ -391,14 +391,20 @@
       }
 
       const isRental = ann.supplyKind === 'rental';
+      const isPrivRental = isRental && Boolean(ann.isPrivateRental || (ann.rentalType && ann.rentalType.includes('민간임대')));
       const isUnranked = !isRental && ann.supplyCategory.includes('무순위');
+      const isNonApt = !isRental && Boolean(ann.isNonApt || ann.supplyCategory.includes('오피스텔') || ann.supplyCategory.includes('도시형'));
       const cr = getCashReadinessForAnnouncement(ann);
-      const typeLabel = isRental ? (ann.rentalType || '공공임대') : isUnranked ? '무순위' : '분양';
-      const typeCls = isRental
-        ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/35'
-        : isUnranked
-          ? 'bg-rose-500/20 text-rose-300 border-rose-400/35'
-          : 'bg-blue-500/20 text-blue-300 border-blue-400/35';
+      const typeLabel = isRental ? (ann.rentalType || '공공임대') : isUnranked ? '무순위' : isNonApt ? ann.supplyCategory.split('·')[0].trim() : '분양';
+      const typeCls = isPrivRental
+        ? 'bg-teal-500/20 text-teal-300 border-teal-400/35'
+        : isRental
+          ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/35'
+          : isUnranked
+            ? 'bg-rose-500/20 text-rose-300 border-rose-400/35'
+            : isNonApt
+              ? 'bg-violet-500/20 text-violet-300 border-violet-400/35'
+              : 'bg-blue-500/20 text-blue-300 border-blue-400/35';
       const cashCls = cr.level === 'good'
         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35'
         : cr.level === 'tight'
@@ -568,16 +574,22 @@
         mapAnns.forEach(ann => {
           const coord = getAnnouncementCoord(ann);
           const isRental = ann.supplyKind === 'rental';
+          const isPrivRental = isRental && Boolean(ann.isPrivateRental || (ann.rentalType && ann.rentalType.includes('민간임대')));
           const isUnranked = !isRental && ann.supplyCategory.includes('무순위');
+          const isNonApt = !isRental && Boolean(ann.isNonApt || ann.supplyCategory.includes('오피스텔') || ann.supplyCategory.includes('도시형'));
           const isSelected = state.selectedAnnouncementId === ann.id;
           const cr = getCashReadinessForAnnouncement(ann);
           const compactPrice = getCompactMapPrice(ann);
 
-          const headBg = isRental
-            ? 'linear-gradient(90deg, #0891B2 0%, #0E7490 100%)'
-            : isUnranked
-              ? 'linear-gradient(90deg, #E11D48 0%, #BE123C 100%)'
-              : 'linear-gradient(90deg, #2563EB 0%, #4F46E5 100%)';
+          const headBg = isPrivRental
+            ? 'linear-gradient(90deg, #0D9488 0%, #0F766E 100%)'
+            : isRental
+              ? 'linear-gradient(90deg, #0891B2 0%, #0E7490 100%)'
+              : isUnranked
+                ? 'linear-gradient(90deg, #E11D48 0%, #BE123C 100%)'
+                : isNonApt
+                  ? 'linear-gradient(90deg, #7C3AED 0%, #6D28D9 100%)'
+                  : 'linear-gradient(90deg, #2563EB 0%, #4F46E5 100%)';
 
           const cashDot = cr.level === 'good'
             ? '<span title="입주 여유" style="width:7px;height:7px;border-radius:9999px;background:#34D399;display:inline-block;flex-shrink:0;box-shadow:0 0 6px #34D399;"></span>'
@@ -657,15 +669,21 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${mapAnns.map(ann => {
                 const isRental = ann.supplyKind === 'rental';
+                const isPrivRental = isRental && Boolean(ann.isPrivateRental || (ann.rentalType && ann.rentalType.includes('민간임대')));
                 const isUnranked = !isRental && ann.supplyCategory.includes('무순위');
+                const isNonApt = !isRental && Boolean(ann.isNonApt || ann.supplyCategory.includes('오피스텔') || ann.supplyCategory.includes('도시형'));
                 const isSel = state.selectedAnnouncementId === ann.id;
                 const cr = getCashReadinessForAnnouncement(ann);
-                const typePill = isRental
-                  ? 'bg-cyan-100 text-cyan-800'
-                  : isUnranked
-                    ? 'bg-rose-100 text-rose-700'
-                    : 'bg-blue-100 text-blue-700';
-                const typeTxt = isRental ? ann.rentalType : isUnranked ? '무순위' : '분양';
+                const typePill = isPrivRental
+                  ? 'bg-teal-100 text-teal-800'
+                  : isRental
+                    ? 'bg-cyan-100 text-cyan-800'
+                    : isUnranked
+                      ? 'bg-rose-100 text-rose-700'
+                      : isNonApt
+                        ? 'bg-violet-100 text-violet-700'
+                        : 'bg-blue-100 text-blue-700';
+                const typeTxt = isRental ? (ann.rentalType || '임대') : isUnranked ? '무순위' : isNonApt ? ann.supplyCategory.split('·')[0].trim() : '분양';
                 const cashPill = cr.level === 'good'
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : cr.level === 'tight'

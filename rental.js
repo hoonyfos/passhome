@@ -189,7 +189,136 @@
      */
     function getRentalDiagnosis(ann, rp) {
       const m = getRentalMetrics(rp);
-      const tierAllowed = ann.eligibleTiers.includes(rp.tier);
+      const isPrivateRental = Boolean(ann.isPrivateRental || (ann.rentalType && ann.rentalType.includes('민간임대')));
+      const safeTypes = Array.isArray(ann.types) ? ann.types : [];
+      const safeTiers = Array.isArray(ann.eligibleTiers) && ann.eligibleTiers.length > 0 ? ann.eligibleTiers : ['youth', 'newlywed', 'general'];
+
+      if (isPrivateRental) {
+        const allowHomeowner = Boolean(ann.allowHomeowner || ann.rentalType === '민간임대');
+        const homelessOk = allowHomeowner ? true : rp.hhHomeless;
+        const incLimitPct = ann.incomeLimitPct || 120;
+        const incLimitWon = Math.round(m.urbanBaseWon * ((incLimitPct + m.hhAddonPct) / 100));
+        const spIncOk = allowHomeowner || (rp.tier === 'benefit' || rp.isBenefit) || m.incWon <= incLimitWon;
+        const annSido = getAnnouncementExactSido(ann);
+        const userResSido = normalizeUserRegion(rp.region);
+        const isRank1 = userResSido === annSido;
+        const minDownMan = safeTypes.length > 0
+          ? Math.min(...safeTypes.map(t => Math.round((t.baseDeposit || 0) * (ann.downRatio || 0.10))))
+          : 0;
+        const cashDiff = (Number(rp.cash) || 0) - minDownMan;
+        const cashStatus = minDownMan === 0 ? 'pass' : (cashDiff >= 0 ? 'pass' : 'warn');
+
+        const checks = [
+          {
+            title: '주택 소유 여부',
+            status: homelessOk ? 'pass' : 'fail',
+            badgeText: allowHomeowner ? '유주택 가능' : (homelessOk ? '충족' : '신청 불가'),
+            reqText: allowHomeowner ? '만 19세 이상 (주택수 무관)' : '무주택세대구성원 필수',
+            myText: rp.hhHomeless ? '무주택 세대' : '유주택 포함',
+            tip: allowHomeowner
+              ? '일반 민간임대는 유주택자도 만 19세 이상이면 신청할 수 있는 경우가 많아요.'
+              : homelessOk
+                ? '공공지원 민간임대 무주택 요건을 충족했어요.'
+                : '공공지원 민간임대는 무주택세대구성원만 신청할 수 있어요.'
+          },
+          {
+            title: '소득 기준',
+            status: allowHomeowner ? 'pass' : (spIncOk ? 'pass' : 'warn'),
+            badgeText: allowHomeowner ? '제한 없음' : (spIncOk ? '특공+일반 OK' : '일반공급만'),
+            reqText: allowHomeowner ? '소득 기준 없음' : `일반: 소득 무관 / 특공: ${incLimitPct}%↓`,
+            myText: `월 ${Math.round(m.incWon / 10000).toLocaleString()}만원`,
+            tip: allowHomeowner
+              ? '소득 제한 없이 100% 추첨으로 지원할 수 있어요.'
+              : spIncOk
+                ? '특별공급(청년·신혼·고령자)과 일반공급 모두 도전할 수 있어요!'
+                : '특별공급 소득 기준(120%)은 넘지만, 소득 제한이 없는 일반공급 추첨으로 도전할 수 있어요.'
+          },
+          {
+            title: '자산 · 자동차 · 통장',
+            status: 'pass',
+            badgeText: '심사 없음',
+            reqText: '총자산·차량가액·청약통장 무관',
+            myText: '모두 면제 (추첨제)',
+            tip: '민간임대는 공공임대와 달리 총자산·자동차 가액·청약통장 가입 여부를 보지 않아요.'
+          },
+          {
+            title: '거주지 참고',
+            status: isRank1 ? 'pass' : 'warn',
+            badgeText: isRank1 ? '해당지역' : '전국 가능',
+            reqText: `${annSido} 우선 여부 원문 확인`,
+            myText: `${userResSido} 거주 중`,
+            tip: isRank1
+              ? `${annSido} 거주자라 지역 우선공급이 있는 경우 유리하게 신청할 수 있어요.`
+              : '전국 신청 가능한 단지가 많지만, 일부 지역 우선 배정 조건을 원문에서 확인하세요.'
+          },
+          {
+            title: '초기 계약금 여력',
+            status: cashStatus,
+            badgeText: minDownMan === 0 ? '원문 확인' : (cashDiff >= 0 ? '여유' : '부족'),
+            reqText: minDownMan > 0 ? `약 ${formatManwonReadable(minDownMan)}` : '임대보증금 원문 확인',
+            myText: `보유 ${formatManwonReadable(rp.cash)}`,
+            tip: minDownMan === 0
+              ? '정확한 보증금·월세·보증보험 가입 여부는 청약홈 원문에서 확인하세요.'
+              : cashDiff >= 0
+                ? '초기 계약금 여력이 충분해요. 보증금 반환보증 가입 여부도 함께 체크하세요.'
+                : `기본 계약금보다 약 ${formatManwonReadable(Math.abs(cashDiff))} 부족해요.`
+          }
+        ];
+
+        const passCount = checks.filter(c => c.status === 'pass').length;
+        const warnCount = checks.filter(c => c.status === 'warn').length;
+        const failCount = checks.filter(c => c.status === 'fail').length;
+        let overall = {};
+        if (failCount > 0) {
+          overall = {
+            code: 'STOP',
+            shortLabel: '임대 신청 불가 (✕)',
+            headline: '공공지원 민간임대는 무주택세대구성원만 신청할 수 있어요',
+            shortSummary: '유주택자는 무주택 전용 공공지원 민간임대 신청이 불가해요',
+            subline: '공공지원 민간임대는 무주택 요건이 필수입니다. 유주택자라면 일반 민간임대나 비규제 추첨 분양을 살펴보세요.',
+            passCount, warnCount, failCount, priority: 18
+          };
+        } else if (warnCount > 0) {
+          const warnMsg = !allowHomeowner && !spIncOk
+            ? '특별공급 소득 기준(120%)은 초과하지만, 소득 제한 없는 일반공급 추첨으로 도전 가능해요'
+            : (minDownMan > 0 && cashDiff < 0)
+              ? `자격은 충족하지만 계약금이 약 ${formatManwonReadable(Math.abs(cashDiff))} 부족해요`
+              : `${annSido} 우선공급 여부와 보증금 조건을 청약홈 원문에서 확인하세요`;
+          overall = {
+            code: 'WARN',
+            shortLabel: '도전 가능 (△)',
+            headline: `${ann.rentalType} — 자산·통장 심사 없이 추첨 도전 가능해요`,
+            shortSummary: warnMsg,
+            subline: `${warnMsg}. 접수 전 청약홈 원문 공고문에서 보증금·임대료 조건을 확인하세요.`,
+            passCount, warnCount, failCount, priority: 78
+          };
+        } else {
+          overall = {
+            code: 'GO',
+            shortLabel: '충족 예상 (O)',
+            headline: `${ann.rentalType} — 자산·통장 심사 없이 바로 도전 가능해요`,
+            shortSummary: allowHomeowner
+              ? '주택수·소득·자산·통장 제한 없이 만 19세 이상 누구나 추첨 신청 가능해요'
+              : '무주택·소득 요건 충족 예상 · 자산·통장 심사 없이 특공+일반 도전 가능해요',
+            subline: '입력 기준 민간임대 핵심 요건에 부합합니다. 접수 전 청약홈 원문에서 보증금과 임대보증금 보증보험 가입 여부를 확인하세요.',
+            passCount, warnCount, failCount, priority: 90
+          };
+        }
+
+        const tracks = allowHomeowner
+          ? [
+              { label: '일반 민간임대', status: 'pass', badgeText: '도전 가능', note: '유주택·소득 무관 추첨' },
+              { label: '청약통장·자산', status: 'pass', badgeText: '심사 없음', note: '통장·차량 미반영' },
+            ]
+          : [
+              { label: '일반공급 (무주택)', status: homelessOk ? 'pass' : 'fail', badgeText: homelessOk ? '도전 가능' : '신청 불가', note: homelessOk ? '소득·자산 무관 추첨' : '무주택 전용' },
+              { label: '특별공급 (청년·신혼)', status: !homelessOk ? 'fail' : spIncOk ? 'pass' : 'warn', badgeText: !homelessOk ? '불가' : spIncOk ? '지원 가능' : '소득 초과', note: `도시근로자 ${incLimitPct}%↓` },
+            ];
+
+        return { overall, tracks, checks, metrics: m, incLimitWon, incStdLabel: allowHomeowner ? '소득 제한 없음' : `특공 ${incLimitPct}%↓ / 일반 무관`, minDownMan, isRank1 };
+      }
+
+      const tierAllowed = safeTiers.includes(rp.tier);
 
       // 1) 무주택 판정 (행복주택 대학생·청년은 본인 무주택, 나머지는 세대원 전원 무주택)
       const needsAllHhHomeless = !(ann.rentalType === '행복주택' && (rp.tier === 'student' || rp.tier === 'youth'));
@@ -221,8 +350,8 @@
       const regionStatus = isRank1 ? 'pass' : isSubRegionOk ? 'warn' : 'fail';
 
       // 4) 총자산 & 자동차
-      const matchedTypes = ann.types.filter(t => Array.isArray(t.tiers) && t.tiers.includes(rp.tier));
-      const targetTypes = matchedTypes.length > 0 ? matchedTypes : ann.types;
+      const matchedTypes = safeTypes.filter(t => Array.isArray(t.tiers) && t.tiers.includes(rp.tier));
+      const targetTypes = matchedTypes.length > 0 ? matchedTypes : safeTypes;
       const minDownMan = targetTypes.length > 0
         ? Math.min(...targetTypes.map(t => Math.round((t.baseDeposit || 0) * ann.downRatio)))
         : 0;
@@ -242,7 +371,7 @@
           title: '공급 계층 적합성',
           status: !tierAllowed ? 'fail' : ageTierWarn ? 'warn' : 'pass',
           badgeText: !tierAllowed ? '미포함' : ageTierWarn ? '나이확인' : '충족',
-          reqText: `${ann.eligibleTiers.map(t => RENTAL_TIER_META[t]?.label.split('(')[0]).join('·')}`,
+          reqText: `${safeTiers.map(t => RENTAL_TIER_META[t]?.label.split('(')[0]).join('·')}`,
           myText: `${m.tMeta.label} (${rp.age}세)`,
           tip: !tierAllowed
             ? '이 공고는 현재 선택하신 계층을 모집하지 않아요.'
@@ -398,7 +527,7 @@
         };
       }
 
-      const tracks = ann.eligibleTiers.map(tKey => {
+      const tracks = safeTiers.map(tKey => {
         const isMine = tKey === rp.tier;
         return {
           label: RENTAL_TIER_META[tKey]?.label.split('(')[0] || tKey,

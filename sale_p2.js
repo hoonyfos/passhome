@@ -27,6 +27,7 @@
     function getDetailedAnnouncementDiagnosis(ann, p, sc) {
       const kwTexts = ann.keywords.map(k => k.text).join(' ');
       const isUnranked = ann.supplyCategory.includes('무순위');
+      const isNonApt = Boolean(ann.isNonApt || ann.supplyCategory.includes('오피스텔') || ann.supplyCategory.includes('도시형') || ann.supplyCategory.includes('생활숙박'));
       const isRegulated = ann.supplyCategory.includes('투기과열') || kwTexts.includes('투기과열');
       const isPriceCap = kwTexts.includes('분상제');
       const isLocalRestrictedUnranked = kwTexts.includes('해당지역한정');
@@ -60,6 +61,92 @@
       let tracks = [];
       const cutoffScore = annSido === '서울' ? (isRegulated ? 70 : 62) : annSido === '경기' ? 48 : annSido === '인천' ? 35 : 40;
       let overall = {};
+
+      if (isNonApt) {
+        const kindTxt = ann.supplyCategory.split('·')[0].trim() || '오피스텔·도시형';
+        const regionStatus = !regionEntered ? 'warn' : (userSido === annSido ? 'pass' : 'warn');
+        const cashStatus = !cashEntered ? 'warn' : (cashDiffManwon >= 0 ? 'pass' : 'warn');
+
+        checks.push({
+          title: '신청 자격 (연령·주택)',
+          status: 'pass',
+          badgeText: '누구나',
+          reqText: '만 19세 이상 (유주택자 가능)',
+          myText: isHomeowner ? '유주택자 (지원 가능)' : isHomelessTrue ? '무주택자 (지원 가능)' : '성인 기준 가능',
+          tip: `${kindTxt} 분양은 주택 소유 여부와 무관하게 만 19세 이상 누구나 신청할 수 있어요.`
+        });
+        checks.push({
+          title: '청약통장 · 가점',
+          status: 'pass',
+          badgeText: '불필요',
+          reqText: '통장·가점 무관 (100% 추첨)',
+          myText: '통장 미사용 · 100% 추첨',
+          tip: '청약통장을 쓰지 않고 가점도 반영되지 않으며, 당첨돼도 재당첨 제한에 걸리지 않아요.'
+        });
+        checks.push({
+          title: '거주지 우선공급',
+          status: regionStatus,
+          badgeText: regionStatus === 'pass' ? '거주 우선' : '전국 추첨',
+          reqText: `${annSido} 거주자 우선(일부) + 전국`,
+          myText: regionEntered ? `${userSido} 거주 중` : '거주지 미선택',
+          tip: regionStatus === 'pass'
+            ? `${annSido} 거주자라 지역 우선공급 물량(통상 10~20%)이 있는 경우 유리하게 배정돼요.`
+            : '타 지역 거주자도 전국 물량으로 신청 가능하지만, 지역 우선공급 비율을 원문에서 확인하세요.'
+        });
+        checks.push({
+          title: '초기 계약금 여력',
+          status: cashStatus,
+          badgeText: !cashEntered ? '미입력' : (cashStatus === 'pass' ? '여유' : '부족'),
+          reqText: minDownManwon > 0 ? `최소 약 ${formatManwonReadable(minDownManwon)}` : '청약신청금·계약금 원문 확인',
+          myText: cashEntered ? `보유 ${formatManwonReadable(cashNum)}` : '현금 미입력',
+          tip: !cashEntered
+            ? '보유 현금을 입력하면 계약금 여력을 바로 계산해 드려요.'
+            : minDownManwon === 0
+              ? '분양가·청약신청금은 청약홈 원문 공고문에서 확인해 주세요.'
+              : cashDiffManwon >= 0
+                ? `계약금 납부 후 약 ${formatManwonReadable(cashDiffManwon)}의 여유가 있어요.`
+                : `최소 계약금 대비 약 ${formatManwonReadable(Math.abs(cashDiffManwon))} 부족해요.`
+        });
+
+        tracks = [
+          { label: `${kindTxt} 추첨`, status: 'pass', badgeText: '도전 가능', note: '100% 추첨제' },
+          { label: '청약통장 사용', status: 'pass', badgeText: '통장 불필요', note: '가점·재당첨 미적용' },
+          { label: '유주택자 자격', status: 'pass', badgeText: '유주택 가능', note: '주택수 제한 없음' },
+          {
+            label: '초기 자금 여건',
+            status: cashStatus,
+            badgeText: !cashEntered ? '현금 미입력' : (cashStatus === 'pass' ? '계약금 가능' : '현금 부족'),
+            note: !cashEntered ? '보유 현금 입력 필요' : (minDownManwon === 0 ? '원문 분양가 확인' : (cashDiffManwon >= 0 ? '계약금 충족 예상' : `${formatManwonReadable(Math.abs(cashDiffManwon))} 부족`))
+          }
+        ];
+
+        const passCount = checks.filter(c => c.status === 'pass').length;
+        const warnCount = checks.filter(c => c.status === 'warn').length;
+        const failCount = 0;
+
+        overall = (cashEntered && minDownManwon > 0 && cashDiffManwon < 0)
+          ? {
+              code: 'WARN',
+              shortLabel: '자격충족·자금주의',
+              headline: `${kindTxt} 신청 자격은 충족하지만 초기 계약금이 부족할 수 있어요`,
+              shortSummary: `통장·무주택 없이 신청 가능하지만 계약금이 약 ${formatManwonReadable(Math.abs(cashDiffManwon))} 부족해요`,
+              subline: `만 19세 이상 누구나 추첨 신청 가능합니다. 다만 계약금(${formatManwonReadable(minDownManwon)})과 청약신청금을 먼저 확인하세요.`,
+              passCount, warnCount, failCount, priority: 70
+            }
+          : {
+              code: 'GO',
+              shortLabel: '충족 예상 (O)',
+              headline: `${kindTxt} 분양 — 통장·가점·주택수 제한 없이 추첨 도전 가능해요`,
+              shortSummary: `통장·가점 없이 만 19세 이상 누구나(유주택 포함) 100% 추첨 도전 가능해요`,
+              subline: '청약통장과 가점 없이 추첨으로 당첨자를 선정합니다. 청약신청금·전매 조건·중도금 대출은 청약홈 원문에서 꼭 확인하세요.',
+              passCount, warnCount, failCount, priority: 84
+            };
+
+        return {
+          overall, tracks, checks, cutoffScore: null, isUnranked: false, isNonApt: true,
+          isRegulated: false, minDownManwon, cashDiffManwon, minAreaType, hasSmallArea, reqDeposit
+        };
+      }
 
       if (isUnranked) {
         const housingStatus = isHomelessTrue ? 'pass' : isHomelessUnset ? 'warn' : 'fail';
@@ -750,8 +837,8 @@
             <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5 tabular-nums">
               <div class="flex items-center justify-between text-xs">
                 <span class="font-extrabold text-slate-800">내 가점 vs 이 단지 참고 커트라인</span>
-                ${d.isUnranked
-                  ? `<span class="font-extrabold text-emerald-700">가점 무관 (추첨)</span>`
+                ${(d.isUnranked || d.isNonApt)
+                  ? `<span class="font-extrabold text-emerald-700">가점 무관 (100% 추첨)</span>`
                   : !sc.isComplete
                     ? `<span class="font-extrabold text-rose-600">필수 가점 미입력</span>`
                     : p.isHomeless === false
@@ -761,8 +848,8 @@
                         </span>`
                 }
               </div>
-              ${d.isUnranked
-                ? `<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] font-bold text-emerald-800">무순위 공고는 청약 가점과 무관하게 100% 추첨으로 당첨자를 선정해요!</div>`
+              ${(d.isUnranked || d.isNonApt)
+                ? `<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] font-bold text-emerald-800">${d.isNonApt ? '오피스텔·도시형생활주택 분양은 청약통장·가점·주택수와 무관하게 100% 추첨으로 뽑아요!' : '무순위 공고는 청약 가점과 무관하게 100% 추첨으로 당첨자를 선정해요!'}</div>`
                 : !sc.isComplete
                   ? `<div class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] font-bold text-rose-700">아래 필수 가점 항목 3가지를 입력하면 참고 커트라인과 바로 비교해 드려요.</div>`
                   : p.isHomeless === false
@@ -1536,7 +1623,9 @@
     }
 
     function pickBestTrackBadge(ann, diag, p) {
+      if (diag.isNonApt) return { text: '오피스텔·도시형 추첨', cls: 'bg-violet-50 text-violet-700 border-violet-200' };
       if (diag.isUnranked) return { text: '무순위 추첨', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+      if (ann.supplyCategory && ann.supplyCategory.includes('공공분양')) return { text: '공공분양', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
       if (p.isHomeless === false) return { text: '비규제 추첨제', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
       const spOpen = diag.tracks.slice(2).find(t => t.status === 'pass' || t.status === 'warn');
       if (spOpen) return { text: `${spOpen.label.replace(' 특공', '')} 특공`, cls: 'bg-violet-50 text-violet-700 border-violet-200' };
