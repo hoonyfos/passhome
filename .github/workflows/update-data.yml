@@ -1,9 +1,9 @@
-name: 패스홈 공고·입지가치 3일 자동 갱신
+name: 패스홈 공고·입지가치 매일 자동 갱신
 
 on:
   schedule:
-    # 3일마다 한국시간(KST) 오전 06:00 자동 실행 (UTC 21:00)
-    - cron: '0 21 */3 * *'
+    # 매일 한국시간(KST) 오전 07:00 자동 실행 (UTC 22:00)
+    - cron: '0 22 * * *'
   # GitHub Actions 탭에서 [Run workflow] 버튼으로 언제든 수동 실행 가능
   workflow_dispatch:
 
