@@ -13,7 +13,7 @@ permissions:
 jobs:
   update-announcements:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 9
     env:
       PYTHONUNBUFFERED: "1"
     steps:
@@ -25,15 +25,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 1단계 — 청약홈·LH 최신 공고 수집 및 live_data.js 갱신
-        timeout-minutes: 3
+      - name: 1단계 — 청약홈(분양·무순위·오피스텔·민간임대)·LH·SH·GH 공고 수집 및 live_data.js 갱신
+        timeout-minutes: 5
         env:
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
         run: python -u scripts/update_announcements.py
 
       - name: 2단계 — 신규 분양 단지 입지가치 분석 및 infra_data.js 증분 갱신
-        timeout-minutes: 3
+        timeout-minutes: 4
         continue-on-error: true
         env:
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
