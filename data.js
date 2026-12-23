@@ -1247,7 +1247,7 @@
       slate:   'bg-slate-100 text-slate-700 border-slate-200',
     };
     /**
-     * [3일 자동 갱신 데이터(live_data.js) 안전 병합]
+     * [매일 자동 갱신 데이터(live_data.js) 안전 병합]
      * - 파이프라인이 생성한 최신 공고가 1건 이상 있으면 기존 시드 배열을 대체합니다.
      * - 데이터가 없거나 오류 시에는 기존 내장 공고(24건)를 그대로 유지합니다.
      */
@@ -1264,7 +1264,7 @@
         const bannerEl = document.getElementById('data-updated-banner');
         const dateEl = document.getElementById('data-updated-date');
         if (bannerEl) {
-          bannerEl.innerHTML = `※ <strong>청약홈 · LH 공식 API 자동 갱신 공고(${totalCnt}건)</strong> 기준 반영 (3일 주기 자동 수집 · 실제 청약 전 원문 확인 필수)`;
+          bannerEl.innerHTML = `※ <strong>청약홈 · LH 공식 API 자동 갱신 공고(${totalCnt}건)</strong> 기준 반영 (매일 자동 수집 · 실제 청약 전 원문 확인 필수)`;
         }
         if (dateEl) {
           dateEl.textContent = `자동갱신 ${PASSHOME_LIVE.updatedAt || TODAY_STR}`;
