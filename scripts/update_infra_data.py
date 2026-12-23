@@ -2,7 +2,7 @@
 """
 =====================================================================
 패스홈(PASS HOME) 신규 분양 단지 입지가치 자동 최신화 스크립트
-- 실행 시점: scripts/update_announcements.py 직후 (3일 주기 GitHub Actions)
+- 실행 시점: scripts/update_announcements.py 직후 (매일 자동 갱신 GitHub Actions)
 - 동작 방식 (증분 갱신):
   1) live_data.js의 최신 분양·무순위 공고(announcements)와 좌표(coords) 로드
   2) 기존 infra_data.js의 sub_overlays와 대조해 '아직 분석되지 않은 신규 공고'만 선별

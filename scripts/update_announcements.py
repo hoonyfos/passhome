@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
 =====================================================================
-패스홈(PASS HOME) 3일 자동 공고 갱신 파이프라인 (v4 — 4단계 정밀 지오코딩 · 실시간 로그)
+패스홈(PASS HOME) 매일 자동 공고 갱신 파이프라인 (v5 — 전 유형 통합 수집 · 4단계 정밀 지오코딩)
 - 수집 대상 1: 공공데이터포털 [한국부동산원 청약홈 분양정보 조회 서비스]
-  * APT 분양정보 상세조회 / 주택형별 분양가 / 무순위 상세 / 무순위 주택형별
+  * APT 분양 / 무순위·잔여 / 임의공급 / 공공지원 민간임대 / 오피스텔·도시형생활주택·일반 민간임대
 - 수집 대상 2: 공공데이터포털 [LH 분양임대공고문 조회 서비스]
-  * 행복주택 · 국민임대 · 통합공공임대 · 장기전세 · 영구임대 공고
+  * LH 공공분양(뉴:홈·신혼희망타운·분양주택) + LH 공공임대 전체(행복·국민·통합·영구·장기전세·매입·전세)
+- 수집 대상 3: SH(서울주택도시공사) · GH(경기주택도시공사) 공개 공고 게시판 (안전 폴백 내장)
 - 좌표 정확도 개선 (v3):
   0순위: scripts/manual_coords.json 수동 확정 좌표 (존재 시 최우선)
   1순위: 주소 정제(외 N필지·일원·블록 제거 + 괄호 지번 추출) → 카카오 주소 검색 API
@@ -24,6 +25,7 @@ import threading
 import time
 import urllib.error
 import urllib.parse
+import html as html_lib
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -48,11 +50,12 @@ SINCE_COMPACT = SINCE_STR.replace("-", "")
 TODAY_COMPACT = TODAY_STR.replace("-", "")
 OUTPUT_PATH = os.environ.get("PASSHOME_OUTPUT_PATH", "live_data.js")
 MANUAL_COORDS_PATH = os.environ.get("PASSHOME_MANUAL_COORDS", "scripts/manual_coords.json")
+MANUAL_SH_GH_PATH = os.environ.get("PASSHOME_MANUAL_SH_GH", "scripts/manual_sh_gh.json")
 MAX_WORKERS = int(os.environ.get("PASSHOME_MAX_WORKERS", "6"))
 
 # 연속 타임아웃/실패 시 불필요한 대기를 막는 서킷 브레이커 + 첫 에러 진단 출력
 _cb_lock = threading.Lock()
-_cb_failures = {"mdl_apt": 0, "mdl_rem": 0, "kakao": 0}
+_cb_failures = {"mdl_apt": 0, "mdl_rem": 0, "mdl_opt": 0, "mdl_pblrent": 0, "mdl_urb": 0, "kakao": 0}
 _logged_first_err = set()
 _geo_stats = {"manual": 0, "kakao_addr": 0, "kakao_kw": 0, "kakao_dong": 0, "fallback_district": 0, "fallback_region": 0}
 _fallback_items: list[str] = []
@@ -654,11 +657,16 @@ def fetch_cheongyak_apt_models(pblanc_no: str, endpoint: str, cb_name: str) -> l
         rows = res.get("data") or []
         out = []
         for r in rows:
-            area_raw = str(r.get("HOUSE_TY") or r.get("MODEL_NO") or "84").strip()
+            area_raw = str(
+                r.get("HOUSE_TY") or r.get("TP") or r.get("EXCLUSE_AR") or r.get("MODEL_NO") or "84"
+            ).strip()
             m_area = re.match(r"(\d+)", area_raw)
             area_label = f"{m_area.group(1)}㎡" if m_area else area_raw
-            units = int(r.get("SUPLY_HSHLDCO") or 0) + int(r.get("SPSPLY_HSHLDCO") or 0)
-            price_man = int(re.sub(r"[^0-9]", "", str(r.get("LTTOT_TOP_AMOUNT") or "0")) or "0")
+            gen_u = int(re.sub(r"[^0-9]", "", str(r.get("SUPLY_HSHLDCO") or r.get("GNRL_SUPLY_HSHLDCO") or "0")) or "0")
+            sp_u = int(re.sub(r"[^0-9]", "", str(r.get("SPSPLY_HSHLDCO") or "0")) or "0")
+            units = gen_u + sp_u
+            price_raw = r.get("LTTOT_TOP_AMOUNT") or r.get("SUPLY_AMOUNT") or "0"
+            price_man = int(re.sub(r"[^0-9]", "", str(price_raw)) or "0")
             down_man = int(round(price_man * 0.1)) if price_man > 0 else 0
             out.append({
                 "area": area_label,
@@ -673,6 +681,12 @@ def fetch_cheongyak_apt_models(pblanc_no: str, endpoint: str, cb_name: str) -> l
         return []
 
 
+def norm_dedup_key(name: str) -> str:
+    s = re.sub(r"\([^)]*\)", "", str(name or ""))
+    s = re.sub(r"[^0-9a-zA-Z가-힣]", "", s).lower()
+    return s
+
+
 def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
     pblanc_no = str(r.get("PBLANC_NO") or f"apt-{idx}")
     name = str(r.get("HOUSE_NM") or "분양 단지").strip()
@@ -682,6 +696,8 @@ def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
     total_units = int(r.get("TOT_SUPLY_HSHLDCO") or 0)
     is_price_cap = str(r.get("PARCPRC_ULS_AT") or "").upper() == "Y"
     is_spec = str(r.get("SPECLT_RDN_EARTH_AT") or "").upper() == "Y"
+    house_dtl = str(r.get("HOUSE_DTL_SECD_NM") or "").strip()
+    is_public_sale = "국민" in house_dtl or "공공" in house_dtl
     move_in = format_move_in(r.get("MVN_PREARNGE_YM"))
     source_url = str(r.get("PBLANC_URL") or "https://www.applyhome.co.kr").strip()
 
@@ -723,6 +739,8 @@ def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
     ] or [{"area": "전용 84㎡", "units": max(1, total_units), "price": "공고문 확인", "down": "공고문 확인"}]
 
     keywords = [{"text": "자동갱신", "tone": "emerald"}]
+    if is_public_sale:
+        keywords.append({"text": "공공분양", "tone": "violet"})
     if is_price_cap:
         keywords.append({"text": "분상제적용", "tone": "blue"})
     if is_spec:
@@ -731,6 +749,9 @@ def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
         keywords.append({"text": "비규제지역", "tone": "blue"})
     if total_units >= 500:
         keywords.append({"text": f"{total_units:,}세대", "tone": "violet"})
+
+    prefix = "공공분양" if is_public_sale else "민영"
+    supply_cat = f"{prefix} · 투기과열" if is_spec else (f"{prefix} · 분상제" if is_price_cap else f"{prefix} · 비규제")
 
     ann_id = f"apt-{pblanc_no}"
     ann = {
@@ -741,7 +762,7 @@ def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
         "shortName": short_complex_name(name),
         "region": region,
         "district": address,
-        "supplyCategory": "민영 · 투기과열" if is_spec else ("민영 · 분상제" if is_price_cap else "민영 · 비규제"),
+        "supplyCategory": supply_cat,
         "totalUnits": total_units,
         "generalUnits": total_units,
         "moveIn": move_in,
@@ -759,8 +780,8 @@ def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
     return ann, ann_id, coord
 
 
-def build_rem_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
-    pblanc_no = str(r.get("PBLANC_NO") or f"rem-{idx}")
+def build_rem_record(idx: int, r: dict, is_optional: bool = False) -> tuple[dict | None, str, dict | None]:
+    pblanc_no = str(r.get("PBLANC_NO") or f"{'opt' if is_optional else 'rem'}-{idx}")
     name = str(r.get("HOUSE_NM") or "무순위 단지").strip()
     address = str(r.get("HSSPLY_ADRES") or "").strip()
     region = norm_region("", address)
@@ -772,37 +793,40 @@ def build_rem_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
     d_notice = norm_date(r.get("RCRIT_PBLANC_DE"))
     d_unrank = norm_date(r.get("SUBSCRPT_RCEPT_BGNDE")) or norm_date(r.get("GNRL_RCEPT_BGNDE"))
     d_win = norm_date(r.get("PRZWNER_PRESNATN_DE"))
+    tag_txt = "임의공급" if is_optional else "무순위"
     if d_notice:
-        schedules.append({"phase": "notice", "date": d_notice, "note": "무순위 모집공고"})
+        schedules.append({"phase": "notice", "date": d_notice, "note": f"{tag_txt} 모집공고"})
     if d_unrank:
-        schedules.append({"phase": "unranked", "date": d_unrank, "note": "무순위·잔여세대 접수"})
+        schedules.append({"phase": "unranked", "date": d_unrank, "note": f"{tag_txt}·잔여세대 접수"})
     if d_win:
         schedules.append({"phase": "winner", "date": d_win, "note": "당첨자 발표"})
     if not schedules:
         return None, "", None
 
-    models = fetch_cheongyak_apt_models(pblanc_no, "getRemndrLttotPblancMdl", "mdl_rem")
+    mdl_ep = "getOptionalLttotPblancMdl" if is_optional else "getRemndrLttotPblancMdl"
+    cb_key = "mdl_opt" if is_optional else "mdl_rem"
+    models = fetch_cheongyak_apt_models(pblanc_no, mdl_ep, cb_key)
     valid_prices = [m["priceMan"] for m in models if m.get("priceMan", 0) > 0]
     price_headline = (
         f"{format_manwon_eok(min(valid_prices))} ~ {format_manwon_eok(max(valid_prices))}"
         if len(valid_prices) > 1 and min(valid_prices) != max(valid_prices)
-        else (f"{format_manwon_eok(valid_prices[0])} ({total_units}세대)" if valid_prices else f"무순위 {total_units}세대 (원문 확인)")
+        else (f"{format_manwon_eok(valid_prices[0])} ({total_units}세대)" if valid_prices else f"{tag_txt} {total_units}세대 (원문 확인)")
     )
     types = [
         {"area": m["area"], "units": m["units"], "price": m["price"], "down": m["down"]}
         for m in models
     ] or [{"area": "공고문 확인", "units": max(1, total_units), "price": "원문 확인", "down": "원문 확인"}]
 
-    ann_id = f"rem-{pblanc_no}"
+    ann_id = f"{'opt' if is_optional else 'rem'}-{pblanc_no}"
     ann = {
         "id": ann_id,
-        "sourceLabel": "실공고 · 청약홈 무순위",
+        "sourceLabel": f"실공고 · 청약홈 {tag_txt}",
         "sourceUrl": source_url,
-        "name": f"{name} (무순위)",
+        "name": f"{name} ({tag_txt})",
         "shortName": short_complex_name(f"{name} 줍줍"),
         "region": region,
         "district": address or region,
-        "supplyCategory": "무순위 · 사후/잔여",
+        "supplyCategory": f"무순위 · {'임의공급' if is_optional else '사후/잔여'}",
         "totalUnits": total_units,
         "generalUnits": total_units,
         "moveIn": move_in,
@@ -813,107 +837,480 @@ def build_rem_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
             {"text": "자동갱신", "tone": "blue"},
         ],
         "summaryLines": [
-            f"{address} 무순위·잔여세대 {total_units}세대 공식 공고입니다.",
+            f"{address} {tag_txt}·잔여세대 {total_units}세대 공식 공고입니다.",
             f"공급 조건: {price_headline} · 입주 예정: {move_in}",
-            "무순위 공고별 거주지 제한·무주택 요건·잔금 일정이 다르니 청약홈 원문을 꼭 확인하세요.",
+            "무순위·임의공급 공고별 거주지 제한·무주택 요건·잔금 일정이 다르니 청약홈 원문을 꼭 확인하세요.",
         ],
         "types": types,
         "schedules": schedules,
     }
-    coord = geocode_address(address, region, idx + 50, name=name, raw_area="", ann_id=ann_id)
+    coord = geocode_address(address, region, idx + (80 if is_optional else 50), name=name, raw_area="", ann_id=ann_id)
     return ann, ann_id, coord
 
 
-def fetch_cheongyak_sales() -> tuple[list[dict], dict]:
+def build_pbl_pvt_rent_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
+    """청약홈 공공지원 민간임대 (getPblPvtRentLttotPblancDetail) -> rentals"""
+    pblanc_no = str(r.get("PBLANC_NO") or f"pblrent-{idx}")
+    name = str(r.get("HOUSE_NM") or "공공지원 민간임대").strip()
+    raw_area = str(r.get("SUBSCRPT_AREA_CODE_NM") or "")
+    address = str(r.get("HSSPLY_ADRES") or raw_area).strip()
+    region = norm_region(raw_area, address)
+    total_units = int(r.get("TOT_SUPLY_HSHLDCO") or 0)
+    move_in = format_move_in(r.get("MVN_PREARNGE_YM"))
+    source_url = str(r.get("PBLANC_URL") or "https://www.applyhome.co.kr").strip()
+
+    schedules = []
+    d_notice = norm_date(r.get("RCRIT_PBLANC_DE"))
+    d_apply = (
+        norm_date(r.get("SUBSCRPT_RCEPT_BGNDE"))
+        or norm_date(r.get("SPSPLY_RCEPT_BGNDE"))
+        or norm_date(r.get("GNRL_RCEPT_BGNDE"))
+        or norm_date(r.get("RCEPT_BGNDE"))
+    )
+    d_win = norm_date(r.get("PRZWNER_PRESNATN_DE"))
+    if d_notice:
+        schedules.append({"phase": "notice", "date": d_notice, "note": "공공지원 민간임대 공고"})
+    if d_apply:
+        schedules.append({"phase": "rental", "date": d_apply, "note": "공공지원 민간임대 청약 접수"})
+    if d_win:
+        schedules.append({"phase": "winner", "date": d_win, "note": "당첨자 발표"})
+    if not schedules:
+        return None, "", None
+
+    models = fetch_cheongyak_apt_models(pblanc_no, "getPblPvtRentLttotPblancMdl", "mdl_pblrent")
+    types = [
+        {
+            "area": m["area"],
+            "label": f"{m['area']} (공공지원 민간임대)",
+            "tiers": ["youth", "newlywed", "singleParent", "senior", "general"],
+            "units": m["units"],
+            "baseDeposit": 0,
+            "price": m["price"] if m.get("priceMan", 0) > 0 else "보증금·월세 원문 확인",
+            "down": m["down"] if m.get("priceMan", 0) > 0 else "공고문 확인",
+        }
+        for m in models
+    ] or [{
+        "area": "공고문 확인",
+        "label": "공공지원 민간임대",
+        "tiers": ["youth", "newlywed", "singleParent", "senior", "general"],
+        "units": max(1, total_units),
+        "baseDeposit": 0,
+        "price": "보증금·임대료 원문 확인",
+        "down": "공고문 확인",
+    }]
+
+    ann_id = f"pblrent-{pblanc_no}"
+    rental = {
+        "id": ann_id,
+        "supplyKind": "rental",
+        "rentalType": "공공지원 민간임대",
+        "isPrivateRental": True,
+        "allowHomeowner": False,
+        "provider": "청약홈 · 공공지원 민간임대",
+        "sourceLabel": "실공고 · 청약홈 민간임대",
+        "sourceUrl": source_url,
+        "name": name,
+        "shortName": short_complex_name(name),
+        "region": region,
+        "district": address or region,
+        "supplyCategory": "민간임대 · 공공지원",
+        "totalUnits": total_units,
+        "generalUnits": total_units,
+        "moveIn": move_in,
+        "priceHeadline": "임대보증금·월세 청약홈 원문 확인",
+        "eligibleTiers": ["youth", "newlywed", "singleParent", "senior", "general"],
+        "incomeStandardType": "urban",
+        "incomeLimitPct": 120,
+        "downRatio": 0.10,
+        "stayPeriodText": "최장 8~10년 거주 보장 · 임대료 상승 연 5% 이내",
+        "allowWorkRegion": True,
+        "requireSubAccount": False,
+        "keywords": [
+            {"text": "공공지원민간임대", "tone": "emerald"},
+            {"text": "통장불필요", "tone": "blue"},
+            {"text": "자산심사없음", "tone": "violet"},
+            {"text": "자동갱신", "tone": "emerald"},
+        ],
+        "summaryLines": [
+            f"{address}에 공급되는 총 {total_units:,}세대 청약홈 공공지원 민간임대 공식 공고입니다.",
+            "청약통장·총자산·자동차 심사 없이 무주택세대구성원이면 추첨 도전 가능하며(일반공급 소득 무관), 특별공급(청년·신혼·고령자)은 소득 120% 이하가 적용돼요.",
+            f"입주 예정: {move_in} · 정확한 보증금·임대료 조건은 청약홈 원문 공고문을 확인하세요.",
+        ],
+        "types": types,
+        "schedules": schedules,
+    }
+    coord = geocode_address(address, region, idx + 140, name=name, raw_area=raw_area, ann_id=ann_id)
+    return rental, ann_id, coord
+
+
+def build_urbty_ofctl_record(idx: int, r: dict) -> tuple[str, dict | None, str, dict | None]:
+    """청약홈 오피스텔 · 도시형생활주택 · 일반 민간임대 (getUrbtyOfctlLttotPblancDetail) -> ('rental'|'sale', rec, id, coord)"""
+    pblanc_no = str(r.get("PBLANC_NO") or f"urb-{idx}")
+    name = str(r.get("HOUSE_NM") or "비아파트 공고").strip()
+    dtl_nm = str(r.get("HOUSE_DTL_SECD_NM") or r.get("HOUSE_SECD_NM") or "").strip()
+    raw_area = str(r.get("SUBSCRPT_AREA_CODE_NM") or "")
+    address = str(r.get("HSSPLY_ADRES") or raw_area).strip()
+    region = norm_region(raw_area, address)
+    total_units = int(r.get("TOT_SUPLY_HSHLDCO") or 0)
+    move_in = format_move_in(r.get("MVN_PREARNGE_YM"))
+    source_url = str(r.get("PBLANC_URL") or "https://www.applyhome.co.kr").strip()
+
+    is_priv_rent = ("민간임대" in dtl_nm) or ("임대" in dtl_nm) or ("민간임대" in name)
+    kind_label = (
+        "민간임대" if is_priv_rent
+        else "오피스텔" if ("오피스텔" in dtl_nm or "오피스텔" in name)
+        else "도시형생활주택" if ("도시형" in dtl_nm or "도시형" in name)
+        else "생활숙박시설" if ("숙박" in dtl_nm or "숙박" in name)
+        else (dtl_nm or "오피스텔·도시형")
+    )
+
+    d_notice = norm_date(r.get("RCRIT_PBLANC_DE"))
+    d_apply = norm_date(r.get("SUBSCRPT_RCEPT_BGNDE")) or norm_date(r.get("RCEPT_BGNDE"))
+    d_win = norm_date(r.get("PRZWNER_PRESNATN_DE"))
+
+    schedules = []
+    if d_notice:
+        schedules.append({"phase": "notice", "date": d_notice, "note": f"{kind_label} 모집공고"})
+    if d_apply:
+        schedules.append({
+            "phase": "rental" if is_priv_rent else "rank1",
+            "date": d_apply,
+            "note": f"{kind_label} 청약 접수 (통장 불필요)",
+        })
+    if d_win:
+        schedules.append({"phase": "winner", "date": d_win, "note": "당첨자 발표"})
+    if not schedules:
+        return "skip", None, "", None
+
+    models = fetch_cheongyak_apt_models(pblanc_no, "getUrbtyOfctlLttotPblancMdl", "mdl_urb")
+    valid_prices = [m["priceMan"] for m in models if m.get("priceMan", 0) > 0]
+    if valid_prices:
+        lo, hi = min(valid_prices), max(valid_prices)
+        price_headline = (
+            f"{format_manwon_eok(lo)} ~ {format_manwon_eok(hi)}"
+            if lo != hi
+            else f"{format_manwon_eok(hi)}"
+        )
+    else:
+        price_headline = "보증금·임대료 원문 확인" if is_priv_rent else "분양가 원문 확인"
+
+    if is_priv_rent:
+        ann_id = f"pvtrent-{pblanc_no}"
+        types = [
+            {
+                "area": m["area"],
+                "label": f"{m['area']} (민간임대)",
+                "tiers": ["student", "youth", "newlywed", "singleParent", "senior", "benefit", "general"],
+                "units": m["units"],
+                "baseDeposit": m.get("priceMan", 0),
+                "price": m["price"] if m.get("priceMan", 0) > 0 else "임대조건 원문 확인",
+                "down": m["down"] if m.get("priceMan", 0) > 0 else "공고문 확인",
+            }
+            for m in models
+        ] or [{
+            "area": "공고문 확인",
+            "label": "일반 민간임대",
+            "tiers": ["student", "youth", "newlywed", "singleParent", "senior", "benefit", "general"],
+            "units": max(1, total_units),
+            "baseDeposit": 0,
+            "price": "임대조건 원문 확인",
+            "down": "공고문 확인",
+        }]
+        rec = {
+            "id": ann_id,
+            "supplyKind": "rental",
+            "rentalType": "민간임대",
+            "isPrivateRental": True,
+            "allowHomeowner": True,
+            "provider": "청약홈 · 민간임대",
+            "sourceLabel": "실공고 · 청약홈 민간임대",
+            "sourceUrl": source_url,
+            "name": name,
+            "shortName": short_complex_name(name),
+            "region": region,
+            "district": address or region,
+            "supplyCategory": "민간임대 · 일반",
+            "totalUnits": total_units,
+            "generalUnits": total_units,
+            "moveIn": move_in,
+            "priceHeadline": price_headline,
+            "eligibleTiers": ["student", "youth", "newlywed", "singleParent", "senior", "benefit", "general"],
+            "incomeStandardType": "urban",
+            "incomeLimitPct": 999,
+            "downRatio": 0.10,
+            "stayPeriodText": "민간임대 (통상 최장 10년 · 분양전환 조건 원문 확인)",
+            "allowWorkRegion": True,
+            "requireSubAccount": False,
+            "keywords": [
+                {"text": "민간임대", "tone": "emerald"},
+                {"text": "유주택자가능", "tone": "blue"},
+                {"text": "통장불필요", "tone": "violet"},
+                {"text": "자동갱신", "tone": "emerald"},
+            ],
+            "summaryLines": [
+                f"{address}에 공급되는 총 {total_units:,}세대 청약홈 일반 민간임대 공식 공고입니다.",
+                "만 19세 이상이면 청약통장·소득·자산·주택 소유 여부와 무관하게 100% 추첨으로 도전할 수 있는 경우가 많아요.",
+                f"대표 조건: {price_headline} · 입주 예정: {move_in} (보증보험·임대조건 원문 필수 확인)",
+            ],
+            "types": types,
+            "schedules": schedules,
+        }
+        coord = geocode_address(address, region, idx + 180, name=name, raw_area=raw_area, ann_id=ann_id)
+        return "rental", rec, ann_id, coord
+
+    # 오피스텔 · 도시형생활주택 · 생활숙박시설 분양 -> announcements
+    ann_id = f"urb-{pblanc_no}"
+    types = [
+        {"area": m["area"], "units": m["units"], "price": m["price"], "down": m["down"]}
+        for m in models
+    ] or [{"area": kind_label, "units": max(1, total_units), "price": "공고문 확인", "down": "공고문 확인"}]
+    rec = {
+        "id": ann_id,
+        "isNonApt": True,
+        "sourceLabel": f"실공고 · 청약홈 {kind_label}",
+        "sourceUrl": source_url,
+        "name": name,
+        "shortName": short_complex_name(name),
+        "region": region,
+        "district": address or region,
+        "supplyCategory": f"{kind_label} · 분양",
+        "totalUnits": total_units,
+        "generalUnits": total_units,
+        "moveIn": move_in,
+        "priceHeadline": price_headline,
+        "keywords": [
+            {"text": kind_label, "tone": "violet"},
+            {"text": "통장불필요", "tone": "emerald"},
+            {"text": "유주택자가능", "tone": "blue"},
+            {"text": "자동갱신", "tone": "emerald"},
+        ],
+        "summaryLines": [
+            f"{address}에 공급되는 {kind_label} 총 {total_units:,}호(세대) 청약홈 공식 공고입니다.",
+            f"대표 분양가: {price_headline} · 입주 예정: {move_in}",
+            "청약통장·가점·무주택 제한 없이 만 19세 이상 누구나 추첨 신청 가능하며, 청약신청금·거주자 우선비율은 원문을 확인하세요.",
+        ],
+        "types": types,
+        "schedules": schedules,
+    }
+    coord = geocode_address(address, region, idx + 220, name=name, raw_area=raw_area, ann_id=ann_id)
+    return "sale", rec, ann_id, coord
+
+
+def fetch_cheongyak_all() -> tuple[list[dict], list[dict], dict]:
+    """청약홈 5대 공고 유형 전체 수집 (APT / 무순위 / 임의공급 / 공공지원 민간임대 / 오피스텔·도시형·민간임대)"""
     announcements = []
+    rentals = []
     coords = {}
 
-    t0 = time.monotonic()
-    log("[1/3] 청약홈 일반 APT 공고 목록 조회 중...")
-    try:
-        url = build_odcloud_url(
-            "ApplyhomeInfoDetailSvc/v1/getAPTLttotPblancDetail",
-            {"page": 1, "perPage": 40, "cond[RCRIT_PBLANC_DE::GTE]": SINCE_STR},
-        )
-        res = http_get_json(url, timeout=12)
-        rows = res.get("data") or []
-        log(f"[청약홈 APT] {len(rows)}건 수신 ({time.monotonic() - t0:.1f}s)")
-    except Exception as e:
-        log(f"[경고] 청약홈 APT 조회 실패 ({time.monotonic() - t0:.1f}s): {e}")
-        rows = []
+    def fetch_list(step_label: str, endpoint: str, per_page: int) -> list[dict]:
+        t0 = time.monotonic()
+        log(f"{step_label} 조회 중...")
+        try:
+            url = build_odcloud_url(
+                f"ApplyhomeInfoDetailSvc/v1/{endpoint}",
+                {"page": 1, "perPage": per_page, "cond[RCRIT_PBLANC_DE::GTE]": SINCE_STR},
+            )
+            res = http_get_json(url, timeout=12)
+            rows = res.get("data") or []
+            log(f"  -> {len(rows)}건 수신 ({time.monotonic() - t0:.1f}s)")
+            return rows
+        except Exception as e:
+            log(f"  [경고] {endpoint} 조회 실패 ({time.monotonic() - t0:.1f}s): {e}")
+            return []
 
-    if rows:
+    apt_rows = fetch_list("[1/7] 청약홈 일반 APT 분양", "getAPTLttotPblancDetail", 40)
+    if apt_rows:
         t1 = time.monotonic()
-        results_by_idx = {}
+        res_map = {}
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-            futs = {ex.submit(build_apt_record, idx, r): idx for idx, r in enumerate(rows)}
+            futs = {ex.submit(build_apt_record, idx, r): idx for idx, r in enumerate(apt_rows)}
             for fut in as_completed(futs):
                 idx = futs[fut]
                 try:
-                    results_by_idx[idx] = fut.result()
+                    res_map[idx] = fut.result()
                 except Exception as e:
-                    log(f"  [경고] APT 항목 #{idx} 처리 오류: {e}")
-        for idx in sorted(results_by_idx.keys()):
-            ann, ann_id, coord = results_by_idx[idx]
-            if ann and ann_id and coord:
+                    log(f"  [경고] APT #{idx} 오류: {e}")
+        cnt = 0
+        for idx in sorted(res_map):
+            ann, aid, c = res_map[idx]
+            if ann and aid and c:
                 announcements.append(ann)
-                coords[ann_id] = coord
-        log(f"  -> APT 세부 분양가·좌표 병렬 처리 완료: {len(announcements)}건 ({time.monotonic() - t1:.1f}s)")
+                coords[aid] = c
+                cnt += 1
+        log(f"  -> APT 처리 완료: {cnt}건 ({time.monotonic() - t1:.1f}s)")
 
-    t2 = time.monotonic()
-    log("[2/3] 청약홈 무순위·잔여 공고 목록 조회 중...")
-    try:
-        url = build_odcloud_url(
-            "ApplyhomeInfoDetailSvc/v1/getRemndrLttotPblancDetail",
-            {"page": 1, "perPage": 20, "cond[RCRIT_PBLANC_DE::GTE]": SINCE_STR},
-        )
-        res = http_get_json(url, timeout=12)
-        rem_rows = res.get("data") or []
-        log(f"[청약홈 무순위] {len(rem_rows)}건 수신 ({time.monotonic() - t2:.1f}s)")
-    except Exception as e:
-        log(f"[경고] 청약홈 무순위 조회 실패 ({time.monotonic() - t2:.1f}s): {e}")
-        rem_rows = []
-
+    rem_rows = fetch_list("[2/7] 청약홈 무순위·잔여세대", "getRemndrLttotPblancDetail", 20)
     if rem_rows:
-        t3 = time.monotonic()
-        rem_by_idx = {}
+        t1 = time.monotonic()
+        res_map = {}
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-            futs = {ex.submit(build_rem_record, idx, r): idx for idx, r in enumerate(rem_rows)}
+            futs = {ex.submit(build_rem_record, idx, r, False): idx for idx, r in enumerate(rem_rows)}
             for fut in as_completed(futs):
                 idx = futs[fut]
                 try:
-                    rem_by_idx[idx] = fut.result()
+                    res_map[idx] = fut.result()
                 except Exception as e:
-                    log(f"  [경고] 무순위 항목 #{idx} 처리 오류: {e}")
-        rem_added = 0
-        for idx in sorted(rem_by_idx.keys()):
-            ann, ann_id, coord = rem_by_idx[idx]
-            if ann and ann_id and coord:
+                    log(f"  [경고] 무순위 #{idx} 오류: {e}")
+        cnt = 0
+        for idx in sorted(res_map):
+            ann, aid, c = res_map[idx]
+            if ann and aid and c:
                 announcements.append(ann)
-                coords[ann_id] = coord
-                rem_added += 1
-        log(f"  -> 무순위 세부 분양가·좌표 병렬 처리 완료: {rem_added}건 ({time.monotonic() - t3:.1f}s)")
+                coords[aid] = c
+                cnt += 1
+        log(f"  -> 무순위 처리 완료: {cnt}건 ({time.monotonic() - t1:.1f}s)")
 
-    return announcements, coords
+    opt_rows = fetch_list("[3/7] 청약홈 임의공급(무순위)", "getOptionalLttotPblancDetail", 20)
+    if opt_rows:
+        t1 = time.monotonic()
+        res_map = {}
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+            futs = {ex.submit(build_rem_record, idx, r, True): idx for idx, r in enumerate(opt_rows)}
+            for fut in as_completed(futs):
+                idx = futs[fut]
+                try:
+                    res_map[idx] = fut.result()
+                except Exception as e:
+                    log(f"  [경고] 임의공급 #{idx} 오류: {e}")
+        cnt = 0
+        for idx in sorted(res_map):
+            ann, aid, c = res_map[idx]
+            if ann and aid and c:
+                announcements.append(ann)
+                coords[aid] = c
+                cnt += 1
+        log(f"  -> 임의공급 처리 완료: {cnt}건 ({time.monotonic() - t1:.1f}s)")
+
+    pbl_rows = fetch_list("[4/7] 청약홈 공공지원 민간임대", "getPblPvtRentLttotPblancDetail", 25)
+    if pbl_rows:
+        t1 = time.monotonic()
+        res_map = {}
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+            futs = {ex.submit(build_pbl_pvt_rent_record, idx, r): idx for idx, r in enumerate(pbl_rows)}
+            for fut in as_completed(futs):
+                idx = futs[fut]
+                try:
+                    res_map[idx] = fut.result()
+                except Exception as e:
+                    log(f"  [경고] 공공지원 민간임대 #{idx} 오류: {e}")
+        cnt = 0
+        for idx in sorted(res_map):
+            rec, aid, c = res_map[idx]
+            if rec and aid and c:
+                rentals.append(rec)
+                coords[aid] = c
+                cnt += 1
+        log(f"  -> 공공지원 민간임대 처리 완료: {cnt}건 ({time.monotonic() - t1:.1f}s)")
+
+    urb_rows = fetch_list("[5/7] 청약홈 오피스텔·도시형·일반 민간임대", "getUrbtyOfctlLttotPblancDetail", 30)
+    if urb_rows:
+        t1 = time.monotonic()
+        res_map = {}
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+            futs = {ex.submit(build_urbty_ofctl_record, idx, r): idx for idx, r in enumerate(urb_rows)}
+            for fut in as_completed(futs):
+                idx = futs[fut]
+                try:
+                    res_map[idx] = fut.result()
+                except Exception as e:
+                    log(f"  [경고] 오피스텔/민간임대 #{idx} 오류: {e}")
+        cnt_sale, cnt_rent = 0, 0
+        for idx in sorted(res_map):
+            kind, rec, aid, c = res_map[idx]
+            if not rec or not aid or not c:
+                continue
+            if kind == "rental":
+                rentals.append(rec)
+                coords[aid] = c
+                cnt_rent += 1
+            elif kind == "sale":
+                announcements.append(rec)
+                coords[aid] = c
+                cnt_sale += 1
+        log(f"  -> 오피스텔·도시형 분양 {cnt_sale}건 / 일반 민간임대 {cnt_rent}건 완료 ({time.monotonic() - t1:.1f}s)")
+
+    return announcements, rentals, coords
 
 
-def build_lh_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
+def build_lh_record(idx: int, r: dict) -> tuple[str, dict | None, str, dict | None]:
+    """LH 분양임대 공고 통합 분류기: LH 공공분양(뉴:홈·신혼희망타운) + LH 공공임대 전체"""
     pan_id = str(r.get("PAN_ID") or f"lh-{idx}")
     title = str(r.get("PAN_NM") or "").strip()
-    ais_nm = str(r.get("AIS_TP_CD_NM") or "공공임대").strip()
-    if not any(k in f"{title} {ais_nm}" for k in ("행복", "국민임대", "통합공공", "영구임대", "장기전세")):
-        return None, "", None
+    upp_nm = str(r.get("UPP_AIS_TP_CD_NM") or "").strip()
+    ais_nm = str(r.get("AIS_TP_CD_NM") or "").strip()
+    combined = f"{upp_nm} {ais_nm} {title}"
+
+    if any(bad in combined for bad in ("토지", "임대상가", "희망상가", "상가", "주차장", "용지", "점포")):
+        return "skip", None, "", None
+
     raw_area = str(r.get("CNP_CD_NM") or "")
     region = norm_region(raw_area, title)
     d_notice = norm_date(r.get("PAN_NT_ST_DT"))
     d_close = norm_date(r.get("CLSG_DT"))
     dtl_url = str(r.get("DTL_URL") or "https://apply.lh.or.kr").strip()
 
+    is_rental_kw = any(k in combined for k in (
+        "행복주택", "행복", "국민임대", "통합공공임대", "통합공공", "영구임대",
+        "장기전세", "매입임대", "전세임대", "공공임대", "임대주택", "공공지원",
+    ))
+    is_sale_kw = (
+        ("분양주택" in upp_nm)
+        or any(k in combined for k in ("공공분양", "분양주택", "뉴:홈", "뉴홈", "사전청약", "분양전환"))
+        or ("신혼희망타운" in combined and "행복" not in combined and "임대" not in combined)
+    )
+
+    if is_sale_kw and not (any(k in combined for k in ("행복주택", "국민임대", "영구임대", "매입임대", "전세임대", "통합공공임대", "장기전세"))):
+        schedules = []
+        if d_notice:
+            schedules.append({"phase": "notice", "date": d_notice, "note": "LH 공공분양 공고"})
+        if d_close:
+            schedules.append({"phase": "rank1", "date": d_close, "note": "LH 공공분양 접수 마감"})
+        if not schedules:
+            return "skip", None, "", None
+
+        ann_id = f"lh-sale-{pan_id}"
+        sub_tag = "뉴:홈" if ("뉴:홈" in title or "뉴홈" in title) else ("신혼희망타운" if "신혼희망" in combined else "공공분양")
+        rec = {
+            "id": ann_id,
+            "sourceLabel": "실공고 · LH 공공분양",
+            "sourceUrl": dtl_url,
+            "name": title,
+            "shortName": short_complex_name(title),
+            "region": region,
+            "district": f"{raw_area} {title}".strip() if raw_area and raw_area not in title else (title or raw_area),
+            "supplyCategory": f"공공분양 · LH ({sub_tag})",
+            "totalUnits": 0,
+            "generalUnits": 0,
+            "moveIn": "공고문 확인",
+            "priceHeadline": "분양가·납입조건 LH 원문 확인",
+            "keywords": [
+                {"text": "LH공공분양", "tone": "violet"},
+                {"text": sub_tag, "tone": "blue"},
+                {"text": "분상제적용", "tone": "emerald"},
+                {"text": "자동갱신", "tone": "emerald"},
+            ],
+            "summaryLines": [
+                f"LH청약플러스 공식 등록 {sub_tag}({raw_area}) 공고입니다.",
+                "공공분양 일반공급은 청약저축 납입인정총액(월 최대 25만원)·납입횟수가 핵심이며, 특별공급(뉴:홈·신혼·생애최초) 비중이 높아요.",
+                "정확한 단지 위치·타입별 분양가·거주의무·접수 일정은 LH청약플러스 원문 공고문을 확인하세요.",
+            ],
+            "types": [{"area": "공고문 확인", "units": 1, "price": "LH 원문 확인", "down": "공고문 확인"}],
+            "schedules": schedules,
+        }
+        coord = geocode_address(f"{raw_area} {title}", region, idx + 260, name=title, raw_area=raw_area, ann_id=ann_id)
+        return "sale", rec, ann_id, coord
+
+    if not is_rental_kw:
+        return "skip", None, "", None
+
     rental_type = (
-        "행복주택" if "행복" in f"{title} {ais_nm}"
-        else "국민임대" if "국민임대" in f"{title} {ais_nm}"
-        else "장기전세" if "장기전세" in f"{title} {ais_nm}"
-        else "통합공공임대" if "통합공공" in f"{title} {ais_nm}"
+        "행복주택" if "행복" in combined
+        else "국민임대" if "국민임대" in combined
+        else "장기전세" if "장기전세" in combined
+        else "통합공공임대" if "통합공공" in combined
+        else "영구임대" if "영구임대" in combined
+        else "매입임대" if "매입임대" in combined
+        else "전세임대" if "전세임대" in combined
         else "공공임대"
     )
     schedules = []
@@ -922,9 +1319,11 @@ def build_lh_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
     if d_close:
         schedules.append({"phase": "rental", "date": d_close, "note": "LH 임대 접수 마감"})
     if not schedules:
-        return None, "", None
+        return "skip", None, "", None
 
     ann_id = f"lh-{pan_id}"
+    income_std = "median" if rental_type in ("통합공공임대", "영구임대") else "urban"
+    income_pct = 150 if rental_type == "통합공공임대" else (50 if rental_type == "영구임대" else (100 if rental_type in ("행복주택", "매입임대", "전세임대") else 70))
     rental = {
         "id": ann_id,
         "supplyKind": "rental",
@@ -941,13 +1340,13 @@ def build_lh_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
         "generalUnits": 0,
         "moveIn": "공고문 확인",
         "priceHeadline": "임대보증금·월임대료 LH 원문 확인",
-        "eligibleTiers": ["youth", "newlywed", "singleParent", "general", "senior"],
-        "incomeStandardType": "urban",
-        "incomeLimitPct": 100 if rental_type == "행복주택" else 70,
+        "eligibleTiers": ["student", "youth", "newlywed", "singleParent", "general", "senior", "benefit"],
+        "incomeStandardType": income_std,
+        "incomeLimitPct": income_pct,
         "downRatio": 0.20,
-        "stayPeriodText": "행복 최장 10~14년 · 국민/통합 최장 30년",
-        "allowWorkRegion": rental_type == "행복주택",
-        "requireSubAccount": False,
+        "stayPeriodText": "행복 최장 10~14년 · 국민/통합 최장 30년 · 매입/전세 원문확인",
+        "allowWorkRegion": rental_type in ("행복주택", "매입임대", "전세임대"),
+        "requireSubAccount": rental_type in ("국민임대", "장기전세"),
         "keywords": [
             {"text": rental_type, "tone": "blue"},
             {"text": "자동갱신", "tone": "emerald"},
@@ -960,25 +1359,26 @@ def build_lh_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
         "schedules": schedules,
     }
     coord = geocode_address(f"{raw_area} {title}", region, idx + 100, name=title, raw_area=raw_area, ann_id=ann_id)
-    return rental, ann_id, coord
+    return "rental", rental, ann_id, coord
 
 
-def fetch_lh_rentals() -> tuple[list[dict], dict]:
-    rentals = []
+def fetch_lh_all() -> tuple[list[dict], list[dict], dict]:
+    lh_sales = []
+    lh_rentals = []
     coords = {}
     t0 = time.monotonic()
-    log("[3/3] LH 공공임대 공고 목록 조회 중...")
+    log("[6/7] LH 공공분양(뉴:홈) · 공공임대 전체 조회 중...")
     try:
         key = urllib.parse.unquote(DATA_GO_KR_KEY)
         params = urllib.parse.urlencode({
             "serviceKey": key,
-            "PG_SZ": "30",
+            "PG_SZ": "80",
             "PAGE": "1",
             "PAN_NT_ST_DT": SINCE_COMPACT,
             "CLSG_DT": (NOW_KST + timedelta(days=90)).strftime("%Y%m%d"),
         })
         url = f"https://apis.data.go.kr/B552555/lhLeaseNoticeInfo1/lhLeaseNoticeInfo1?{params}"
-        res = http_get_json(url, timeout=12)
+        res = http_get_json(url, timeout=14)
         rows = []
         if isinstance(res, list):
             for part in res:
@@ -987,16 +1387,16 @@ def fetch_lh_rentals() -> tuple[list[dict], dict]:
                     break
         elif isinstance(res, dict):
             rows = res.get("dsList") or res.get("data") or []
-        log(f"[LH 임대공고] {len(rows)}건 수신 ({time.monotonic() - t0:.1f}s)")
+        log(f"  -> [LH API] {len(rows)}건 수신 ({time.monotonic() - t0:.1f}s)")
     except Exception as e:
-        log(f"[경고] LH 임대공고 조회 실패 ({time.monotonic() - t0:.1f}s): {e}")
+        log(f"  [경고] LH 공고 조회 실패 ({time.monotonic() - t0:.1f}s): {e}")
         rows = []
 
     if rows:
         t1 = time.monotonic()
         lh_by_idx = {}
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-            futs = {ex.submit(build_lh_record, idx, r): idx for idx, r in enumerate(rows[:18])}
+            futs = {ex.submit(build_lh_record, idx, r): idx for idx, r in enumerate(rows[:45])}
             for fut in as_completed(futs):
                 idx = futs[fut]
                 try:
@@ -1004,13 +1404,210 @@ def fetch_lh_rentals() -> tuple[list[dict], dict]:
                 except Exception as e:
                     log(f"  [경고] LH 항목 #{idx} 처리 오류: {e}")
         for idx in sorted(lh_by_idx.keys()):
-            rental, ann_id, coord = lh_by_idx[idx]
-            if rental and ann_id and coord:
-                rentals.append(rental)
+            kind, rec, ann_id, coord = lh_by_idx[idx]
+            if not rec or not ann_id or not coord:
+                continue
+            if kind == "sale":
+                lh_sales.append(rec)
                 coords[ann_id] = coord
-        log(f"  -> LH 임대 좌표 병렬 처리 완료: {len(rentals)}건 ({time.monotonic() - t1:.1f}s)")
+            elif kind == "rental":
+                lh_rentals.append(rec)
+                coords[ann_id] = coord
+        log(f"  -> LH 공공분양 {len(lh_sales)}건 / LH 공공임대 {len(lh_rentals)}건 완료 ({time.monotonic() - t1:.1f}s)")
 
-    return rentals, coords
+    return lh_sales, lh_rentals, coords
+
+
+def http_get_text(url: str, timeout: int = 8) -> str:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/json;q=0.9,*/*;q=0.8",
+            "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.7",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def parse_board_rows_from_html(raw_html: str) -> list[tuple[str, str, str]]:
+    """HTML 게시판 테이블(<tr>)에서 (제목, 게시일 YYYY-MM-DD, 상세링크) 목록 추출."""
+    items: list[tuple[str, str, str]] = []
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", raw_html, flags=re.IGNORECASE | re.DOTALL):
+        m_date = re.search(r"(202\d)[.-](\d{2})[.-](\d{2})", tr)
+        if not m_date:
+            continue
+        date_str = f"{m_date.group(1)}-{m_date.group(2)}-{m_date.group(3)}"
+        if date_str < SINCE_STR:
+            continue
+
+        best_title = ""
+        best_href = ""
+        for href, inner in re.findall(r'<a\b[^>]*href=["\']([^"\']*)["\'][^>]*>(.*?)</a>', tr, flags=re.IGNORECASE | re.DOTALL):
+            clean_t = html_lib.unescape(re.sub(r"<[^>]+>", " ", inner))
+            clean_t = re.sub(r"\s+", " ", clean_t).strip()
+            if len(clean_t) > len(best_title) and re.search(r"[가-힣]", clean_t):
+                best_title = clean_t
+                best_href = html_lib.unescape(href).strip()
+        if len(best_title) < 6:
+            continue
+        if any(bad in best_title for bad in ("상가", "주차장", "토지", "용지", "입찰", "채용", "정정안내", "공지사항")):
+            continue
+        items.append((best_title, date_str, best_href))
+    return items
+
+
+def make_corp_notice_record(
+    corp: str,
+    kind: str,
+    title: str,
+    date_str: str,
+    source_url: str,
+    idx: int,
+) -> tuple[dict, str, dict]:
+    is_sh = corp == "SH"
+    region = "서울" if is_sh else "경기"
+    provider = "SH 서울주택도시공사" if is_sh else "GH 경기주택도시공사"
+    ann_id = f"{corp.lower()}-{kind}-{date_str.replace('-', '')}-{idx}"
+
+    if kind == "rental":
+        rental_type = (
+            "장기전세" if ("장기전세" in title or "미리내집" in title or "시프트" in title)
+            else "행복주택" if "행복" in title
+            else "국민임대" if "국민임대" in title
+            else "매입임대" if ("매입" in title or "청년안심" in title)
+            else "전세임대" if "전세임대" in title
+            else "통합공공임대" if "통합공공" in title
+            else "공공임대"
+        )
+        rec = {
+            "id": ann_id,
+            "supplyKind": "rental",
+            "rentalType": rental_type,
+            "provider": provider,
+            "sourceLabel": f"실공고 · {corp} 게시판",
+            "sourceUrl": source_url,
+            "name": title,
+            "shortName": short_complex_name(title),
+            "region": region,
+            "district": f"{region} ({corp} 공고문 참조)",
+            "supplyCategory": f"공공임대 · {corp} {rental_type}",
+            "totalUnits": 0,
+            "generalUnits": 0,
+            "moveIn": "공고문 확인",
+            "priceHeadline": f"보증금·임대료 {corp} 원문 확인",
+            "eligibleTiers": ["student", "youth", "newlywed", "singleParent", "senior", "benefit", "general"],
+            "incomeStandardType": "urban",
+            "incomeLimitPct": 100 if rental_type in ("행복주택", "장기전세", "매입임대") else 70,
+            "downRatio": 0.20,
+            "stayPeriodText": f"{corp} {rental_type} 기준 (원문 확인)",
+            "allowWorkRegion": rental_type in ("행복주택", "장기전세"),
+            "requireSubAccount": rental_type in ("국민임대", "장기전세"),
+            "keywords": [
+                {"text": f"{corp}공고", "tone": "emerald"},
+                {"text": rental_type, "tone": "blue"},
+                {"text": "자동갱신", "tone": "emerald"},
+            ],
+            "summaryLines": [
+                f"{provider} 홈페이지에 게시된 {rental_type} 공고({date_str})입니다.",
+                f"세부 공급단지·임대보증금·접수일정은 {corp} 공식 공고문 원문을 반드시 확인하세요.",
+            ],
+            "types": [{"area": "공고문 확인", "units": 1, "price": f"{corp} 원문 확인", "down": "공고문 확인"}],
+            "schedules": [{"phase": "notice", "date": date_str, "note": f"{corp} 임대 공고 게시"}],
+        }
+    else:
+        rec = {
+            "id": ann_id,
+            "sourceLabel": f"실공고 · {corp} 공공분양",
+            "sourceUrl": source_url,
+            "name": title,
+            "shortName": short_complex_name(title),
+            "region": region,
+            "district": f"{region} {title}",
+            "supplyCategory": f"공공분양 · {corp}",
+            "totalUnits": 0,
+            "generalUnits": 0,
+            "moveIn": "공고문 확인",
+            "priceHeadline": f"분양가 {corp} 원문 확인",
+            "keywords": [
+                {"text": f"{corp}공공분양", "tone": "violet"},
+                {"text": "분상제적용", "tone": "blue"},
+                {"text": "자동갱신", "tone": "emerald"},
+            ],
+            "summaryLines": [
+                f"{provider} 홈페이지에 게시된 공공분양 공고({date_str})입니다.",
+                f"정확한 공급세대·분양가·청약접수 일정은 {corp} 공식 공고문을 반드시 확인하세요.",
+            ],
+            "types": [{"area": "공고문 확인", "units": 1, "price": f"{corp} 원문 확인", "down": "공고문 확인"}],
+            "schedules": [{"phase": "notice", "date": date_str, "note": f"{corp} 분양 공고 게시"}],
+        }
+
+    coord = geocode_address(f"{region} {title}", region, idx + 300, name=title, raw_area=region, ann_id=ann_id)
+    return rec, ann_id, coord
+
+
+def fetch_sh_gh_notices() -> tuple[list[dict], list[dict], dict]:
+    """SH(서울주택도시공사)·GH(경기주택도시공사) 공개 게시판 + 선택 수동 파일(scripts/manual_sh_gh.json) 병합."""
+    sales: list[dict] = []
+    rentals: list[dict] = []
+    coords: dict = {}
+    t0 = time.monotonic()
+    log("[7/7] SH(서울) · GH(경기) 공고 게시판 조회 중...")
+
+    targets = [
+        ("SH", "sale",   "https://www.i-sh.co.kr/main/lay2/program/S1T294C295/www/brd/m_241/list.do"),
+        ("SH", "rental", "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/list.do"),
+        ("GH", "sale",   "https://apply.gh.or.kr/sb/sr/sr7150/selectPbancSaleHouseList.do"),
+        ("GH", "rental", "https://apply.gh.or.kr/sb/sr/sr7150/selectPbancRentHouseList.do"),
+    ]
+
+    seq = 0
+    for corp, kind, url in targets:
+        try:
+            body = http_get_text(url, timeout=8)
+            rows = parse_board_rows_from_html(body)[:8]
+            added = 0
+            for title, d_str, href in rows:
+                seq += 1
+                item_url = url
+                if href and href.startswith("http"):
+                    item_url = href
+                elif href and href.startswith("/"):
+                    base = "https://www.i-sh.co.kr" if corp == "SH" else "https://apply.gh.or.kr"
+                    item_url = base + href
+                rec, aid, c = make_corp_notice_record(corp, kind, title, d_str, item_url, seq)
+                if kind == "rental":
+                    rentals.append(rec)
+                else:
+                    sales.append(rec)
+                coords[aid] = c
+                added += 1
+            log(f"  -> [{corp} {'분양' if kind == 'sale' else '임대'}] {added}건 수집")
+        except Exception as e:
+            log(f"  [참고] {corp} {'분양' if kind == 'sale' else '임대'} 게시판 조회 건너뜀(차단/구조변경 가능): {e}")
+
+    if os.path.exists(MANUAL_SH_GH_PATH):
+        try:
+            with open(MANUAL_SH_GH_PATH, "r", encoding="utf-8") as f:
+                m_data = json.load(f)
+            if isinstance(m_data, dict):
+                for rec in (m_data.get("announcements") or []):
+                    if rec.get("id"):
+                        sales.append(rec)
+                        if rec["id"] in (m_data.get("coords") or {}):
+                            coords[rec["id"]] = m_data["coords"][rec["id"]]
+                for rec in (m_data.get("rentals") or []):
+                    if rec.get("id"):
+                        rentals.append(rec)
+                        if rec["id"] in (m_data.get("coords") or {}):
+                            coords[rec["id"]] = m_data["coords"][rec["id"]]
+            log(f"  -> 수동 보완 파일({MANUAL_SH_GH_PATH}) 병합 완료")
+        except Exception as e:
+            log(f"  [경고] {MANUAL_SH_GH_PATH} 로드 실패: {e}")
+
+    log(f"  -> SH·GH 총 처리: 분양 {len(sales)}건 / 임대 {len(rentals)}건 ({time.monotonic() - t0:.1f}s)")
+    return sales, rentals, coords
 
 
 def main():
@@ -1019,16 +1616,30 @@ def main():
         log("[안내] DATA_GO_KR_API_KEY 환경변수가 설정되지 않아 갱신을 건너뜁니다.")
         sys.exit(0)
 
-    log(f"=== 패스홈 공고 자동 갱신 시작 ({UPDATED_AT_STR}, 조회 시작일: {SINCE_STR}) ===")
+    log(f"=== 패스홈 매일 공고 자동 갱신 시작 ({UPDATED_AT_STR}, 조회 시작일: {SINCE_STR}) ===")
     log(f"  API 키 상태: 공공데이터포털=설정됨 / 카카오REST={'설정됨' if KAKAO_REST_KEY else '미설정'}")
-    announcements, sale_coords = fetch_cheongyak_sales()
-    rentals, rental_coords = fetch_lh_rentals()
+
+    ch_sales, ch_rentals, ch_coords = fetch_cheongyak_all()
+    lh_sales, lh_rentals, lh_coords = fetch_lh_all()
+    shgh_sales, shgh_rentals, shgh_coords = fetch_sh_gh_notices()
+
+    announcements = list(ch_sales)
+    seen_sale_keys = {norm_dedup_key(a.get("name", "")) for a in announcements if a.get("name")}
+    for extra in lh_sales + shgh_sales:
+        k = norm_dedup_key(extra.get("name", ""))
+        if k and k in seen_sale_keys:
+            continue
+        if k:
+            seen_sale_keys.add(k)
+        announcements.append(extra)
+
+    rentals = ch_rentals + lh_rentals + shgh_rentals
 
     if len(announcements) == 0 and len(rentals) == 0:
         log("[보호장치] 수집된 공고가 0건이므로 기존 live_data.js를 보존합니다.")
         sys.exit(0)
 
-    merged_coords = {**sale_coords, **rental_coords}
+    merged_coords = {**ch_coords, **lh_coords, **shgh_coords}
     payload = {
         "updatedDate": TODAY_STR,
         "updatedAt": UPDATED_AT_STR,
@@ -1054,7 +1665,7 @@ def main():
         for item_line in _fallback_items:
             log(item_line)
     log(
-        f"[완료] {OUTPUT_PATH} 저장 완료 — 분양/무순위 {len(announcements)}건, 공공임대 {len(rentals)}건 "
+        f"[완료] {OUTPUT_PATH} 저장 완료 — 분양·무순위·오피스텔 {len(announcements)}건, 공공·민간임대 {len(rentals)}건 "
         f"(총 소요 {time.monotonic() - t_start:.1f}초)"
     )
 
