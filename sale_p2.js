@@ -43,16 +43,18 @@
       const reqDeposit = REGION_DEPOSIT_85[p.region] || 200;
       const depositOk = p.deposit >= reqDeposit;
 
+      const annSido = getAnnouncementExactSido(ann);
+      const userSido = normalizeUserRegion(p.region);
       const checks = [];
       let tracks = [];
-      const cutoffScore = ann.region === '서울' ? (isRegulated ? 70 : 62) : ann.region === '경기' ? 48 : ann.region === '인천' ? 35 : 40;
+      const cutoffScore = annSido === '서울' ? (isRegulated ? 70 : 62) : annSido === '경기' ? 48 : annSido === '인천' ? 35 : 40;
       let overall = {};
 
       if (isUnranked) {
         const housingOk = p.isHomeless;
         const regionStatus = !isLocalRestrictedUnranked
           ? 'pass'
-          : p.region === ann.region
+          : userSido === annSido
             ? 'warn'
             : 'fail';
         const winStatus = p.recentWin ? 'warn' : 'pass';
@@ -173,15 +175,15 @@
         };
       }
 
-      // [일반 민영주택 정밀 진단]
-      const isSameRegion = p.region === ann.region;
-      const isCapitalShared = ['서울', '경기', '인천'].includes(p.region) && ['서울', '경기', '인천'].includes(ann.region);
-      const isChungcheongShared = ['대전·세종', '충남'].includes(p.region) && ['대전·세종', '충남'].includes(ann.region);
-      const region1stOk = isSameRegion || isCapitalShared || isChungcheongShared;
-      const minResYears = (ann.region === '서울' && isRegulated) ? 2 : 1;
+      // [일반 민영주택 정밀 진단 — 전국 17개 시/도 및 광역 청약권역 기준]
+      const isSameRegion = userSido === annSido;
+      const sharedZone = getSubscriptionZoneForSido(annSido);
+      const isSharedZone = isSameSubscriptionZone(userSido, annSido);
+      const region1stOk = isSameRegion || isSharedZone;
+      const minResYears = (annSido === '서울' && isRegulated) ? 2 : 1;
       const isLocalPriority = isSameRegion && p.resYears >= minResYears;
       const headOk = isRegulated ? p.isHead : true;
-      const minSubMonths = isRegulated ? 24 : ['서울', '경기', '인천'].includes(ann.region) ? 12 : 6;
+      const minSubMonths = isRegulated ? 24 : ['서울', '경기', '인천'].includes(annSido) ? 12 : 6;
       const subPeriodOk = sc.subMonthsEst >= minSubMonths;
       const housing1stStatus = p.isHomeless ? 'pass' : isRegulated ? 'fail' : 'warn';
       const winCheckStatus = !p.recentWin ? 'pass' : (isRegulated || isPriceCap) ? 'fail' : 'warn';
@@ -191,22 +193,20 @@
         status: region1stOk ? 'pass' : isWideNonCap ? 'warn' : 'fail',
         badgeText: isLocalPriority ? '당해 우선' : region1stOk ? '기타 가능' : isWideNonCap ? '2순위 가능' : '권역 상이',
         reqText: isWideNonCap
-          ? `${ann.region} 1순위 · 전국 2순위`
-          : isCapitalShared || ann.region === '서울' || ann.region === '경기' || ann.region === '인천'
-            ? `${ann.region} 우선 · 수도권 기타`
-            : isChungcheongShared || ann.region === '충남' || ann.region === '대전·세종'
-              ? `${ann.region} 우선 · 충남·대전·세종`
-              : `${ann.region} 거주자 권역`,
-        myText: `${p.region} (${p.resYears}년 거주)`,
+          ? `${annSido} 1순위 · 전국 2순위`
+          : sharedZone
+            ? `${annSido} 우선 · ${sharedZone.label} 기타`
+            : `${annSido} 거주자 권역`,
+        myText: `${userSido} (${p.resYears}년 거주)`,
         tip: isLocalPriority
-          ? `${ann.region} ${minResYears}년 이상 계속 거주해 당해 우선공급 자격이 있어요!`
+          ? `${annSido} ${minResYears}년 이상 계속 거주해 당해 우선공급 자격이 있어요!`
           : region1stOk
             ? isSameRegion
               ? `${minResYears}년 미만 거주라 1순위 기타지역으로 접수됩니다.`
-              : `같은 생활권이라 1순위 기타지역으로 지원할 수 있어요.`
+              : `같은 광역 청약권역(${sharedZone ? sharedZone.label : annSido})이라 1순위 기타지역으로 지원할 수 있어요.`
             : isWideNonCap
-              ? `1순위는 ${ann.region} 거주자 우선이며, 기타·2순위는 전국에서 도전할 수 있어요.`
-              : `현재 거주지(${p.region})로는 이 단지의 1순위 권역에 포함되지 않아요.`
+              ? `1순위는 ${annSido} 거주자 우선이며, 기타·2순위는 전국에서 도전할 수 있어요.`
+              : `현재 거주지(${userSido})로는 이 단지(${annSido})의 1순위 권역에 포함되지 않아요.`
       });
 
       checks.push({
@@ -1123,7 +1123,7 @@
 
     function openSaleAllInPage1() {
       state.supplyTypeFilter = 'sale';
-      state.selectedPhase = 'all';
+      state.selectedPhases.clear();
       state.eligibleFilterMode = 'off';
       goToPage('calendar');
       renderAll();
@@ -1132,7 +1132,7 @@
 
     function openSpecialInPage1() {
       state.supplyTypeFilter = 'sale';
-      state.selectedPhase = 'special';
+      state.selectedPhases = new Set(['special']);
       state.eligibleFilterMode = 'off';
       goToPage('calendar');
       renderAll();
@@ -1141,7 +1141,7 @@
 
     function openUnrankedInPage1() {
       state.supplyTypeFilter = 'sale';
-      state.selectedPhase = 'unranked';
+      state.selectedPhases = new Set(['unranked']);
       state.eligibleFilterMode = 'off';
       goToPage('calendar');
       renderAll();

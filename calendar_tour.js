@@ -53,10 +53,10 @@
       setPresetStyle('preset-seoul-gyeonggi', selArr === sgArr);
       setPresetStyle('preset-noncapital', selArr === nonCapArr);
 
-      // 상세 필터 활성 개수 배지 갱신 (개별 지역 선택 또는 단계 선택 시 표시)
+      // 상세 필터 활성 개수 배지 갱신 (개별 지역 선택 + 다중 일정 단계 선택 개수)
       const advBadge = document.getElementById('advanced-filter-badge');
       if (advBadge) {
-        const advCount = state.selectedRegions.size + (state.selectedPhase !== 'all' ? 1 : 0);
+        const advCount = state.selectedRegions.size + state.selectedPhases.size;
         advBadge.textContent = String(advCount);
         advBadge.classList.toggle('hidden', advCount === 0);
       }
@@ -81,12 +81,13 @@
         }).join('');
       }
 
-      // 일정 단계 필터 칩
+      // 일정 단계 필터 칩 (복수 선택 지원 · 발표단계는 토글 ON일 때만 노출)
       const phaseChipsEl = document.getElementById('phase-chips');
       if (phaseChipsEl) {
-        const phaseOptions = [{ id: 'all', label: '전체 단계' }, ...Object.values(PHASES)];
-        phaseChipsEl.innerHTML = phaseOptions.map(ph => {
-          const active = state.selectedPhase === ph.id;
+        const visiblePhases = Object.values(PHASES).filter(ph => ph.id !== 'winner' || state.showWinnerPhase);
+        const phaseOptions = [{ id: 'all', label: '전체 단계' }, ...visiblePhases];
+        const chipsHtml = phaseOptions.map(ph => {
+          const active = ph.id === 'all' ? state.selectedPhases.size === 0 : state.selectedPhases.has(ph.id);
           return `
             <button
               onclick="setPhaseFilter('${ph.id}')"
@@ -101,6 +102,35 @@
             </button>
           `;
         }).join('');
+
+        const winnerQuickBtn = !state.showWinnerPhase
+          ? `<button
+              type="button"
+              onclick="toggleWinnerPhase()"
+              class="px-2.5 py-1 rounded-lg border border-dashed border-amber-400/70 bg-amber-50/40 hover:bg-amber-50 text-[11px] font-bold text-amber-700 transition whitespace-nowrap inline-flex items-center gap-1"
+            >
+              <i class="w-1.5 h-1.5 rounded-full bg-amber-500"></i>
+              + 발표단계도 함께보기
+            </button>`
+          : '';
+        const multiHint = `<span class="text-[10px] text-slate-400 font-semibold ml-0.5 whitespace-nowrap">복수 선택 가능</span>`;
+        phaseChipsEl.innerHTML = chipsHtml + winnerQuickBtn + multiHint;
+      }
+
+      // 캘린더 상단 범례의 '발표단계도 함께보기' 토글 버튼 & 당첨발표 범례 표시 갱신
+      const winnerLegendItem = document.getElementById('winner-legend-item');
+      if (winnerLegendItem) {
+        winnerLegendItem.classList.toggle('hidden', !state.showWinnerPhase);
+      }
+      const winnerToggleBtn = document.getElementById('toggle-winner-phase-btn');
+      if (winnerToggleBtn) {
+        if (state.showWinnerPhase) {
+          winnerToggleBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500 text-white text-[11px] font-extrabold shadow-xs transition whitespace-nowrap';
+          winnerToggleBtn.innerHTML = `<i class="w-1.5 h-1.5 rounded-full bg-white"></i><span>✓ 발표단계 함께보는 중</span>`;
+        } else {
+          winnerToggleBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 text-[11px] font-bold text-slate-600 transition whitespace-nowrap';
+          winnerToggleBtn.innerHTML = `<i class="w-1.5 h-1.5 rounded-full bg-amber-500"></i><span>발표단계도 함께보기</span>`;
+        }
       }
 
       // 내 가점으로 지원 가능한 공고만 보기 토글 상태 업데이트
@@ -149,6 +179,10 @@
       const summaryEl = document.getElementById('active-filter-summary');
       if (summaryEl) {
         const regionText = state.selectedRegions.size === 0 ? '전체 지역' : `${[...state.selectedRegions].join('·')}`;
+        const phaseText = state.selectedPhases.size > 0
+          ? ` · <strong class="text-blue-600">${[...state.selectedPhases].map(id => PHASES[id]?.shortLabel || PHASES[id]?.label || id).join('·')}</strong>`
+          : '';
+        const winnerText = state.showWinnerPhase ? ' · <strong class="text-amber-600">발표포함</strong>' : '';
         const eligText = state.eligibleFilterMode === 'go_only'
           ? ' · <strong class="text-emerald-700">O 예상만</strong>'
           : state.eligibleFilterMode === 'eligible'
@@ -156,7 +190,7 @@
             : '';
         const cashText = cashFilterOnly ? ' · <strong class="text-blue-700">계약금 가능만</strong>' : '';
         const qText = state.searchQuery.trim() ? ` · "${escapeHtml(state.searchQuery.trim())}"` : '';
-        summaryEl.innerHTML = `<strong>${regionText}</strong>${eligText}${cashText}${qText} · 단지 <strong>${filteredAnns.length}</strong>곳 · 일정 <strong>${filteredEvents.length}</strong>건`;
+        summaryEl.innerHTML = `<strong>${regionText}</strong>${phaseText}${winnerText}${eligText}${cashText}${qText} · 단지 <strong>${filteredAnns.length}</strong>곳 · 일정 <strong>${filteredEvents.length}</strong>건`;
       }
     }
 
@@ -785,6 +819,12 @@
       state.selectedDate = dateStr;
       state.selectedAnnouncementId = announcementId;
       state.selectedEventPhase = phase;
+      if (phase === 'winner') {
+        state.showWinnerPhase = true;
+      }
+      if (state.selectedPhases.size > 0 && !state.selectedPhases.has(phase)) {
+        state.selectedPhases.add(phase);
+      }
       renderAll();
     }
 

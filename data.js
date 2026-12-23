@@ -135,13 +135,74 @@
     const URBAN_WORKER_EXTRA_PER_PERSON = 579278;
 
     /**
-     * [지역별 전용 85㎡ 이하 민영주택 최소 청약예치금 (만원)]
+     * [지역별 전용 85㎡ 이하 민영주택 최소 청약예치금 (만원 · 전국 17개 시/도 기준)]
+     * - 서울특별시 · 부산광역시: 300만원
+     * - 기타 광역시 (인천 · 대구 · 광주 · 대전 · 울산): 250만원
+     * - 기타 시·군 (경기 · 세종 · 강원 · 충북 · 충남 · 전북 · 전남 · 경북 · 경남 · 제주): 200만원
      */
     const REGION_DEPOSIT_85 = {
       '서울': 300, '부산': 300,
-      '인천': 250, '대구': 250, '대전·세종': 250, '광주': 250,
-      '경기': 200, '충남': 200, '강원·제주': 200,
+      '인천': 250, '대구': 250, '광주': 250, '대전': 250, '울산': 250,
+      '경기': 200, '세종': 200, '강원': 200, '충북': 200, '충남': 200,
+      '전북': 200, '전남': 200, '경북': 200, '경남': 200, '제주': 200,
+      // 이전 저장 프로필 호환용
+      '대전·세종': 250, '강원·제주': 200,
     };
+
+    const ALL_SIDO_LIST = [
+      '서울', '경기', '인천',
+      '부산', '대구', '광주', '대전', '울산', '세종',
+      '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주',
+    ];
+
+    /**
+     * [주택공급에 관한 규칙 광역 청약권역 (1순위 기타지역 공동권역)]
+     */
+    const SHARED_SUBSCRIPTION_ZONES = [
+      { label: '수도권(서울·경기·인천)', members: ['서울', '경기', '인천'] },
+      { label: '대전·세종·충남', members: ['대전', '세종', '충남'] },
+      { label: '부산·울산·경남', members: ['부산', '울산', '경남'] },
+      { label: '대구·경북', members: ['대구', '경북'] },
+      { label: '광주·전남', members: ['광주', '전남'] },
+    ];
+
+    function normalizeUserRegion(val) {
+      if (!val) return '서울';
+      if (val === '대전·세종') return '대전';
+      if (val === '강원·제주') return '강원';
+      return ALL_SIDO_LIST.includes(val) ? val : '서울';
+    }
+
+    function getAnnouncementExactSido(ann) {
+      const dist = String((ann && ann.district) || '').trim();
+      const sidoPatterns = [
+        ['서울', /^서울/], ['경기', /^경기/], ['인천', /^인천/],
+        ['부산', /^부산/], ['대구', /^대구/], ['광주', /^광주/],
+        ['대전', /^대전/], ['울산', /^울산/], ['세종', /^세종/],
+        ['강원', /^강원/], ['충북', /^(충북|충청북도)/], ['충남', /^(충남|충청남도)/],
+        ['전북', /^(전북|전라북도)/], ['전남', /^(전남|전라남도)/],
+        ['경북', /^(경북|경상북도)/], ['경남', /^(경남|경상남도)/], ['제주', /^제주/],
+      ];
+      for (const [sido, re] of sidoPatterns) {
+        if (re.test(dist)) return sido;
+      }
+      // 주소 앞부분이 아닌 본문에 시/도명이 있는 경우 (LH 공고 등)
+      for (const [sido, _] of sidoPatterns) {
+        if (dist.includes(sido)) return sido;
+      }
+      return normalizeUserRegion(ann && ann.region);
+    }
+
+    function getSubscriptionZoneForSido(sido) {
+      return SHARED_SUBSCRIPTION_ZONES.find(z => z.members.includes(sido)) || null;
+    }
+
+    function isSameSubscriptionZone(sidoA, sidoB) {
+      if (!sidoA || !sidoB) return false;
+      if (sidoA === sidoB) return true;
+      const z = getSubscriptionZoneForSido(sidoB);
+      return Boolean(z && z.members.includes(sidoA));
+    }
 
     /**
      * [2025~2026 청약홈 주요 단지 당첨 가점 참고 기준선 (0~84점)]
@@ -1150,7 +1211,8 @@
       currentMonth: (INIT_DATE_PARTS[1] ? INIT_DATE_PARTS[1] - 1 : 11),
       supplyTypeFilter: 'all', // 'all' | 'sale' | 'rental'
       selectedRegions: new Set(),
-      selectedPhase: 'all',
+      selectedPhases: new Set(), // 비어있으면 전체(기본: 당첨발표 제외)
+      showWinnerPhase: false,    // 기본 숨김: '발표단계도 함께보기' 토글 시 노출
       eligibleFilterMode: 'off', // 'off' | 'eligible'(O·△) | 'go_only'(O)
       bookmarkOnly: false,
       bookmarks: new Set(),

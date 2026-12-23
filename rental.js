@@ -10,6 +10,10 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             state.rentalProfile = { ...DEFAULT_RENTAL_PROFILE, ...parsed };
+            state.rentalProfile.region = normalizeUserRegion(state.rentalProfile.region);
+            if (state.rentalProfile.workRegion && state.rentalProfile.workRegion !== 'same') {
+              state.rentalProfile.workRegion = normalizeUserRegion(state.rentalProfile.workRegion);
+            }
           }
         }
       } catch (err) {
@@ -205,15 +209,14 @@
       }
       const incOk = (rp.tier === 'benefit' || rp.isBenefit) ? true : m.incWon <= incLimitWon;
 
-      // 3) 거주지 / 직장·학교 소재지 순위 판정
-      const effectiveWorkRegion = rp.workRegion === 'same' ? rp.region : rp.workRegion;
-      const isCapitalShared = ['서울', '경기', '인천'].includes(ann.region);
-      const isChungShared = ['대전·세종', '충남'].includes(ann.region);
-      const isBusanShared = ann.region === '부산';
-      const localByRes = rp.region === ann.region;
-      const localByWork = ann.allowWorkRegion && (effectiveWorkRegion === ann.region);
+      // 3) 거주지 / 직장·학교 소재지 순위 판정 (전국 17개 시/도 및 광역 권역 기준)
+      const annSido = getAnnouncementExactSido(ann);
+      const userResSido = normalizeUserRegion(rp.region);
+      const effectiveWorkRegion = rp.workRegion === 'same' ? userResSido : normalizeUserRegion(rp.workRegion);
+      const localByRes = userResSido === annSido;
+      const localByWork = ann.allowWorkRegion && (effectiveWorkRegion === annSido);
       const isRank1 = localByRes || localByWork;
-      const isSubRegionOk = (isCapitalShared && ['서울', '경기', '인천'].includes(rp.region)) || (isChungShared && ['대전·세종', '충남'].includes(rp.region)) || (isBusanShared && ['부산'].includes(rp.region));
+      const isSubRegionOk = isSameSubscriptionZone(userResSido, annSido) || (ann.allowWorkRegion && isSameSubscriptionZone(effectiveWorkRegion, annSido));
 
       const regionStatus = isRank1 ? 'pass' : isSubRegionOk ? 'warn' : 'fail';
 
@@ -293,7 +296,7 @@
           title: '거주·직장 순위',
           status: regionStatus,
           badgeText: localByRes ? '1순위(거주)' : localByWork ? '1순위(직장)' : isSubRegionOk ? '2순위권' : '권역상이',
-          reqText: ann.allowWorkRegion ? `${ann.region} 거주·직장·학교 1순위` : `${ann.region} 거주자 1순위`,
+          reqText: ann.allowWorkRegion ? `${annSido} 거주·직장·학교 1순위` : `${annSido} 거주자 1순위`,
           myText: `거주 ${rp.region}${rp.workRegion !== 'same' ? ` / 직장 ${rp.workRegion}` : ''}`,
           tip: isRank1
             ? (localByWork && !localByRes ? '거주지는 달라도 직장·학교 소재지로 1순위 자격을 얻었어요!' : '해당 지역 거주자로 1순위 자격이에요.')

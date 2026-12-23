@@ -290,7 +290,9 @@
       const events = [];
       anns.forEach(ann => {
         ann.schedules.forEach(sch => {
-          if (state.selectedPhase !== 'all' && sch.phase !== state.selectedPhase) return;
+          // 발표단계(winner)는 기본 숨김: '발표단계도 함께보기' ON이거나 직접 선택한 경우만 표시
+          if (sch.phase === 'winner' && !state.showWinnerPhase && !state.selectedPhases.has('winner')) return;
+          if (state.selectedPhases.size > 0 && !state.selectedPhases.has(sch.phase)) return;
           events.push({
             announcement: ann,
             phase: sch.phase,
@@ -312,7 +314,7 @@
 
     function openRentalInPage1() {
       state.supplyTypeFilter = 'rental';
-      state.selectedPhase = 'all';
+      state.selectedPhases.clear();
       goToPage('calendar');
       renderAll();
     }
@@ -342,7 +344,27 @@
     }
 
     function setPhaseFilter(phaseId) {
-      state.selectedPhase = phaseId;
+      if (phaseId === 'all') {
+        state.selectedPhases.clear();
+      } else if (state.selectedPhases.has(phaseId)) {
+        state.selectedPhases.delete(phaseId);
+      } else {
+        state.selectedPhases.add(phaseId);
+        if (phaseId === 'winner') {
+          state.showWinnerPhase = true;
+        }
+      }
+      renderAll();
+    }
+
+    function toggleWinnerPhase() {
+      state.showWinnerPhase = !state.showWinnerPhase;
+      if (!state.showWinnerPhase) {
+        state.selectedPhases.delete('winner');
+        showToast('당첨발표 일정을 숨겼어요. (신청 일정 중심으로 표시)');
+      } else {
+        showToast('당첨발표 일정도 캘린더에 함께 표시해요!', 'blue');
+      }
       renderAll();
     }
 
@@ -384,7 +406,8 @@
     function resetAllFilters() {
       state.supplyTypeFilter = 'all';
       state.selectedRegions.clear();
-      state.selectedPhase = 'all';
+      state.selectedPhases.clear();
+      state.showWinnerPhase = false;
       state.eligibleFilterMode = 'off';
       cashFilterOnly = false;
       state.bookmarkOnly = false;
@@ -718,8 +741,11 @@
       if (state.selectedRegions.size > 0 && !state.selectedRegions.has(ann.region)) {
         state.selectedRegions.clear();
       }
-      if (state.selectedPhase !== 'all' && targetSch && state.selectedPhase !== targetSch.phase) {
-        state.selectedPhase = 'all';
+      if (state.selectedPhases.size > 0 && targetSch && !state.selectedPhases.has(targetSch.phase)) {
+        state.selectedPhases.clear();
+      }
+      if (targetSch && targetSch.phase === 'winner') {
+        state.showWinnerPhase = true;
       }
       if (state.eligibleFilterMode !== 'off') {
         state.eligibleFilterMode = 'off';
@@ -747,6 +773,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             state.profile = { ...DEFAULT_PROFILE, ...parsed };
+            state.profile.region = normalizeUserRegion(state.profile.region);
           }
         }
       } catch (err) {
