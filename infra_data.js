@@ -1,10 +1,10 @@
 /**
  * 패스홈(PASS HOME) 입지가치 분석 데이터 (infra_data.js)
- * - 자동 갱신 시각: 2026-12-24 07:32 KST
+ * - 자동 갱신 시각: 2026-12-25 07:31 KST
  * - 신규 분양 공고는 scripts/update_infra_data.py가 3일마다 자동 증분 추가합니다.
  */
 window.INFRA_DATA = {
-  "updated_at": "2026-12-24 07:32",
+  "updated_at": "2026-12-25 07:31",
   "criteria": {
     "target_full_sido": [
       "서울",
@@ -512,6 +512,369 @@ window.INFRA_DATA = {
         "is_transfer": false,
         "lat": 37.369947,
         "lng": 126.808721
+      },
+      {
+        "name": "천안역",
+        "sido": "충남",
+        "lines": [
+          "1호선"
+        ],
+        "is_transfer": false,
+        "lat": 36.810523,
+        "lng": 127.146489
+      },
+      {
+        "name": "봉명역",
+        "sido": "충남",
+        "lines": [
+          "1호선"
+        ],
+        "is_transfer": false,
+        "lat": 36.80142,
+        "lng": 127.136038
+      },
+      {
+        "name": "구반포역",
+        "sido": "서울",
+        "lines": [
+          "9호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.50144,
+        "lng": 126.987465
+      },
+      {
+        "name": "동작역",
+        "sido": "서울",
+        "lines": [
+          "4호선",
+          "9호선"
+        ],
+        "is_transfer": true,
+        "lat": 37.50298,
+        "lng": 126.980315
+      },
+      {
+        "name": "신반포역",
+        "sido": "서울",
+        "lines": [
+          "9호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.503509,
+        "lng": 126.996082
+      },
+      {
+        "name": "보라매역",
+        "sido": "서울",
+        "lines": [
+          "7호선",
+          "신림선"
+        ],
+        "is_transfer": true,
+        "lat": 37.499921,
+        "lng": 126.920612
+      },
+      {
+        "name": "보라매공원역",
+        "sido": "서울",
+        "lines": [
+          "신림선"
+        ],
+        "is_transfer": false,
+        "lat": 37.495446,
+        "lng": 126.918141
+      },
+      {
+        "name": "보라매병원역",
+        "sido": "서울",
+        "lines": [
+          "신림선"
+        ],
+        "is_transfer": false,
+        "lat": 37.492964,
+        "lng": 126.92355
+      },
+      {
+        "name": "신대방삼거리역",
+        "sido": "서울",
+        "lines": [
+          "7호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.499757,
+        "lng": 126.928211
+      },
+      {
+        "name": "서울지방병무청역",
+        "sido": "서울",
+        "lines": [
+          "신림선"
+        ],
+        "is_transfer": false,
+        "lat": 37.506055,
+        "lng": 126.922714
+      },
+      {
+        "name": "선유도역",
+        "sido": "서울",
+        "lines": [
+          "9호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.538159,
+        "lng": 126.893334
+      },
+      {
+        "name": "신목동역",
+        "sido": "서울",
+        "lines": [
+          "9호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.544288,
+        "lng": 126.883096
+      },
+      {
+        "name": "서정리역",
+        "sido": "경기",
+        "lines": [
+          "1호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.056564,
+        "lng": 127.052882
+      },
+      {
+        "name": "왕십리역",
+        "sido": "서울",
+        "lines": [
+          "5호선",
+          "2호선",
+          "경의중앙선",
+          "수인분당선"
+        ],
+        "is_transfer": true,
+        "lat": 37.56204,
+        "lng": 127.037331
+      },
+      {
+        "name": "상왕십리역",
+        "sido": "서울",
+        "lines": [
+          "2호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.564437,
+        "lng": 127.029272
+      },
+      {
+        "name": "마장역",
+        "sido": "서울",
+        "lines": [
+          "5호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.566139,
+        "lng": 127.042985
+      },
+      {
+        "name": "행당역",
+        "sido": "서울",
+        "lines": [
+          "5호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.557364,
+        "lng": 127.029512
+      },
+      {
+        "name": "산성역",
+        "sido": "경기",
+        "lines": [
+          "8호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.456881,
+        "lng": 127.149942
+      },
+      {
+        "name": "남위례역",
+        "sido": "경기",
+        "lines": [
+          "8호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.462723,
+        "lng": 127.139351
+      },
+      {
+        "name": "망우역",
+        "sido": "서울",
+        "lines": [
+          "경의중앙선",
+          "경춘선"
+        ],
+        "is_transfer": true,
+        "lat": 37.599296,
+        "lng": 127.092367
+      },
+      {
+        "name": "상봉역",
+        "sido": "서울",
+        "lines": [
+          "7호선",
+          "경의중앙선",
+          "경춘선"
+        ],
+        "is_transfer": true,
+        "lat": 37.595585,
+        "lng": 127.085754
+      },
+      {
+        "name": "면목역",
+        "sido": "서울",
+        "lines": [
+          "7호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.588715,
+        "lng": 127.087504
+      },
+      {
+        "name": "마천역",
+        "sido": "경기",
+        "lines": [
+          "5호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.495038,
+        "lng": 127.15286
+      },
+      {
+        "name": "중화역",
+        "sido": "서울",
+        "lines": [
+          "7호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.602553,
+        "lng": 127.079312
+      },
+      {
+        "name": "중랑역",
+        "sido": "서울",
+        "lines": [
+          "경춘선",
+          "경의중앙선"
+        ],
+        "is_transfer": true,
+        "lat": 37.595083,
+        "lng": 127.07679
+      },
+      {
+        "name": "시청역",
+        "sido": "서울",
+        "lines": [
+          "2호선",
+          "1호선"
+        ],
+        "is_transfer": true,
+        "lat": 37.563682,
+        "lng": 126.975598
+      },
+      {
+        "name": "서대문역",
+        "sido": "서울",
+        "lines": [
+          "5호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.565752,
+        "lng": 126.966638
+      },
+      {
+        "name": "서울역",
+        "sido": "서울",
+        "lines": [
+          "경의중앙선",
+          "1호선",
+          "GTX-A"
+        ],
+        "is_transfer": true,
+        "lat": 37.556933,
+        "lng": 126.971318
+      },
+      {
+        "name": "충정로역",
+        "sido": "서울",
+        "lines": [
+          "2호선",
+          "5호선"
+        ],
+        "is_transfer": true,
+        "lat": 37.559763,
+        "lng": 126.964492
+      },
+      {
+        "name": "회현역",
+        "sido": "서울",
+        "lines": [
+          "4호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.558761,
+        "lng": 126.978437
+      },
+      {
+        "name": "광화문역",
+        "sido": "서울",
+        "lines": [
+          "5호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.571648,
+        "lng": 126.976497
+      },
+      {
+        "name": "을지로입구역",
+        "sido": "서울",
+        "lines": [
+          "2호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.566036,
+        "lng": 126.982195
+      },
+      {
+        "name": "경복궁역",
+        "sido": "서울",
+        "lines": [
+          "3호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.575806,
+        "lng": 126.973691
+      },
+      {
+        "name": "종각역",
+        "sido": "서울",
+        "lines": [
+          "1호선"
+        ],
+        "is_transfer": false,
+        "lat": 37.570228,
+        "lng": 126.983151
+      },
+      {
+        "name": "신촌역",
+        "sido": "서울",
+        "lines": [
+          "경의중앙선"
+        ],
+        "is_transfer": false,
+        "lat": 37.559675,
+        "lng": 126.942089
       }
     ],
     "academies": [
@@ -1074,6 +1437,226 @@ window.INFRA_DATA = {
         "count": 387,
         "lat": 37.20477,
         "lng": 127.071573
+      },
+      {
+        "id": "acad_apt-2026000652",
+        "sido": "서울",
+        "sigungu": "서대문구",
+        "tier": "대형",
+        "name": "홍은동 대형학원가",
+        "count": 183,
+        "lat": 37.584218,
+        "lng": 126.924676
+      },
+      {
+        "id": "acad_apt-2026000534",
+        "sido": "충남",
+        "sigungu": "천안시 서북구",
+        "tier": "소규모",
+        "name": "성정동 소규모학원가",
+        "count": 64,
+        "lat": 36.808798,
+        "lng": 127.141991
+      },
+      {
+        "id": "acad_apt-2026000608",
+        "sido": "서울",
+        "sigungu": "서초구",
+        "tier": "대형",
+        "name": "반포동 대형학원가",
+        "count": 127,
+        "lat": 37.50213,
+        "lng": 126.986909
+      },
+      {
+        "id": "acad_rem-2026930054",
+        "sido": "서울",
+        "sigungu": "동작구",
+        "tier": "대형",
+        "name": "신대방동 대형학원가",
+        "count": 325,
+        "lat": 37.499454,
+        "lng": 126.920769
+      },
+      {
+        "id": "acad_urb-2026950104",
+        "sido": "서울",
+        "sigungu": "영등포구",
+        "tier": "대형",
+        "name": "영등포구 대형학원가",
+        "count": 116,
+        "lat": 37.539535,
+        "lng": 126.892647
+      },
+      {
+        "id": "acad_urb-2026950102",
+        "sido": "서울",
+        "sigungu": "성동구",
+        "tier": "대형",
+        "name": "도선동 대형학원가",
+        "count": 263,
+        "lat": 37.562342,
+        "lng": 127.034308
+      },
+      {
+        "id": "acad_urb-2026950101",
+        "sido": "경기",
+        "sigungu": "성남시 수정구",
+        "tier": "소규모",
+        "name": "복정동 소규모학원가",
+        "count": 42,
+        "lat": 37.454124,
+        "lng": 127.149173
+      },
+      {
+        "id": "acad_urb-2026950099",
+        "sido": "서울",
+        "sigungu": "중랑구",
+        "tier": "대형",
+        "name": "상봉동 대형학원가",
+        "count": 184,
+        "lat": 37.596861,
+        "lng": 127.0926
+      },
+      {
+        "id": "acad_urb-2026950100",
+        "sido": "경기",
+        "sigungu": "하남시",
+        "tier": "소규모",
+        "name": "학암동 소규모학원가",
+        "count": 93,
+        "lat": 37.487838,
+        "lng": 127.158266
+      },
+      {
+        "id": "acad_urb-2026950097",
+        "sido": "충북",
+        "sigungu": "청주시 흥덕구",
+        "tier": "소규모",
+        "name": "오송읍 소규모학원가",
+        "count": 48,
+        "lat": 36.631066,
+        "lng": 127.329231
+      },
+      {
+        "id": "acad_urb-2026950089",
+        "sido": "인천",
+        "sigungu": "서해구",
+        "tier": "소규모",
+        "name": "청라동 소규모학원가",
+        "count": 56,
+        "lat": 37.538734,
+        "lng": 126.622483
+      },
+      {
+        "id": "acad_urb-2026950098",
+        "sido": "경기",
+        "sigungu": "안산시 상록구",
+        "tier": "소규모",
+        "name": "성포동 소규모학원가",
+        "count": 60,
+        "lat": 37.318971,
+        "lng": 126.845099
+      },
+      {
+        "id": "acad_urb-2026950090",
+        "sido": "서울",
+        "sigungu": "중랑구",
+        "tier": "대형",
+        "name": "중화동 대형학원가",
+        "count": 125,
+        "lat": 37.600194,
+        "lng": 127.079861
+      },
+      {
+        "id": "acad_lh-sale-0000061239",
+        "sido": "경기",
+        "sigungu": "",
+        "tier": "대형",
+        "name": "경기 대형학원가",
+        "count": 176,
+        "lat": 37.274905,
+        "lng": 127.002968
+      },
+      {
+        "id": "acad_sh-sale-20261224-1",
+        "sido": "서울",
+        "sigungu": "",
+        "tier": "소규모",
+        "name": "서울 소규모학원가",
+        "count": 96,
+        "lat": 37.563429,
+        "lng": 126.97218
+      },
+      {
+        "id": "acad_sh-sale-20261224-2",
+        "sido": "서울",
+        "sigungu": "",
+        "tier": "대형",
+        "name": "서울 대형학원가",
+        "count": 123,
+        "lat": 37.566024,
+        "lng": 126.970735
+      },
+      {
+        "id": "acad_sh-sale-20261224-3",
+        "sido": "서울",
+        "sigungu": "",
+        "tier": "대형",
+        "name": "서울 대형학원가",
+        "count": 140,
+        "lat": 37.569436,
+        "lng": 126.972693
+      },
+      {
+        "id": "acad_sh-sale-20261223-4",
+        "sido": "서울",
+        "sigungu": "",
+        "tier": "대형",
+        "name": "서울 대형학원가",
+        "count": 148,
+        "lat": 37.571385,
+        "lng": 126.972809
+      },
+      {
+        "id": "acad_sh-sale-20261223-5",
+        "sido": "서울",
+        "sigungu": "",
+        "tier": "소규모",
+        "name": "서울 소규모학원가",
+        "count": 74,
+        "lat": 37.562522,
+        "lng": 126.975638
+      },
+      {
+        "id": "acad_sh-sale-20261222-6",
+        "sido": "서울",
+        "sigungu": "",
+        "tier": "대형",
+        "name": "서울 대형학원가",
+        "count": 101,
+        "lat": 37.56366,
+        "lng": 126.97582
+      },
+      {
+        "id": "acad_sh-sale-20261221-8",
+        "sido": "서울",
+        "sigungu": "",
+        "tier": "대형",
+        "name": "서울 대형학원가",
+        "count": 164,
+        "lat": 37.569867,
+        "lng": 126.975808
+      },
+      {
+        "id": "acad_sh-sale-20261222-7",
+        "sido": "서울",
+        "sigungu": "",
+        "tier": "소규모",
+        "name": "신촌동 소규모학원가",
+        "count": 83,
+        "lat": 37.565021,
+        "lng": 126.939115
       }
     ],
     "elementary_schools": [
@@ -1922,6 +2505,300 @@ window.INFRA_DATA = {
         "sido": "경기",
         "lat": 37.099084,
         "lng": 126.898394
+      },
+      {
+        "name": "명지초등학교",
+        "sido": "서울",
+        "lat": 37.58364,
+        "lng": 126.928239
+      },
+      {
+        "name": "충암초등학교",
+        "sido": "서울",
+        "lat": 37.585428,
+        "lng": 126.9225
+      },
+      {
+        "name": "서울홍연초등학교",
+        "sido": "서울",
+        "lat": 37.581962,
+        "lng": 126.930813
+      },
+      {
+        "name": "서울응암초등학교",
+        "sido": "서울",
+        "lat": 37.588426,
+        "lng": 126.921826
+      },
+      {
+        "name": "천안와촌초등학교",
+        "sido": "충남",
+        "lat": 36.806304,
+        "lng": 127.144716
+      },
+      {
+        "name": "천안성정초등학교",
+        "sido": "충남",
+        "lat": 36.815605,
+        "lng": 127.140528
+      },
+      {
+        "name": "천안봉명초등학교",
+        "sido": "충남",
+        "lat": 36.805382,
+        "lng": 127.135023
+      },
+      {
+        "name": "천안봉서초등학교",
+        "sido": "충남",
+        "lat": 36.812505,
+        "lng": 127.131216
+      },
+      {
+        "name": "서울반포초등학교",
+        "sido": "서울",
+        "lat": 37.503163,
+        "lng": 126.991025
+      },
+      {
+        "name": "서울서래초등학교",
+        "sido": "서울",
+        "lat": 37.496268,
+        "lng": 126.989334
+      },
+      {
+        "name": "계성초등학교",
+        "sido": "서울",
+        "lat": 37.504691,
+        "lng": 126.996734
+      },
+      {
+        "name": "서울잠원초등학교",
+        "sido": "서울",
+        "lat": 37.501974,
+        "lng": 126.997928
+      },
+      {
+        "name": "서울보라매초등학교",
+        "sido": "서울",
+        "lat": 37.495915,
+        "lng": 126.916079
+      },
+      {
+        "name": "서울대방초등학교",
+        "sido": "서울",
+        "lat": 37.502324,
+        "lng": 126.919378
+      },
+      {
+        "name": "서울대림초등학교",
+        "sido": "서울",
+        "lat": 37.500613,
+        "lng": 126.925383
+      },
+      {
+        "name": "서울대길초등학교",
+        "sido": "서울",
+        "lat": 37.498179,
+        "lng": 126.913018
+      },
+      {
+        "name": "서울당산초등학교",
+        "sido": "서울",
+        "lat": 37.539601,
+        "lng": 126.896468
+      },
+      {
+        "name": "서울목원초등학교",
+        "sido": "서울",
+        "lat": 37.542943,
+        "lng": 126.882455
+      },
+      {
+        "name": "서울선유초등학교",
+        "sido": "서울",
+        "lat": 37.532876,
+        "lng": 126.892776
+      },
+      {
+        "name": "서울무학초등학교",
+        "sido": "서울",
+        "lat": 37.563263,
+        "lng": 127.029645
+      },
+      {
+        "name": "서울동명초등학교",
+        "sido": "서울",
+        "lat": 37.568873,
+        "lng": 127.035584
+      },
+      {
+        "name": "서울행당초등학교",
+        "sido": "서울",
+        "lat": 37.556548,
+        "lng": 127.034636
+      },
+      {
+        "name": "서울숭신초등학교",
+        "sido": "서울",
+        "lat": 37.56774,
+        "lng": 127.027963
+      },
+      {
+        "name": "위례해솔초등학교",
+        "sido": "경기",
+        "lat": 37.460464,
+        "lng": 127.139784
+      },
+      {
+        "name": "성남북초등학교",
+        "sido": "경기",
+        "lat": 37.45155,
+        "lng": 127.151379
+      },
+      {
+        "name": "위례한빛초등학교",
+        "sido": "경기",
+        "lat": 37.465831,
+        "lng": 127.147144
+      },
+      {
+        "name": "성남신흥초등학교",
+        "sido": "경기",
+        "lat": 37.450613,
+        "lng": 127.143422
+      },
+      {
+        "name": "서울면목초등학교",
+        "sido": "서울",
+        "lat": 37.590971,
+        "lng": 127.088073
+      },
+      {
+        "name": "서울상봉초등학교",
+        "sido": "서울",
+        "lat": 37.59842,
+        "lng": 127.083701
+      },
+      {
+        "name": "서울면일초등학교",
+        "sido": "서울",
+        "lat": 37.592053,
+        "lng": 127.099779
+      },
+      {
+        "name": "서울중화초등학교",
+        "sido": "서울",
+        "lat": 37.602949,
+        "lng": 127.094519
+      },
+      {
+        "name": "위례숲초등학교",
+        "sido": "경기",
+        "lat": 37.485234,
+        "lng": 127.158034
+      },
+      {
+        "name": "만수초등학교",
+        "sido": "충북",
+        "lat": 36.627097,
+        "lng": 127.329133
+      },
+      {
+        "name": "서울중흥초등학교",
+        "sido": "서울",
+        "lat": 37.601708,
+        "lng": 127.083976
+      },
+      {
+        "name": "서울묵동초등학교",
+        "sido": "서울",
+        "lat": 37.604299,
+        "lng": 127.081339
+      },
+      {
+        "name": "서울신묵초등학교",
+        "sido": "서울",
+        "lat": 37.607111,
+        "lng": 127.075349
+      },
+      {
+        "name": "수원초등학교",
+        "sido": "경기",
+        "lat": 37.277788,
+        "lng": 127.004273
+      },
+      {
+        "name": "매산초등학교",
+        "sido": "경기",
+        "lat": 37.272155,
+        "lng": 127.010711
+      },
+      {
+        "name": "남창초등학교",
+        "sido": "경기",
+        "lat": 37.27831,
+        "lng": 127.014106
+      },
+      {
+        "name": "화서초등학교",
+        "sido": "경기",
+        "lat": 37.281194,
+        "lng": 127.000598
+      },
+      {
+        "name": "당수초등학교",
+        "sido": "경기",
+        "lat": 37.289812,
+        "lng": 126.941596
+      },
+      {
+        "name": "서울미동초등학교",
+        "sido": "서울",
+        "lat": 37.563421,
+        "lng": 126.965913
+      },
+      {
+        "name": "서울덕수초등학교",
+        "sido": "서울",
+        "lat": 37.568634,
+        "lng": 126.974586
+      },
+      {
+        "name": "경기초등학교",
+        "sido": "서울",
+        "lat": 37.565182,
+        "lng": 126.962784
+      },
+      {
+        "name": "서울금화초등학교",
+        "sido": "서울",
+        "lat": 37.568837,
+        "lng": 126.963054
+      },
+      {
+        "name": "서울매동초등학교",
+        "sido": "서울",
+        "lat": 37.577538,
+        "lng": 126.966844
+      },
+      {
+        "name": "이화여자대학교 사범대학부속 초등학교",
+        "sido": "서울",
+        "lat": 37.561304,
+        "lng": 126.942739
+      },
+      {
+        "name": "서울연희초등학교",
+        "sido": "서울",
+        "lat": 37.569502,
+        "lng": 126.933903
+      },
+      {
+        "name": "서울창서초등학교",
+        "sido": "서울",
+        "lat": 37.557709,
+        "lng": 126.933583
       }
     ],
     "middle_schools": [
@@ -2951,6 +3828,383 @@ window.INFRA_DATA = {
         "foreign_cnt": 0,
         "jasago_cnt": 0,
         "special_total": 0
+      },
+      {
+        "name": "명지중학교",
+        "sido": "서울",
+        "sigungu": "서대문구",
+        "lat": 37.584655,
+        "lng": 126.926748,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "충암중학교",
+        "sido": "서울",
+        "sigungu": "서대문구",
+        "lat": 37.585247,
+        "lng": 126.921934,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "정원여자중학교",
+        "sido": "서울",
+        "sigungu": "서대문구",
+        "lat": 37.585391,
+        "lng": 126.933423,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "천안계광중학교",
+        "sido": "충남",
+        "sigungu": "천안시 서북구",
+        "lat": 36.808022,
+        "lng": 127.133634,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "천안서여자중학교",
+        "sido": "충남",
+        "sigungu": "천안시 서북구",
+        "lat": 36.80406,
+        "lng": 127.134117,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "세화여자중학교",
+        "sido": "서울",
+        "sigungu": "서초구",
+        "lat": 37.502006,
+        "lng": 126.994237,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "신반포중학교",
+        "sido": "서울",
+        "sigungu": "서초구",
+        "lat": 37.506021,
+        "lng": 126.995788,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "문창중학교",
+        "sido": "서울",
+        "sigungu": "동작구",
+        "lat": 37.495908,
+        "lng": 126.922248,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "강남중학교",
+        "sido": "서울",
+        "sigungu": "동작구",
+        "lat": 37.502706,
+        "lng": 126.922807,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "신길중학교",
+        "sido": "서울",
+        "sigungu": "동작구",
+        "lat": 37.501991,
+        "lng": 126.915503,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "양정중학교",
+        "sido": "서울",
+        "sigungu": "영등포구",
+        "lat": 37.535401,
+        "lng": 126.886911,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "월촌중학교",
+        "sido": "서울",
+        "sigungu": "영등포구",
+        "lat": 37.537924,
+        "lng": 126.882884,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "선유중학교",
+        "sido": "서울",
+        "sigungu": "영등포구",
+        "lat": 37.533062,
+        "lng": 126.894477,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "동마중학교",
+        "sido": "서울",
+        "sigungu": "성동구",
+        "lat": 37.562702,
+        "lng": 127.039936,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "무학중학교",
+        "sido": "서울",
+        "sigungu": "성동구",
+        "lat": 37.557626,
+        "lng": 127.032052,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "한양대학교사범대학부속중학교",
+        "sido": "서울",
+        "sigungu": "성동구",
+        "lat": 37.561702,
+        "lng": 127.043245,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "창성중학교",
+        "sido": "경기",
+        "sigungu": "성남시 수정구",
+        "lat": 37.460734,
+        "lng": 127.153539,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "성남문원중학교",
+        "sido": "경기",
+        "sigungu": "성남시 수정구",
+        "lat": 37.461144,
+        "lng": 127.157267,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "혜원여자중학교",
+        "sido": "서울",
+        "sigungu": "중랑구",
+        "lat": 37.592593,
+        "lng": 127.096725,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "상봉중학교",
+        "sido": "서울",
+        "sigungu": "중랑구",
+        "lat": 37.601424,
+        "lng": 127.090286,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "신현중학교",
+        "sido": "서울",
+        "sigungu": "중랑구",
+        "lat": 37.604385,
+        "lng": 127.091626,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "오송중학교",
+        "sido": "충북",
+        "sigungu": "청주시 흥덕구",
+        "lat": 36.626621,
+        "lng": 127.330383,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "장안중학교",
+        "sido": "서울",
+        "sigungu": "중랑구",
+        "lat": 37.600897,
+        "lng": 127.08129,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "중랑중학교",
+        "sido": "서울",
+        "sigungu": "중랑구",
+        "lat": 37.605298,
+        "lng": 127.081381,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "창덕여자중학교",
+        "sido": "서울",
+        "sigungu": "",
+        "lat": 37.566388,
+        "lng": 126.969335,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "인창중학교",
+        "sido": "서울",
+        "sigungu": "",
+        "lat": 37.56533,
+        "lng": 126.964205,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "동명여자중학교",
+        "sido": "서울",
+        "sigungu": "",
+        "lat": 37.568664,
+        "lng": 126.962279,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "대신중학교",
+        "sido": "서울",
+        "sigungu": "",
+        "lat": 37.573731,
+        "lng": 126.962177,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
+      },
+      {
+        "name": "이화여자대학교 사범대학부속 이화금란중학교",
+        "sido": "서울",
+        "sigungu": "",
+        "lat": 37.562501,
+        "lng": 126.944458,
+        "achievement_avg": null,
+        "grads": 0,
+        "sci_cnt": 0,
+        "foreign_cnt": 0,
+        "jasago_cnt": 0,
+        "special_total": 0
       }
     ],
     "hospitals": [
@@ -3079,6 +4333,55 @@ window.INFRA_DATA = {
         "sido": "경기",
         "lat": 37.048267,
         "lng": 127.057006
+      },
+      {
+        "name": "동신병원 본관",
+        "grade": "종합병원",
+        "sido": "서울",
+        "lat": 37.5813,
+        "lng": 126.936472
+      },
+      {
+        "name": "서울특별시 보라매병원",
+        "grade": "종합병원",
+        "sido": "서울",
+        "lat": 37.49378,
+        "lng": 126.924174
+      },
+      {
+        "name": "베스티안서울병원",
+        "grade": "종합병원",
+        "sido": "서울",
+        "lat": 37.565102,
+        "lng": 127.028014
+      },
+      {
+        "name": "베스티안병원",
+        "grade": "종합병원",
+        "sido": "충북",
+        "lat": 36.636422,
+        "lng": 127.321626
+      },
+      {
+        "name": "서울적십자병원",
+        "grade": "종합병원",
+        "sido": "서울",
+        "lat": 37.567146,
+        "lng": 126.966999
+      },
+      {
+        "name": "강북삼성병원",
+        "grade": "종합병원",
+        "sido": "서울",
+        "lat": 37.568509,
+        "lng": 126.967919
+      },
+      {
+        "name": "세브란스병원",
+        "grade": "상급종합",
+        "sido": "서울",
+        "lat": 37.562252,
+        "lng": 126.940963
       }
     ],
     "marts": [
@@ -3354,6 +4657,83 @@ window.INFRA_DATA = {
         "sido": "인천",
         "lat": 37.553708,
         "lng": 126.744774
+      },
+      {
+        "name": "천안농협 하나로마트",
+        "brand": "하나로마트",
+        "sido": "충남",
+        "lat": 36.813025,
+        "lng": 127.148607
+      },
+      {
+        "name": "영등포농협 하나로마트 병무청역점",
+        "brand": "하나로마트",
+        "sido": "서울",
+        "lat": 37.505368,
+        "lng": 126.921989
+      },
+      {
+        "name": "이마트 왕십리점",
+        "brand": "이마트",
+        "sido": "서울",
+        "lat": 37.561704,
+        "lng": 127.038736
+      },
+      {
+        "name": "롯데마트 행당역점",
+        "brand": "롯데마트",
+        "sido": "서울",
+        "lat": 37.55656,
+        "lng": 127.028769
+      },
+      {
+        "name": "코스트코코리아 상봉점",
+        "brand": "코스트코",
+        "sido": "서울",
+        "lat": 37.596865,
+        "lng": 127.090213
+      },
+      {
+        "name": "홈플러스 서울상봉점",
+        "brand": "홈플러스",
+        "sido": "서울",
+        "lat": 37.597804,
+        "lng": 127.08982
+      },
+      {
+        "name": "오송농협 하나로마트 의료단지점",
+        "brand": "하나로마트",
+        "sido": "충북",
+        "lat": 36.630036,
+        "lng": 127.331284
+      },
+      {
+        "name": "서울원예농협하나로마트",
+        "brand": "하나로마트",
+        "sido": "서울",
+        "lat": 37.605616,
+        "lng": 127.078966
+      },
+      {
+        "name": "하나로마트 서대문점",
+        "brand": "하나로마트",
+        "sido": "서울",
+        "lat": 37.565681,
+        "lng": 126.967515
+      },
+      {
+        "name": "롯데마트 제타플렉스 서울역점",
+        "brand": "롯데마트",
+        "sido": "서울",
+        "lat": 37.556009,
+        "lng": 126.970218
+      },
+      {
+        "name": "서서울농협하나로마트 사직점",
+        "brand": "하나로마트",
+        "sido": "서울",
+        "lat": 37.574707,
+        "lng": 126.969991
       }
     ],
     "department_stores": [
@@ -3398,6 +4778,76 @@ window.INFRA_DATA = {
         "sido": "서울",
         "lat": 37.517119,
         "lng": 126.90306
+      },
+      {
+        "name": "롯데백화점관악점 주차장",
+        "brand": "롯데백화점",
+        "sido": "서울",
+        "lat": 37.490749,
+        "lng": 126.924624
+      },
+      {
+        "name": "샤틴 롯데백화점관악점",
+        "brand": "롯데백화점",
+        "sido": "서울",
+        "lat": 37.49067,
+        "lng": 126.924623
+      },
+      {
+        "name": "G car zone 롯데백화점 본점",
+        "brand": "롯데백화점",
+        "sido": "서울",
+        "lat": 37.563877,
+        "lng": 126.980398
+      },
+      {
+        "name": "롯데백화점 주차타워",
+        "brand": "롯데백화점",
+        "sido": "서울",
+        "lat": 37.563769,
+        "lng": 126.9804
+      },
+      {
+        "name": "롯데문화센터 롯데백화점 본점",
+        "brand": "롯데백화점",
+        "sido": "서울",
+        "lat": 37.565779,
+        "lng": 126.980552
+      },
+      {
+        "name": "보비움 롯데백화점본점",
+        "brand": "롯데백화점",
+        "sido": "서울",
+        "lat": 37.565518,
+        "lng": 126.980633
+      },
+      {
+        "name": "신세계백화점 본점 팝콘홀",
+        "brand": "신세계백화점",
+        "sido": "서울",
+        "lat": 37.560376,
+        "lng": 126.979593
+      },
+      {
+        "name": "신세계백화점부문",
+        "brand": "신세계백화점",
+        "sido": "서울",
+        "lat": 37.560389,
+        "lng": 126.979627
+      },
+      {
+        "name": "오크베리 현대백화점유플렉스신촌점",
+        "brand": "현대백화점",
+        "sido": "서울",
+        "lat": 37.556865,
+        "lng": 126.936623
+      },
+      {
+        "name": "아디다스 현대백화점신촌점",
+        "brand": "현대백화점",
+        "sido": "서울",
+        "lat": 37.556858,
+        "lng": 126.936641
       }
     ],
     "large_parks": [
@@ -3855,6 +5305,146 @@ window.INFRA_DATA = {
         "area_sqm": 100000,
         "lat": 37.089392,
         "lng": 126.911445
+      },
+      {
+        "name": "백련산근린공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.584594,
+        "lng": 126.931386
+      },
+      {
+        "name": "백련근린공원 개방화장실",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.594224,
+        "lng": 126.926118
+      },
+      {
+        "name": "반포근린공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.498609,
+        "lng": 126.991239
+      },
+      {
+        "name": "어울숲근린공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.504224,
+        "lng": 126.914332
+      },
+      {
+        "name": "행당근린공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.557493,
+        "lng": 127.036237
+      },
+      {
+        "name": "무학봉근린공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.562547,
+        "lng": 127.026164
+      },
+      {
+        "name": "위례호수공원 다목적광장",
+        "sido": "경기",
+        "area_sqm": 100000,
+        "lat": 37.490928,
+        "lng": 127.150979
+      },
+      {
+        "name": "위례호수공원 실버마당",
+        "sido": "경기",
+        "area_sqm": 100000,
+        "lat": 37.490596,
+        "lng": 127.150526
+      },
+      {
+        "name": "오송호수공원 주차장1",
+        "sido": "충북",
+        "area_sqm": 100000,
+        "lat": 36.632529,
+        "lng": 127.325342
+      },
+      {
+        "name": "오송호수공원파크골프장",
+        "sido": "충북",
+        "area_sqm": 100000,
+        "lat": 36.63269,
+        "lng": 127.324168
+      },
+      {
+        "name": "중화체육공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.605382,
+        "lng": 127.072742
+      },
+      {
+        "name": "이문수변공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.604943,
+        "lng": 127.071686
+      },
+      {
+        "name": "당수체육공원",
+        "sido": "경기",
+        "area_sqm": 100000,
+        "lat": 37.292337,
+        "lng": 126.94288
+      },
+      {
+        "name": "서소문근린공원 출입구5",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.560614,
+        "lng": 126.969581
+      },
+      {
+        "name": "서소문 근린공원 출입구6",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.560625,
+        "lng": 126.969486
+      },
+      {
+        "name": "월암근린공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.571065,
+        "lng": 126.96567
+      },
+      {
+        "name": "사직근린공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.575837,
+        "lng": 126.967234
+      },
+      {
+        "name": "서소문근린공원 출입구1",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.559692,
+        "lng": 126.970161
+      },
+      {
+        "name": "창천근린공원",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.557918,
+        "lng": 126.940254
+      },
+      {
+        "name": "창천근린공원 음수대",
+        "sido": "서울",
+        "area_sqm": 100000,
+        "lat": 37.557778,
+        "lng": 126.940056
       }
     ],
     "caution_zones": [],
@@ -3949,6 +5539,13 @@ window.INFRA_DATA = {
         "sido": "경기",
         "lat": 37.089044,
         "lng": 126.905281
+      },
+      {
+        "name": "스타벅스 오송바이오산업단지점",
+        "category": "산업단지",
+        "sido": "충북",
+        "lat": 36.63262,
+        "lng": 127.327236
       }
     ],
     "transit_projects": [
@@ -4251,6 +5848,36 @@ window.INFRA_DATA = {
         "note": "대심도 지하도로",
         "lat": 35.1785,
         "lng": 129.1252
+      },
+      {
+        "line": "GTX-C",
+        "station": "광운대역",
+        "sido": "서울",
+        "status": "착공확정",
+        "target_open": "2028년 이후",
+        "note": "역세권 개발·강남 직결",
+        "lat": 37.6236,
+        "lng": 127.0618
+      },
+      {
+        "line": "GTX-C",
+        "station": "수원역",
+        "sido": "경기",
+        "status": "착공확정",
+        "target_open": "2028년 이후",
+        "note": "강남 20분대 직결",
+        "lat": 37.2659,
+        "lng": 126.9999
+      },
+      {
+        "line": "GTX-A",
+        "station": "서울역",
+        "sido": "서울",
+        "status": "운영·연장중",
+        "target_open": "삼성역 2028년",
+        "note": "운정~동탄 광역급행",
+        "lat": 37.5547,
+        "lng": 126.9707
       }
     ]
   },
@@ -18595,7 +20222,7 @@ window.INFRA_DATA = {
     "rem-2026910320": {
       "apt_id": "rem-2026910320",
       "apt_name": "평택 고덕 우미 린 더 프리미어 (무순위)",
-      "center_lat": 37.046,
+      "center_lat": 37.0485,
       "center_lng": 127.051,
       "coord_source": "fallback_district",
       "sido": "경기",
@@ -18608,57 +20235,53 @@ window.INFRA_DATA = {
           "label": "시청역",
           "minutes": 123,
           "transfers": 2,
-          "straight_km": 58.2,
+          "straight_km": 57.9,
           "source": "estimated"
         },
         "yeouido": {
           "label": "여의도역",
           "minutes": 115,
           "transfers": 2,
-          "straight_km": 54.1,
+          "straight_km": 53.8,
           "source": "estimated"
         },
         "gangnam": {
           "label": "강남역",
           "minutes": 108,
           "transfers": 2,
-          "straight_km": 50.3,
+          "straight_km": 50.0,
           "source": "estimated"
         }
       },
       "nearby_apts": [
         {
-          "name": "제일풍경채장당센트럴아파트",
-          "build_year": 2018,
-          "lat": 37.0476,
-          "lng": 127.055752,
-          "straight_m": 458,
-          "walk_m": 572,
-          "walk_min": 9,
+          "name": "효명아파트",
+          "build_year": null,
+          "lat": 37.050702,
+          "lng": 127.054434,
+          "straight_m": 391,
+          "walk_m": 489,
+          "walk_min": 8,
           "walk_source": "estimated",
           "price_trend": {
             "months": 18,
-            "latest_sale": 36500,
+            "latest_sale": null,
             "latest_jeonse": null,
             "latest_jeonse_ratio": null,
             "sale_change_pct": null,
             "jeonse_change_pct": null,
             "monthly": []
           },
-          "vs_sale_price": {
-            "diff_manwon": 30300,
-            "diff_pct": 83.0,
-            "label": "주변 대비 높음"
-          }
+          "vs_sale_price": null
         },
         {
-          "name": "평택고덕어울림스퀘어아파트",
+          "name": "제일풍경채장당센트럴아파트",
           "build_year": null,
-          "lat": 37.04405,
-          "lng": 127.04566,
-          "straight_m": 521,
-          "walk_m": 651,
-          "walk_min": 10,
+          "lat": 37.0476,
+          "lng": 127.055752,
+          "straight_m": 433,
+          "walk_m": 541,
+          "walk_min": 9,
           "walk_source": "estimated",
           "price_trend": {
             "months": 18,
@@ -18676,9 +20299,9 @@ window.INFRA_DATA = {
           "build_year": null,
           "lat": 37.049191,
           "lng": 127.04536,
-          "straight_m": 613,
-          "walk_m": 766,
-          "walk_min": 12,
+          "straight_m": 506,
+          "walk_m": 632,
+          "walk_min": 10,
           "walk_source": "estimated",
           "price_trend": {
             "months": 18,
@@ -18693,7 +20316,22 @@ window.INFRA_DATA = {
         }
       ],
       "radius_1km": {
-        "subways": [],
+        "subways": [
+          {
+            "name": "서정리역",
+            "sido": "경기",
+            "lines": [
+              "1호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.056564,
+            "lng": 127.052882,
+            "straight_m": 912,
+            "walk_m": 1140,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
         "academies": {
           "large": [],
           "small": [
@@ -18703,12 +20341,12 @@ window.INFRA_DATA = {
               "sigungu": "평택시",
               "tier": "소규모",
               "name": "평택시 소규모학원가",
-              "count": 80,
-              "lat": 37.0463,
-              "lng": 127.045597,
-              "straight_m": 481,
-              "walk_m": 601,
-              "walk_min": 9,
+              "count": 96,
+              "lat": 37.05131,
+              "lng": 127.053684,
+              "straight_m": 393,
+              "walk_m": 491,
+              "walk_min": 8,
               "walk_source": "estimated"
             }
           ]
@@ -18719,19 +20357,9 @@ window.INFRA_DATA = {
             "sido": "경기",
             "lat": 37.050077,
             "lng": 127.057599,
-            "straight_m": 741,
-            "walk_m": 926,
-            "walk_min": 14,
-            "walk_source": "estimated"
-          },
-          {
-            "name": "율포초등학교",
-            "sido": "경기",
-            "lat": 37.042668,
-            "lng": 127.043479,
-            "straight_m": 763,
-            "walk_m": 954,
-            "walk_min": 15,
+            "straight_m": 611,
+            "walk_m": 764,
+            "walk_min": 12,
             "walk_source": "estimated"
           },
           {
@@ -18739,9 +20367,19 @@ window.INFRA_DATA = {
             "sido": "경기",
             "lat": 37.053232,
             "lng": 127.046336,
-            "straight_m": 904,
-            "walk_m": 1130,
-            "walk_min": 17,
+            "straight_m": 669,
+            "walk_m": 836,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "율포초등학교",
+            "sido": "경기",
+            "lat": 37.042668,
+            "lng": 127.043479,
+            "straight_m": 931,
+            "walk_m": 1164,
+            "walk_min": 18,
             "walk_source": "estimated"
           }
         ],
@@ -18758,9 +20396,9 @@ window.INFRA_DATA = {
             "foreign_cnt": 0,
             "jasago_cnt": 0,
             "special_total": 0,
-            "straight_m": 517,
-            "walk_m": 646,
-            "walk_min": 10,
+            "straight_m": 361,
+            "walk_m": 451,
+            "walk_min": 7,
             "walk_source": "estimated"
           }
         ],
@@ -18771,9 +20409,9 @@ window.INFRA_DATA = {
             "sido": "경기",
             "lat": 37.048264,
             "lng": 127.057004,
-            "straight_m": 589,
-            "walk_m": 736,
-            "walk_min": 11,
+            "straight_m": 533,
+            "walk_m": 666,
+            "walk_min": 10,
             "walk_source": "estimated"
           },
           {
@@ -18782,9 +20420,9 @@ window.INFRA_DATA = {
             "sido": "경기",
             "lat": 37.048267,
             "lng": 127.057006,
-            "straight_m": 590,
-            "walk_m": 738,
-            "walk_min": 12,
+            "straight_m": 534,
+            "walk_m": 668,
+            "walk_min": 10,
             "walk_source": "estimated"
           }
         ],
@@ -18795,26 +20433,14 @@ window.INFRA_DATA = {
             "sido": "경기",
             "lat": 37.045027,
             "lng": 127.05943,
-            "straight_m": 756,
-            "walk_m": 945,
-            "walk_min": 15,
+            "straight_m": 842,
+            "walk_m": 1052,
+            "walk_min": 16,
             "walk_source": "estimated"
           }
         ],
         "department_stores": [],
-        "large_parks": [
-          {
-            "name": "스마트근린공원",
-            "sido": "경기",
-            "area_sqm": 100000,
-            "lat": 37.042533,
-            "lng": 127.04178,
-            "straight_m": 905,
-            "walk_m": 1131,
-            "walk_min": 17,
-            "walk_source": "estimated"
-          }
-        ],
+        "large_parks": [],
         "caution_single": [
           {
             "name": "세븐일레븐 평택고덕산업단지점",
@@ -18822,9 +20448,9 @@ window.INFRA_DATA = {
             "sido": "경기",
             "lat": 37.044597,
             "lng": 127.052774,
-            "straight_m": 222,
-            "walk_m": 278,
-            "walk_min": 5,
+            "straight_m": 462,
+            "walk_m": 578,
+            "walk_min": 9,
             "walk_source": "estimated"
           }
         ]
@@ -20094,6 +21720,6737 @@ window.INFRA_DATA = {
       },
       "radius_3km": {
         "transit_projects": []
+      }
+    },
+    "apt-2026000652": {
+      "apt_id": "apt-2026000652",
+      "apt_name": "서대문포레스트힐 중앙하이츠",
+      "center_lat": 37.5855,
+      "center_lng": 126.9269,
+      "coord_source": "kakao_addr",
+      "sido": "서울",
+      "sigungu": "서대문구",
+      "dong": "홍은동",
+      "addr": "서울특별시 서대문구 홍은동 322-1 일원",
+      "sale_price_84": 53900,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 20,
+          "transfers": 0,
+          "straight_km": 4.9,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 24,
+          "transfers": 1,
+          "straight_km": 7.1,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 36,
+          "transfers": 1,
+          "straight_km": 13.2,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "코오롱",
+          "build_year": null,
+          "lat": 37.585585,
+          "lng": 126.926656,
+          "straight_m": 23,
+          "walk_m": 29,
+          "walk_min": 1,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "힐스테이트서대문포레스트아파트",
+          "build_year": null,
+          "lat": 37.586624,
+          "lng": 126.92468,
+          "straight_m": 232,
+          "walk_m": 290,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "백련산힐스테이트3차아파트",
+          "build_year": null,
+          "lat": 37.587988,
+          "lng": 126.924091,
+          "straight_m": 371,
+          "walk_m": 464,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_apt-2026000652",
+              "sido": "서울",
+              "sigungu": "서대문구",
+              "tier": "대형",
+              "name": "홍은동 대형학원가",
+              "count": 183,
+              "lat": 37.584218,
+              "lng": 126.924676,
+              "straight_m": 242,
+              "walk_m": 302,
+              "walk_min": 5,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "명지초등학교",
+            "sido": "서울",
+            "lat": 37.58364,
+            "lng": 126.928239,
+            "straight_m": 238,
+            "walk_m": 298,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "충암초등학교",
+            "sido": "서울",
+            "lat": 37.585428,
+            "lng": 126.9225,
+            "straight_m": 388,
+            "walk_m": 485,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울홍연초등학교",
+            "sido": "서울",
+            "lat": 37.581962,
+            "lng": 126.930813,
+            "straight_m": 523,
+            "walk_m": 654,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울응암초등학교",
+            "sido": "서울",
+            "lat": 37.588426,
+            "lng": 126.921826,
+            "straight_m": 553,
+            "walk_m": 691,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "명지중학교",
+            "sido": "서울",
+            "sigungu": "서대문구",
+            "lat": 37.584655,
+            "lng": 126.926748,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 95,
+            "walk_m": 119,
+            "walk_min": 2,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "충암중학교",
+            "sido": "서울",
+            "sigungu": "서대문구",
+            "lat": 37.585247,
+            "lng": 126.921934,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 439,
+            "walk_m": 549,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "정원여자중학교",
+            "sido": "서울",
+            "sigungu": "서대문구",
+            "lat": 37.585391,
+            "lng": 126.933423,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 575,
+            "walk_m": 719,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "동신병원 본관",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.5813,
+            "lng": 126.936472,
+            "straight_m": 964,
+            "walk_m": 1205,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [],
+        "department_stores": [],
+        "large_parks": [
+          {
+            "name": "백련산근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.584594,
+            "lng": 126.931386,
+            "straight_m": 408,
+            "walk_m": 510,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "백련근린공원 개방화장실",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.594224,
+            "lng": 126.926118,
+            "straight_m": 972,
+            "walk_m": 1215,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "apt-2026000534": {
+      "apt_id": "apt-2026000534",
+      "apt_name": "천안역 파크드림 리센트",
+      "center_lat": 36.80955,
+      "center_lng": 127.14086,
+      "coord_source": "kakao_addr",
+      "sido": "충남",
+      "sigungu": "천안시 서북구",
+      "dong": "성정동",
+      "addr": "충청남도 천안시 서북구 성정동 212-1번지 일원",
+      "sale_price_84": 59000,
+      "cbd_commute": null,
+      "nearby_apts": [
+        {
+          "name": "힐스테이트천안역스카이움아파트 (2027년08월예정)",
+          "build_year": null,
+          "lat": 36.808045,
+          "lng": 127.141956,
+          "straight_m": 194,
+          "walk_m": 242,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "공작아파트",
+          "build_year": null,
+          "lat": 36.810039,
+          "lng": 127.138425,
+          "straight_m": 224,
+          "walk_m": 280,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "천안역사동아라이크텐아파트",
+          "build_year": 2021,
+          "lat": 36.808732,
+          "lng": 127.144031,
+          "straight_m": 297,
+          "walk_m": 371,
+          "walk_min": 6,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": 39000,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": {
+            "diff_manwon": 20000,
+            "diff_pct": 51.3,
+            "label": "주변 대비 높음"
+          }
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "천안역",
+            "sido": "충남",
+            "lines": [
+              "1호선"
+            ],
+            "is_transfer": false,
+            "lat": 36.810523,
+            "lng": 127.146489,
+            "straight_m": 513,
+            "walk_m": 641,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "봉명역",
+            "sido": "충남",
+            "lines": [
+              "1호선"
+            ],
+            "is_transfer": false,
+            "lat": 36.80142,
+            "lng": 127.136038,
+            "straight_m": 1001,
+            "walk_m": 1251,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_apt-2026000534",
+              "sido": "충남",
+              "sigungu": "천안시 서북구",
+              "tier": "소규모",
+              "name": "성정동 소규모학원가",
+              "count": 64,
+              "lat": 36.808798,
+              "lng": 127.141991,
+              "straight_m": 131,
+              "walk_m": 164,
+              "walk_min": 3,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [
+          {
+            "name": "천안와촌초등학교",
+            "sido": "충남",
+            "lat": 36.806304,
+            "lng": 127.144716,
+            "straight_m": 498,
+            "walk_m": 622,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "천안성정초등학교",
+            "sido": "충남",
+            "lat": 36.815605,
+            "lng": 127.140528,
+            "straight_m": 674,
+            "walk_m": 842,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "천안봉명초등학교",
+            "sido": "충남",
+            "lat": 36.805382,
+            "lng": 127.135023,
+            "straight_m": 696,
+            "walk_m": 870,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "천안봉서초등학교",
+            "sido": "충남",
+            "lat": 36.812505,
+            "lng": 127.131216,
+            "straight_m": 919,
+            "walk_m": 1149,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "천안계광중학교",
+            "sido": "충남",
+            "sigungu": "천안시 서북구",
+            "lat": 36.808022,
+            "lng": 127.133634,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 665,
+            "walk_m": 831,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "천안서여자중학교",
+            "sido": "충남",
+            "sigungu": "천안시 서북구",
+            "lat": 36.80406,
+            "lng": 127.134117,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 856,
+            "walk_m": 1070,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [],
+        "marts": [
+          {
+            "name": "천안농협 하나로마트",
+            "brand": "하나로마트",
+            "sido": "충남",
+            "lat": 36.813025,
+            "lng": 127.148607,
+            "straight_m": 791,
+            "walk_m": 989,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [],
+        "large_parks": [],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "성정동 숙박·유흥 밀집구역",
+            "count": 93,
+            "lat": 36.810182,
+            "lng": 127.14045,
+            "straight_m": 79,
+            "walk_m": 99,
+            "walk_min": 2,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "apt-2026000608": {
+      "apt_id": "apt-2026000608",
+      "apt_name": "디에이치 반포124",
+      "center_lat": 37.50329,
+      "center_lng": 126.98744,
+      "coord_source": "kakao_addr",
+      "sido": "서울",
+      "sigungu": "서초구",
+      "dong": "반포동",
+      "addr": "서울특별시 서초구 반포동 810번지 일대",
+      "sale_price_84": 346800,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 24,
+          "transfers": 1,
+          "straight_km": 7.0,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 22,
+          "transfers": 0,
+          "straight_km": 5.9,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 17,
+          "transfers": 0,
+          "straight_km": 3.6,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "한신아파트",
+          "build_year": 1999,
+          "lat": 37.502171,
+          "lng": 126.987727,
+          "straight_m": 127,
+          "walk_m": 159,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": 142000,
+            "latest_jeonse": 100000,
+            "latest_jeonse_ratio": 70.4,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": {
+            "diff_manwon": 204800,
+            "diff_pct": 144.2,
+            "label": "주변 대비 높음"
+          }
+        },
+        {
+          "name": "반포래미안트리니원아파트",
+          "build_year": null,
+          "lat": 37.50048,
+          "lng": 126.988878,
+          "straight_m": 337,
+          "walk_m": 421,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "아크로리버파크아파트",
+          "build_year": 2016,
+          "lat": 37.506198,
+          "lng": 126.992996,
+          "straight_m": 587,
+          "walk_m": 734,
+          "walk_min": 11,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": 542000,
+            "latest_jeonse": 200000,
+            "latest_jeonse_ratio": 36.9,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": {
+            "diff_manwon": -195200,
+            "diff_pct": -36.0,
+            "label": "주변 대비 저렴"
+          }
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "구반포역",
+            "sido": "서울",
+            "lines": [
+              "9호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.50144,
+            "lng": 126.987465,
+            "straight_m": 206,
+            "walk_m": 258,
+            "walk_min": 4,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "동작역",
+            "sido": "서울",
+            "lines": [
+              "4호선",
+              "9호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.50298,
+            "lng": 126.980315,
+            "straight_m": 629,
+            "walk_m": 786,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "신반포역",
+            "sido": "서울",
+            "lines": [
+              "9호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.503509,
+            "lng": 126.996082,
+            "straight_m": 763,
+            "walk_m": 954,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_apt-2026000608",
+              "sido": "서울",
+              "sigungu": "서초구",
+              "tier": "대형",
+              "name": "반포동 대형학원가",
+              "count": 127,
+              "lat": 37.50213,
+              "lng": 126.986909,
+              "straight_m": 137,
+              "walk_m": 171,
+              "walk_min": 3,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울반포초등학교",
+            "sido": "서울",
+            "lat": 37.503163,
+            "lng": 126.991025,
+            "straight_m": 317,
+            "walk_m": 396,
+            "walk_min": 6,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울서래초등학교",
+            "sido": "서울",
+            "lat": 37.496268,
+            "lng": 126.989334,
+            "straight_m": 798,
+            "walk_m": 998,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "계성초등학교",
+            "sido": "서울",
+            "lat": 37.504691,
+            "lng": 126.996734,
+            "straight_m": 835,
+            "walk_m": 1044,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울잠원초등학교",
+            "sido": "서울",
+            "lat": 37.501974,
+            "lng": 126.997928,
+            "straight_m": 937,
+            "walk_m": 1171,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "세화여자중학교",
+            "sido": "서울",
+            "sigungu": "서초구",
+            "lat": 37.502006,
+            "lng": 126.994237,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 616,
+            "walk_m": 770,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "신반포중학교",
+            "sido": "서울",
+            "sigungu": "서초구",
+            "lat": 37.506021,
+            "lng": 126.995788,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 797,
+            "walk_m": 996,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [],
+        "marts": [],
+        "department_stores": [],
+        "large_parks": [
+          {
+            "name": "반포근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.498609,
+            "lng": 126.991239,
+            "straight_m": 619,
+            "walk_m": 774,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "rem-2026930054": {
+      "apt_id": "rem-2026930054",
+      "apt_name": "동작 보라매역 프리센트 (무순위)",
+      "center_lat": 37.498,
+      "center_lng": 126.92073,
+      "coord_source": "kakao_addr",
+      "sido": "서울",
+      "sigungu": "동작구",
+      "dong": "신대방동",
+      "addr": "서울특별시 동작구 신대방동 377-1",
+      "sale_price_84": 66100,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 28,
+          "transfers": 1,
+          "straight_km": 9.0,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 15,
+          "transfers": 0,
+          "straight_km": 2.6,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 28,
+          "transfers": 1,
+          "straight_km": 9.4,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "벽산아파트",
+          "build_year": null,
+          "lat": 37.497389,
+          "lng": 126.921704,
+          "straight_m": 110,
+          "walk_m": 138,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "샤틀레아파트",
+          "build_year": null,
+          "lat": 37.499049,
+          "lng": 126.91916,
+          "straight_m": 181,
+          "walk_m": 226,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "보라매코오롱하늘채아파트",
+          "build_year": null,
+          "lat": 37.498532,
+          "lng": 126.923119,
+          "straight_m": 219,
+          "walk_m": 274,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "보라매역",
+            "sido": "서울",
+            "lines": [
+              "7호선",
+              "신림선"
+            ],
+            "is_transfer": true,
+            "lat": 37.499921,
+            "lng": 126.920612,
+            "straight_m": 214,
+            "walk_m": 268,
+            "walk_min": 4,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "보라매공원역",
+            "sido": "서울",
+            "lines": [
+              "신림선"
+            ],
+            "is_transfer": false,
+            "lat": 37.495446,
+            "lng": 126.918141,
+            "straight_m": 364,
+            "walk_m": 455,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "보라매병원역",
+            "sido": "서울",
+            "lines": [
+              "신림선"
+            ],
+            "is_transfer": false,
+            "lat": 37.492964,
+            "lng": 126.92355,
+            "straight_m": 613,
+            "walk_m": 766,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "신대방삼거리역",
+            "sido": "서울",
+            "lines": [
+              "7호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.499757,
+            "lng": 126.928211,
+            "straight_m": 688,
+            "walk_m": 860,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울지방병무청역",
+            "sido": "서울",
+            "lines": [
+              "신림선"
+            ],
+            "is_transfer": false,
+            "lat": 37.506055,
+            "lng": 126.922714,
+            "straight_m": 913,
+            "walk_m": 1141,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_rem-2026930054",
+              "sido": "서울",
+              "sigungu": "동작구",
+              "tier": "대형",
+              "name": "신대방동 대형학원가",
+              "count": 325,
+              "lat": 37.499454,
+              "lng": 126.920769,
+              "straight_m": 162,
+              "walk_m": 202,
+              "walk_min": 4,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울보라매초등학교",
+            "sido": "서울",
+            "lat": 37.495915,
+            "lng": 126.916079,
+            "straight_m": 471,
+            "walk_m": 589,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울대방초등학교",
+            "sido": "서울",
+            "lat": 37.502324,
+            "lng": 126.919378,
+            "straight_m": 495,
+            "walk_m": 619,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울대림초등학교",
+            "sido": "서울",
+            "lat": 37.500613,
+            "lng": 126.925383,
+            "straight_m": 503,
+            "walk_m": 629,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울대길초등학교",
+            "sido": "서울",
+            "lat": 37.498179,
+            "lng": 126.913018,
+            "straight_m": 681,
+            "walk_m": 851,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "문창중학교",
+            "sido": "서울",
+            "sigungu": "동작구",
+            "lat": 37.495908,
+            "lng": 126.922248,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 268,
+            "walk_m": 335,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "강남중학교",
+            "sido": "서울",
+            "sigungu": "동작구",
+            "lat": 37.502706,
+            "lng": 126.922807,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 554,
+            "walk_m": 692,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "신길중학교",
+            "sido": "서울",
+            "sigungu": "동작구",
+            "lat": 37.501991,
+            "lng": 126.915503,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 640,
+            "walk_m": 800,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "서울특별시 보라매병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.49378,
+            "lng": 126.924174,
+            "straight_m": 559,
+            "walk_m": 699,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "영등포농협 하나로마트 병무청역점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.505368,
+            "lng": 126.921989,
+            "straight_m": 827,
+            "walk_m": 1034,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [
+          {
+            "name": "롯데백화점관악점 주차장",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.490749,
+            "lng": 126.924624,
+            "straight_m": 876,
+            "walk_m": 1095,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "샤틴 롯데백화점관악점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.49067,
+            "lng": 126.924623,
+            "straight_m": 884,
+            "walk_m": 1105,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "어울숲근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.504224,
+            "lng": 126.914332,
+            "straight_m": 893,
+            "walk_m": 1116,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "신대방동 숙박·유흥 밀집구역",
+            "count": 8,
+            "lat": 37.498688,
+            "lng": 126.918996,
+            "straight_m": 171,
+            "walk_m": 214,
+            "walk_min": 4,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "난곡선 경전철",
+            "station": "보라매공원역(환승)",
+            "sido": "서울",
+            "status": "예타추진",
+            "target_open": "일정미정",
+            "note": "신림선 환승 연계",
+            "lat": 37.4932,
+            "lng": 126.9182,
+            "straight_km": 0.58
+          },
+          {
+            "line": "GTX-B",
+            "station": "여의도역",
+            "sido": "서울",
+            "status": "착공확정",
+            "target_open": "2030년 목표",
+            "note": "5·9호선 금융업무지구",
+            "lat": 37.5216,
+            "lng": 126.9242,
+            "straight_km": 2.64
+          },
+          {
+            "line": "GTX-B",
+            "station": "신도림역",
+            "sido": "서울",
+            "status": "착공확정",
+            "target_open": "2030년 목표",
+            "note": "1·2호선 환승",
+            "lat": 37.5089,
+            "lng": 126.8912,
+            "straight_km": 2.87
+          }
+        ]
+      }
+    },
+    "urb-2026950104": {
+      "apt_id": "urb-2026950104",
+      "apt_name": "선유 노블레르",
+      "center_lat": 37.54063,
+      "center_lng": 126.89028,
+      "coord_source": "kakao_addr",
+      "sido": "서울",
+      "sigungu": "영등포구",
+      "dong": "",
+      "addr": "서울특별시 영등포구 양평동6가 2-1",
+      "sale_price_84": 59700,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 26,
+          "transfers": 1,
+          "straight_km": 8.1,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 17,
+          "transfers": 0,
+          "straight_km": 3.7,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 35,
+          "transfers": 1,
+          "straight_km": 13.0,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "양평동한신아파트",
+          "build_year": null,
+          "lat": 37.540116,
+          "lng": 126.892105,
+          "straight_m": 171,
+          "walk_m": 214,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "동양아파트",
+          "build_year": null,
+          "lat": 37.542529,
+          "lng": 126.889675,
+          "straight_m": 218,
+          "walk_m": 272,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "동보아파트",
+          "build_year": null,
+          "lat": 37.537944,
+          "lng": 126.890796,
+          "straight_m": 302,
+          "walk_m": 378,
+          "walk_min": 6,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "선유도역",
+            "sido": "서울",
+            "lines": [
+              "9호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.538159,
+            "lng": 126.893334,
+            "straight_m": 385,
+            "walk_m": 481,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "신목동역",
+            "sido": "서울",
+            "lines": [
+              "9호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.544288,
+            "lng": 126.883096,
+            "straight_m": 753,
+            "walk_m": 941,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_urb-2026950104",
+              "sido": "서울",
+              "sigungu": "영등포구",
+              "tier": "대형",
+              "name": "영등포구 대형학원가",
+              "count": 116,
+              "lat": 37.539535,
+              "lng": 126.892647,
+              "straight_m": 242,
+              "walk_m": 302,
+              "walk_min": 5,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울당산초등학교",
+            "sido": "서울",
+            "lat": 37.539601,
+            "lng": 126.896468,
+            "straight_m": 557,
+            "walk_m": 696,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울목원초등학교",
+            "sido": "서울",
+            "lat": 37.542943,
+            "lng": 126.882455,
+            "straight_m": 736,
+            "walk_m": 920,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울선유초등학교",
+            "sido": "서울",
+            "lat": 37.532876,
+            "lng": 126.892776,
+            "straight_m": 890,
+            "walk_m": 1112,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울경인초등학교",
+            "sido": "서울",
+            "lat": 37.533072,
+            "lng": 126.886354,
+            "straight_m": 909,
+            "walk_m": 1136,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "양정중학교",
+            "sido": "서울",
+            "sigungu": "영등포구",
+            "lat": 37.535401,
+            "lng": 126.886911,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 653,
+            "walk_m": 816,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "월촌중학교",
+            "sido": "서울",
+            "sigungu": "영등포구",
+            "lat": 37.537924,
+            "lng": 126.882884,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 718,
+            "walk_m": 898,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "선유중학교",
+            "sido": "서울",
+            "sigungu": "영등포구",
+            "lat": 37.533062,
+            "lng": 126.894477,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 919,
+            "walk_m": 1149,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [],
+        "marts": [],
+        "department_stores": [],
+        "large_parks": [],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "urb-2026950102": {
+      "apt_id": "urb-2026950102",
+      "apt_name": "왕십리역 어반홈스 A동",
+      "center_lat": 37.56335,
+      "center_lng": 127.03485,
+      "coord_source": "kakao_addr",
+      "sido": "서울",
+      "sigungu": "성동구",
+      "dong": "도선동",
+      "addr": "서울특별시 성동구 도선동 114,115번지",
+      "sale_price_84": 59000,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 20,
+          "transfers": 0,
+          "straight_km": 5.1,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 31,
+          "transfers": 1,
+          "straight_km": 10.8,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 24,
+          "transfers": 1,
+          "straight_km": 7.3,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "성동삼성쉐르빌아파트",
+          "build_year": null,
+          "lat": 37.564394,
+          "lng": 127.034939,
+          "straight_m": 116,
+          "walk_m": 145,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "THE청아진아파트",
+          "build_year": null,
+          "lat": 37.565112,
+          "lng": 127.034795,
+          "straight_m": 196,
+          "walk_m": 245,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "상왕십리역청년주택아파트 (2027년05월예정)",
+          "build_year": null,
+          "lat": 37.563553,
+          "lng": 127.032328,
+          "straight_m": 223,
+          "walk_m": 279,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "왕십리역",
+            "sido": "서울",
+            "lines": [
+              "5호선",
+              "2호선",
+              "경의중앙선",
+              "수인분당선"
+            ],
+            "is_transfer": true,
+            "lat": 37.56204,
+            "lng": 127.037331,
+            "straight_m": 263,
+            "walk_m": 329,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "상왕십리역",
+            "sido": "서울",
+            "lines": [
+              "2호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.564437,
+            "lng": 127.029272,
+            "straight_m": 506,
+            "walk_m": 632,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "마장역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.566139,
+            "lng": 127.042985,
+            "straight_m": 781,
+            "walk_m": 976,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "행당역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.557364,
+            "lng": 127.029512,
+            "straight_m": 815,
+            "walk_m": 1019,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_urb-2026950102",
+              "sido": "서울",
+              "sigungu": "성동구",
+              "tier": "대형",
+              "name": "도선동 대형학원가",
+              "count": 263,
+              "lat": 37.562342,
+              "lng": 127.034308,
+              "straight_m": 122,
+              "walk_m": 152,
+              "walk_min": 3,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울무학초등학교",
+            "sido": "서울",
+            "lat": 37.563263,
+            "lng": 127.029645,
+            "straight_m": 459,
+            "walk_m": 574,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울동명초등학교",
+            "sido": "서울",
+            "lat": 37.568873,
+            "lng": 127.035584,
+            "straight_m": 618,
+            "walk_m": 772,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울행당초등학교",
+            "sido": "서울",
+            "lat": 37.556548,
+            "lng": 127.034636,
+            "straight_m": 757,
+            "walk_m": 946,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울숭신초등학교",
+            "sido": "서울",
+            "lat": 37.56774,
+            "lng": 127.027963,
+            "straight_m": 779,
+            "walk_m": 974,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "동마중학교",
+            "sido": "서울",
+            "sigungu": "성동구",
+            "lat": 37.562702,
+            "lng": 127.039936,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 454,
+            "walk_m": 568,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "무학중학교",
+            "sido": "서울",
+            "sigungu": "성동구",
+            "lat": 37.557626,
+            "lng": 127.032052,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 683,
+            "walk_m": 854,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "한양대학교사범대학부속중학교",
+            "sido": "서울",
+            "sigungu": "성동구",
+            "lat": 37.561702,
+            "lng": 127.043245,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 762,
+            "walk_m": 952,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "베스티안서울병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.565102,
+            "lng": 127.028014,
+            "straight_m": 633,
+            "walk_m": 791,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "이마트 왕십리점",
+            "brand": "이마트",
+            "sido": "서울",
+            "lat": 37.561704,
+            "lng": 127.038736,
+            "straight_m": 388,
+            "walk_m": 485,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "롯데마트 행당역점",
+            "brand": "롯데마트",
+            "sido": "서울",
+            "lat": 37.55656,
+            "lng": 127.028769,
+            "straight_m": 926,
+            "walk_m": 1158,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [],
+        "large_parks": [
+          {
+            "name": "행당근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.557493,
+            "lng": 127.036237,
+            "straight_m": 663,
+            "walk_m": 829,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "무학봉근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.562547,
+            "lng": 127.026164,
+            "straight_m": 771,
+            "walk_m": 964,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "도선동 숙박·유흥 밀집구역",
+            "count": 44,
+            "lat": 37.562996,
+            "lng": 127.034682,
+            "straight_m": 42,
+            "walk_m": 52,
+            "walk_min": 1,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-B",
+            "station": "청량리역",
+            "sido": "서울",
+            "status": "착공확정",
+            "target_open": "2030년 목표",
+            "note": "동북권 광역환승 허브",
+            "lat": 37.5802,
+            "lng": 127.0468,
+            "straight_km": 2.15
+          }
+        ]
+      }
+    },
+    "urb-2026950101": {
+      "apt_id": "urb-2026950101",
+      "apt_name": "에르노 플레이스 위례",
+      "center_lat": 37.45836,
+      "center_lng": 127.14799,
+      "coord_source": "kakao_addr",
+      "sido": "경기",
+      "sigungu": "성남시 수정구",
+      "dong": "복정동",
+      "addr": "경기도 성남시 수정구 복정1 공공주택지구 업무1-2BL(복정동 195, 196, 197번지 일원)",
+      "sale_price_84": 139100,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 47,
+          "transfers": 1,
+          "straight_km": 19.2,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 51,
+          "transfers": 1,
+          "straight_km": 21.0,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 32,
+          "transfers": 1,
+          "straight_km": 11.5,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "남위례역수자인더퍼스트아파트",
+          "build_year": null,
+          "lat": 37.459417,
+          "lng": 127.144083,
+          "straight_m": 364,
+          "walk_m": 455,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "위례포레스트사랑으로부영아파트",
+          "build_year": null,
+          "lat": 37.461945,
+          "lng": 127.14554,
+          "straight_m": 454,
+          "walk_m": 568,
+          "walk_min": 9,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "산성역포레스티아아파트",
+          "build_year": null,
+          "lat": 37.455152,
+          "lng": 127.148816,
+          "straight_m": 364,
+          "walk_m": 455,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "산성역",
+            "sido": "경기",
+            "lines": [
+              "8호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.456881,
+            "lng": 127.149942,
+            "straight_m": 238,
+            "walk_m": 298,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "남위례역",
+            "sido": "경기",
+            "lines": [
+              "8호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.462723,
+            "lng": 127.139351,
+            "straight_m": 904,
+            "walk_m": 1130,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_urb-2026950101",
+              "sido": "경기",
+              "sigungu": "성남시 수정구",
+              "tier": "소규모",
+              "name": "복정동 소규모학원가",
+              "count": 42,
+              "lat": 37.454124,
+              "lng": 127.149173,
+              "straight_m": 482,
+              "walk_m": 602,
+              "walk_min": 9,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [
+          {
+            "name": "위례해솔초등학교",
+            "sido": "경기",
+            "lat": 37.460464,
+            "lng": 127.139784,
+            "straight_m": 761,
+            "walk_m": 951,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "성남북초등학교",
+            "sido": "경기",
+            "lat": 37.45155,
+            "lng": 127.151379,
+            "straight_m": 814,
+            "walk_m": 1018,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "위례한빛초등학교",
+            "sido": "경기",
+            "lat": 37.465831,
+            "lng": 127.147144,
+            "straight_m": 834,
+            "walk_m": 1042,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "성남신흥초등학교",
+            "sido": "경기",
+            "lat": 37.450613,
+            "lng": 127.143422,
+            "straight_m": 951,
+            "walk_m": 1189,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "창성중학교",
+            "sido": "경기",
+            "sigungu": "성남시 수정구",
+            "lat": 37.460734,
+            "lng": 127.153539,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 556,
+            "walk_m": 695,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "성남문원중학교",
+            "sido": "경기",
+            "sigungu": "성남시 수정구",
+            "lat": 37.461144,
+            "lng": 127.157267,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 875,
+            "walk_m": 1094,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "상원여자중학교",
+            "sido": "경기",
+            "sigungu": "성남시 수정구",
+            "lat": 37.457027,
+            "lng": 127.158077,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 903,
+            "walk_m": 1129,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [],
+        "marts": [],
+        "department_stores": [],
+        "large_parks": [],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "위례신사선·위례삼동선",
+            "station": "을지대·신구대역(추진)",
+            "sido": "경기",
+            "status": "예타·추진중",
+            "target_open": "2030년대 목표",
+            "note": "위례~성남 원도심~광주 삼동",
+            "lat": 37.4608,
+            "lng": 127.1642,
+            "straight_km": 1.46
+          }
+        ]
+      }
+    },
+    "urb-2026950099": {
+      "apt_id": "urb-2026950099",
+      "apt_name": "더샵 퍼스트월드",
+      "center_lat": 37.59589,
+      "center_lng": 127.09203,
+      "coord_source": "kakao_addr",
+      "sido": "서울",
+      "sigungu": "중랑구",
+      "dong": "상봉동",
+      "addr": "서울특별시 중랑구 상봉동 83-1번지 일대",
+      "sale_price_84": 98000,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 31,
+          "transfers": 1,
+          "straight_km": 10.7,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 43,
+          "transfers": 1,
+          "straight_km": 16.9,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 34,
+          "transfers": 1,
+          "straight_km": 12.3,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "상봉센트럴아이파크아파트 (2030년03월예정)",
+          "build_year": null,
+          "lat": 37.596382,
+          "lng": 127.093627,
+          "straight_m": 151,
+          "walk_m": 189,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "한일써너스빌아파트",
+          "build_year": null,
+          "lat": 37.597102,
+          "lng": 127.091182,
+          "straight_m": 154,
+          "walk_m": 192,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "상봉7재정비촉진구역아파트 (예정)",
+          "build_year": null,
+          "lat": 37.595853,
+          "lng": 127.090372,
+          "straight_m": 146,
+          "walk_m": 182,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "망우역",
+            "sido": "서울",
+            "lines": [
+              "경의중앙선",
+              "경춘선"
+            ],
+            "is_transfer": true,
+            "lat": 37.599296,
+            "lng": 127.092367,
+            "straight_m": 380,
+            "walk_m": 475,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "상봉역",
+            "sido": "서울",
+            "lines": [
+              "7호선",
+              "경의중앙선",
+              "경춘선"
+            ],
+            "is_transfer": true,
+            "lat": 37.595585,
+            "lng": 127.085754,
+            "straight_m": 554,
+            "walk_m": 692,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "면목역",
+            "sido": "서울",
+            "lines": [
+              "7호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.588715,
+            "lng": 127.087504,
+            "straight_m": 892,
+            "walk_m": 1115,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_urb-2026950099",
+              "sido": "서울",
+              "sigungu": "중랑구",
+              "tier": "대형",
+              "name": "상봉동 대형학원가",
+              "count": 184,
+              "lat": 37.596861,
+              "lng": 127.0926,
+              "straight_m": 119,
+              "walk_m": 149,
+              "walk_min": 3,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울면목초등학교",
+            "sido": "서울",
+            "lat": 37.590971,
+            "lng": 127.088073,
+            "straight_m": 649,
+            "walk_m": 811,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울상봉초등학교",
+            "sido": "서울",
+            "lat": 37.59842,
+            "lng": 127.083701,
+            "straight_m": 786,
+            "walk_m": 982,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울면일초등학교",
+            "sido": "서울",
+            "lat": 37.592053,
+            "lng": 127.099779,
+            "straight_m": 805,
+            "walk_m": 1006,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울중화초등학교",
+            "sido": "서울",
+            "lat": 37.602949,
+            "lng": 127.094519,
+            "straight_m": 815,
+            "walk_m": 1019,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "혜원여자중학교",
+            "sido": "서울",
+            "sigungu": "중랑구",
+            "lat": 37.592593,
+            "lng": 127.096725,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 553,
+            "walk_m": 691,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "상봉중학교",
+            "sido": "서울",
+            "sigungu": "중랑구",
+            "lat": 37.601424,
+            "lng": 127.090286,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 634,
+            "walk_m": 792,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "신현중학교",
+            "sido": "서울",
+            "sigungu": "중랑구",
+            "lat": 37.604385,
+            "lng": 127.091626,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 945,
+            "walk_m": 1181,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [],
+        "marts": [
+          {
+            "name": "코스트코코리아 상봉점",
+            "brand": "코스트코",
+            "sido": "서울",
+            "lat": 37.596865,
+            "lng": 127.090213,
+            "straight_m": 193,
+            "walk_m": 241,
+            "walk_min": 4,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "홈플러스 서울상봉점",
+            "brand": "홈플러스",
+            "sido": "서울",
+            "lat": 37.597804,
+            "lng": 127.08982,
+            "straight_m": 288,
+            "walk_m": 360,
+            "walk_min": 6,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [],
+        "large_parks": [],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "상봉동 숙박·유흥 밀집구역",
+            "count": 37,
+            "lat": 37.59586,
+            "lng": 127.091314,
+            "straight_m": 63,
+            "walk_m": 79,
+            "walk_min": 2,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "urb-2026950100": {
+      "apt_id": "urb-2026950100",
+      "apt_name": "호반써밋 에디션 위례",
+      "center_lat": 37.48855,
+      "center_lng": 127.15755,
+      "coord_source": "kakao_addr",
+      "sido": "경기",
+      "sigungu": "하남시",
+      "dong": "학암동",
+      "addr": "경기도 하남시 학암동 648, 648-1 일원 (위례택지개발지구 일반상업용지 9-1, 9-2BL)",
+      "sale_price_84": 183700,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 45,
+          "transfers": 1,
+          "straight_km": 18.1,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 51,
+          "transfers": 1,
+          "straight_km": 20.9,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 32,
+          "transfers": 1,
+          "straight_km": 11.5,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "위례로제비앙아파트",
+          "build_year": null,
+          "lat": 37.486839,
+          "lng": 127.158522,
+          "straight_m": 209,
+          "walk_m": 261,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "힐스테이트센트럴위례아파트",
+          "build_year": null,
+          "lat": 37.486405,
+          "lng": 127.154581,
+          "straight_m": 354,
+          "walk_m": 442,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "위례포레자이아파트",
+          "build_year": null,
+          "lat": 37.486771,
+          "lng": 127.161089,
+          "straight_m": 370,
+          "walk_m": 462,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "마천역",
+            "sido": "경기",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.495038,
+            "lng": 127.15286,
+            "straight_m": 832,
+            "walk_m": 1040,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_urb-2026950100",
+              "sido": "경기",
+              "sigungu": "하남시",
+              "tier": "소규모",
+              "name": "학암동 소규모학원가",
+              "count": 93,
+              "lat": 37.487838,
+              "lng": 127.158266,
+              "straight_m": 101,
+              "walk_m": 126,
+              "walk_min": 2,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [
+          {
+            "name": "위례숲초등학교",
+            "sido": "경기",
+            "lat": 37.485234,
+            "lng": 127.158034,
+            "straight_m": 371,
+            "walk_m": 464,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [],
+        "hospitals": [],
+        "marts": [],
+        "department_stores": [],
+        "large_parks": [
+          {
+            "name": "위례호수공원 다목적광장",
+            "sido": "경기",
+            "area_sqm": 100000,
+            "lat": 37.490928,
+            "lng": 127.150979,
+            "straight_m": 637,
+            "walk_m": 796,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "위례호수공원 실버마당",
+            "sido": "경기",
+            "area_sqm": 100000,
+            "lat": 37.490596,
+            "lng": 127.150526,
+            "straight_m": 660,
+            "walk_m": 825,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "urb-2026950097": {
+      "apt_id": "urb-2026950097",
+      "apt_name": "힐스테이트 오송레이크센트럴 2단지",
+      "center_lat": 36.63309,
+      "center_lng": 127.32923,
+      "coord_source": "kakao_addr",
+      "sido": "충북",
+      "sigungu": "청주시 흥덕구",
+      "dong": "오송읍",
+      "addr": "충청북도 청주시 흥덕구 오송읍 연제리 664-8",
+      "sale_price_84": 37900,
+      "cbd_commute": null,
+      "nearby_apts": [
+        {
+          "name": "오송상록롯데캐슬아파트",
+          "build_year": null,
+          "lat": 36.629322,
+          "lng": 127.328547,
+          "straight_m": 423,
+          "walk_m": 529,
+          "walk_min": 8,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "모아미래도아파트",
+          "build_year": null,
+          "lat": 36.630466,
+          "lng": 127.326759,
+          "straight_m": 366,
+          "walk_m": 458,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "오송경남아너스빌아파트",
+          "build_year": null,
+          "lat": 36.628929,
+          "lng": 127.33017,
+          "straight_m": 470,
+          "walk_m": 588,
+          "walk_min": 9,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_urb-2026950097",
+              "sido": "충북",
+              "sigungu": "청주시 흥덕구",
+              "tier": "소규모",
+              "name": "오송읍 소규모학원가",
+              "count": 48,
+              "lat": 36.631066,
+              "lng": 127.329231,
+              "straight_m": 225,
+              "walk_m": 281,
+              "walk_min": 5,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [
+          {
+            "name": "만수초등학교",
+            "sido": "충북",
+            "lat": 36.627097,
+            "lng": 127.329133,
+            "straight_m": 666,
+            "walk_m": 832,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "오송중학교",
+            "sido": "충북",
+            "sigungu": "청주시 흥덕구",
+            "lat": 36.626621,
+            "lng": 127.330383,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 727,
+            "walk_m": 909,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "베스티안병원",
+            "grade": "종합병원",
+            "sido": "충북",
+            "lat": 36.636422,
+            "lng": 127.321626,
+            "straight_m": 773,
+            "walk_m": 966,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "오송농협 하나로마트 의료단지점",
+            "brand": "하나로마트",
+            "sido": "충북",
+            "lat": 36.630036,
+            "lng": 127.331284,
+            "straight_m": 386,
+            "walk_m": 482,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [],
+        "large_parks": [
+          {
+            "name": "오송호수공원 주차장1",
+            "sido": "충북",
+            "area_sqm": 100000,
+            "lat": 36.632529,
+            "lng": 127.325342,
+            "straight_m": 353,
+            "walk_m": 441,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "오송호수공원파크골프장",
+            "sido": "충북",
+            "area_sqm": 100000,
+            "lat": 36.63269,
+            "lng": 127.324168,
+            "straight_m": 454,
+            "walk_m": 568,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": [
+          {
+            "name": "스타벅스 오송바이오산업단지점",
+            "category": "산업단지",
+            "sido": "충북",
+            "lat": 36.63262,
+            "lng": 127.327236,
+            "straight_m": 185,
+            "walk_m": 231,
+            "walk_min": 4,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "urb-2026950089": {
+      "apt_id": "urb-2026950089",
+      "apt_name": "청라 아크원 푸르지오",
+      "center_lat": 37.53657,
+      "center_lng": 126.62005,
+      "coord_source": "kakao_addr",
+      "sido": "인천",
+      "sigungu": "서해구",
+      "dong": "청라동",
+      "addr": "인천광역시 서해구 청라동 86-1번지(인천경제자유구역 청라국제도시 M5BL)",
+      "sale_price_84": 98900,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 72,
+          "transfers": 1,
+          "straight_km": 31.6,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 62,
+          "transfers": 1,
+          "straight_km": 26.9,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 81,
+          "transfers": 2,
+          "straight_km": 36.2,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "청라모아미래도아파트",
+          "build_year": null,
+          "lat": 37.538603,
+          "lng": 126.62059,
+          "straight_m": 231,
+          "walk_m": 289,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "청라국제업무단지센텀대광로제비앙아파트",
+          "build_year": null,
+          "lat": 37.538706,
+          "lng": 126.622363,
+          "straight_m": 313,
+          "walk_m": 391,
+          "walk_min": 6,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "청라호반써밋아파트",
+          "build_year": null,
+          "lat": 37.537247,
+          "lng": 126.625552,
+          "straight_m": 491,
+          "walk_m": 614,
+          "walk_min": 10,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_urb-2026950089",
+              "sido": "인천",
+              "sigungu": "서해구",
+              "tier": "소규모",
+              "name": "청라동 소규모학원가",
+              "count": 56,
+              "lat": 37.538734,
+              "lng": 126.622483,
+              "straight_m": 322,
+              "walk_m": 402,
+              "walk_min": 6,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [],
+        "middle": [
+          {
+            "name": "인천경연초중학교",
+            "sido": "인천",
+            "sigungu": "서해구",
+            "lat": 37.538397,
+            "lng": 126.626114,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 572,
+            "walk_m": 715,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [],
+        "marts": [
+          {
+            "name": "코스트코코리아 청라점",
+            "brand": "코스트코",
+            "sido": "인천",
+            "lat": 37.539697,
+            "lng": 126.617501,
+            "straight_m": 414,
+            "walk_m": 518,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [],
+        "large_parks": [
+          {
+            "name": "GS더프레시 청라호수공원점",
+            "sido": "인천",
+            "area_sqm": 100000,
+            "lat": 37.539149,
+            "lng": 126.622139,
+            "straight_m": 341,
+            "walk_m": 426,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "본죽&비빔밥cafe 인천청라호수공원점",
+            "sido": "인천",
+            "area_sqm": 100000,
+            "lat": 37.533693,
+            "lng": 126.627723,
+            "straight_m": 748,
+            "walk_m": 935,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "urb-2026950098": {
+      "apt_id": "urb-2026950098",
+      "apt_name": "아르뮤제자이",
+      "center_lat": 37.3172,
+      "center_lng": 126.85007,
+      "coord_source": "kakao_addr",
+      "sido": "경기",
+      "sigungu": "안산시 상록구",
+      "dong": "성포동",
+      "addr": "경기도 안산시 상록구 성포동 586번지",
+      "sale_price_84": 75800,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 68,
+          "transfers": 1,
+          "straight_km": 29.8,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 56,
+          "transfers": 1,
+          "straight_km": 23.7,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 60,
+          "transfers": 1,
+          "straight_km": 25.5,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "신우(585-4)",
+          "build_year": null,
+          "lat": 37.318548,
+          "lng": 126.850305,
+          "straight_m": 151,
+          "walk_m": 189,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "삼환",
+          "build_year": null,
+          "lat": 37.319041,
+          "lng": 126.850431,
+          "straight_m": 207,
+          "walk_m": 259,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "안산파크푸르지오아파트",
+          "build_year": null,
+          "lat": 37.319359,
+          "lng": 126.847492,
+          "straight_m": 331,
+          "walk_m": 414,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "한대앞역",
+            "sido": "경기",
+            "lines": [
+              "수인분당선",
+              "4호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.310207,
+            "lng": 126.853246,
+            "straight_m": 827,
+            "walk_m": 1034,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_urb-2026950098",
+              "sido": "경기",
+              "sigungu": "안산시 상록구",
+              "tier": "소규모",
+              "name": "성포동 소규모학원가",
+              "count": 60,
+              "lat": 37.318971,
+              "lng": 126.845099,
+              "straight_m": 482,
+              "walk_m": 602,
+              "walk_min": 9,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [
+          {
+            "name": "학현초등학교",
+            "sido": "경기",
+            "lat": 37.310841,
+            "lng": 126.846918,
+            "straight_m": 760,
+            "walk_m": 950,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "경일초등학교",
+            "sido": "경기",
+            "lat": 37.324112,
+            "lng": 126.847582,
+            "straight_m": 799,
+            "walk_m": 999,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [],
+        "hospitals": [],
+        "marts": [
+          {
+            "name": "롯데마트 안산점",
+            "brand": "롯데마트",
+            "sido": "경기",
+            "lat": 37.317991,
+            "lng": 126.846737,
+            "straight_m": 308,
+            "walk_m": 385,
+            "walk_min": 6,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [],
+        "large_parks": [],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "신안산선",
+            "station": "여의도~안산·시흥 구간",
+            "sido": "경기",
+            "status": "공사중",
+            "target_open": "2026~2027년 목표",
+            "note": "서남권 여의도 직결",
+            "lat": 37.3175,
+            "lng": 126.8385,
+            "straight_km": 1.02
+          }
+        ]
+      }
+    },
+    "urb-2026950090": {
+      "apt_id": "urb-2026950090",
+      "apt_name": "중화역 라온프라이빗 센트로",
+      "center_lat": 37.60023,
+      "center_lng": 127.07927,
+      "coord_source": "kakao_addr",
+      "sido": "서울",
+      "sigungu": "중랑구",
+      "dong": "중화동",
+      "addr": "서울특별시 중랑구 중화동 303-9번지 일원",
+      "sale_price_84": 17800,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 29,
+          "transfers": 1,
+          "straight_km": 9.8,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 42,
+          "transfers": 1,
+          "straight_km": 16.2,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 34,
+          "transfers": 1,
+          "straight_km": 12.3,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "동구햇살아파트",
+          "build_year": null,
+          "lat": 37.599883,
+          "lng": 127.078521,
+          "straight_m": 76,
+          "walk_m": 95,
+          "walk_min": 2,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "태능에셈빌아파트",
+          "build_year": null,
+          "lat": 37.599292,
+          "lng": 127.077465,
+          "straight_m": 190,
+          "walk_m": 238,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "청원다미소아파트",
+          "build_year": null,
+          "lat": 37.602004,
+          "lng": 127.079991,
+          "straight_m": 207,
+          "walk_m": 259,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "중화역",
+            "sido": "서울",
+            "lines": [
+              "7호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.602553,
+            "lng": 127.079312,
+            "straight_m": 258,
+            "walk_m": 322,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "중랑역",
+            "sido": "서울",
+            "lines": [
+              "경춘선",
+              "경의중앙선"
+            ],
+            "is_transfer": true,
+            "lat": 37.595083,
+            "lng": 127.07679,
+            "straight_m": 613,
+            "walk_m": 766,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "상봉역",
+            "sido": "서울",
+            "lines": [
+              "경춘선",
+              "경의중앙선",
+              "7호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.596973,
+            "lng": 127.085086,
+            "straight_m": 627,
+            "walk_m": 784,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_urb-2026950090",
+              "sido": "서울",
+              "sigungu": "중랑구",
+              "tier": "대형",
+              "name": "중화동 대형학원가",
+              "count": 125,
+              "lat": 37.600194,
+              "lng": 127.079861,
+              "straight_m": 52,
+              "walk_m": 65,
+              "walk_min": 1,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울상봉초등학교",
+            "sido": "서울",
+            "lat": 37.59842,
+            "lng": 127.083701,
+            "straight_m": 439,
+            "walk_m": 549,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울중흥초등학교",
+            "sido": "서울",
+            "lat": 37.601708,
+            "lng": 127.083976,
+            "straight_m": 446,
+            "walk_m": 558,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울묵동초등학교",
+            "sido": "서울",
+            "lat": 37.604299,
+            "lng": 127.081339,
+            "straight_m": 488,
+            "walk_m": 610,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울신묵초등학교",
+            "sido": "서울",
+            "lat": 37.607111,
+            "lng": 127.075349,
+            "straight_m": 839,
+            "walk_m": 1049,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "장안중학교",
+            "sido": "서울",
+            "sigungu": "중랑구",
+            "lat": 37.600897,
+            "lng": 127.08129,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 193,
+            "walk_m": 241,
+            "walk_min": 4,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "중랑중학교",
+            "sido": "서울",
+            "sigungu": "중랑구",
+            "lat": 37.605298,
+            "lng": 127.081381,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 593,
+            "walk_m": 741,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "상봉중학교",
+            "sido": "서울",
+            "sigungu": "중랑구",
+            "lat": 37.601424,
+            "lng": 127.090286,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 980,
+            "walk_m": 1225,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [],
+        "marts": [
+          {
+            "name": "서울원예농협하나로마트",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.605616,
+            "lng": 127.078966,
+            "straight_m": 600,
+            "walk_m": 750,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "홈플러스 서울상봉점",
+            "brand": "홈플러스",
+            "sido": "서울",
+            "lat": 37.597804,
+            "lng": 127.08982,
+            "straight_m": 968,
+            "walk_m": 1210,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [],
+        "large_parks": [
+          {
+            "name": "중화체육공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.605382,
+            "lng": 127.072742,
+            "straight_m": 812,
+            "walk_m": 1015,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "이문수변공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.604943,
+            "lng": 127.071686,
+            "straight_m": 849,
+            "walk_m": 1061,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "중화동 숙박·유흥 밀집구역",
+            "count": 5,
+            "lat": 37.600424,
+            "lng": 127.078597,
+            "straight_m": 63,
+            "walk_m": 79,
+            "walk_min": 2,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-C",
+            "station": "광운대역",
+            "sido": "서울",
+            "status": "착공확정",
+            "target_open": "2028년 이후",
+            "note": "역세권 개발·강남 직결",
+            "lat": 37.6236,
+            "lng": 127.0618,
+            "straight_km": 3.02
+          }
+        ]
+      }
+    },
+    "lh-sale-0000061239": {
+      "apt_id": "lh-sale-0000061239",
+      "apt_name": "[정정공고]수원당수 B-3블록 공공분양주택 입주자모집공고",
+      "center_lat": 37.275,
+      "center_lng": 127.0064,
+      "coord_source": "fallback_region",
+      "sido": "경기",
+      "sigungu": "",
+      "dong": "",
+      "addr": "경기도 [정정공고]수원당수 B-3블록 공공분양주택 입주자모집공고",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 73,
+          "transfers": 1,
+          "straight_km": 32.4,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 65,
+          "transfers": 1,
+          "straight_km": 28.4,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 59,
+          "transfers": 1,
+          "straight_km": 24.9,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "동은아파트",
+          "build_year": null,
+          "lat": 37.272858,
+          "lng": 127.006004,
+          "straight_m": 241,
+          "walk_m": 301,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "수원역푸르지오자이아파트",
+          "build_year": null,
+          "lat": 37.276443,
+          "lng": 127.002394,
+          "straight_m": 389,
+          "walk_m": 486,
+          "walk_min": 8,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "해창아파트",
+          "build_year": null,
+          "lat": 37.271791,
+          "lng": 127.002629,
+          "straight_m": 488,
+          "walk_m": 610,
+          "walk_min": 10,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_lh-sale-0000061239",
+              "sido": "경기",
+              "sigungu": "",
+              "tier": "대형",
+              "name": "경기 대형학원가",
+              "count": 176,
+              "lat": 37.274905,
+              "lng": 127.002968,
+              "straight_m": 304,
+              "walk_m": 380,
+              "walk_min": 6,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "수원초등학교",
+            "sido": "경기",
+            "lat": 37.277788,
+            "lng": 127.004273,
+            "straight_m": 363,
+            "walk_m": 454,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "매산초등학교",
+            "sido": "경기",
+            "lat": 37.272155,
+            "lng": 127.010711,
+            "straight_m": 496,
+            "walk_m": 620,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "남창초등학교",
+            "sido": "경기",
+            "lat": 37.27831,
+            "lng": 127.014106,
+            "straight_m": 775,
+            "walk_m": 969,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "화서초등학교",
+            "sido": "경기",
+            "lat": 37.281194,
+            "lng": 127.000598,
+            "straight_m": 859,
+            "walk_m": 1074,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [],
+        "hospitals": [],
+        "marts": [],
+        "department_stores": [],
+        "large_parks": [],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-C",
+            "station": "수원역",
+            "sido": "경기",
+            "status": "착공확정",
+            "target_open": "2028년 이후",
+            "note": "강남 20분대 직결",
+            "lat": 37.2659,
+            "lng": 126.9999,
+            "straight_km": 1.16
+          }
+        ]
+      }
+    },
+    "lh-sale-0000061235": {
+      "apt_id": "lh-sale-0000061235",
+      "apt_name": "수원당수 B-3블록 공공분양주택 입주자모집공고",
+      "center_lat": 37.28872,
+      "center_lng": 126.94022,
+      "coord_source": "kakao_addr",
+      "sido": "경기",
+      "sigungu": "",
+      "dong": "",
+      "addr": "경기도 수원당수 B-3블록 공공분양주택 입주자모집공고",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 70,
+          "transfers": 1,
+          "straight_km": 31.0,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 61,
+          "transfers": 1,
+          "straight_km": 25.9,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 58,
+          "transfers": 1,
+          "straight_km": 24.5,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "서수원한라비발디3단지아파트",
+          "build_year": null,
+          "lat": 37.287595,
+          "lng": 126.940936,
+          "straight_m": 140,
+          "walk_m": 175,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "한라비발디1단지아파트",
+          "build_year": null,
+          "lat": 37.290441,
+          "lng": 126.938722,
+          "straight_m": 233,
+          "walk_m": 291,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "삼정아파트",
+          "build_year": null,
+          "lat": 37.290512,
+          "lng": 126.942764,
+          "straight_m": 301,
+          "walk_m": 376,
+          "walk_min": 6,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [],
+        "academies": {
+          "large": [],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "당수초등학교",
+            "sido": "경기",
+            "lat": 37.289812,
+            "lng": 126.941596,
+            "straight_m": 172,
+            "walk_m": 215,
+            "walk_min": 4,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [],
+        "hospitals": [],
+        "marts": [],
+        "department_stores": [],
+        "large_parks": [
+          {
+            "name": "당수체육공원",
+            "sido": "경기",
+            "area_sqm": 100000,
+            "lat": 37.292337,
+            "lng": 126.94288,
+            "straight_m": 466,
+            "walk_m": 582,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": []
+      }
+    },
+    "sh-sale-20261224-1": {
+      "apt_id": "sh-sale-20261224-1",
+      "apt_name": "2026년 제2차 일반주택형 미리내집 입주자 모집공고(2026.12.24.)",
+      "center_lat": 37.564,
+      "center_lng": 126.972,
+      "coord_source": "fallback_region",
+      "sido": "서울",
+      "sigungu": "",
+      "dong": "",
+      "addr": "서울 2026년 제2차 일반주택형 미리내집 입주자 모집공고(2026.12.24.)",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 11,
+          "transfers": 0,
+          "straight_km": 0.5,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 22,
+          "transfers": 1,
+          "straight_km": 6.3,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 27,
+          "transfers": 1,
+          "straight_km": 8.8,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "덕수궁롯데캐슬아파트",
+          "build_year": null,
+          "lat": 37.563619,
+          "lng": 126.970314,
+          "straight_m": 155,
+          "walk_m": 194,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "바비엥3아파트",
+          "build_year": null,
+          "lat": 37.563152,
+          "lng": 126.969653,
+          "straight_m": 227,
+          "walk_m": 284,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "서소문아파트",
+          "build_year": null,
+          "lat": 37.562823,
+          "lng": 126.968107,
+          "straight_m": 367,
+          "walk_m": 459,
+          "walk_min": 7,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "시청역",
+            "sido": "서울",
+            "lines": [
+              "2호선",
+              "1호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.563682,
+            "lng": 126.975598,
+            "straight_m": 319,
+            "walk_m": 399,
+            "walk_min": 6,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서대문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.565752,
+            "lng": 126.966638,
+            "straight_m": 511,
+            "walk_m": 639,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울역",
+            "sido": "서울",
+            "lines": [
+              "경의중앙선",
+              "1호선",
+              "GTX-A"
+            ],
+            "is_transfer": true,
+            "lat": 37.556933,
+            "lng": 126.971318,
+            "straight_m": 788,
+            "walk_m": 985,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "충정로역",
+            "sido": "서울",
+            "lines": [
+              "2호선",
+              "5호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.559763,
+            "lng": 126.964492,
+            "straight_m": 812,
+            "walk_m": 1015,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "회현역",
+            "sido": "서울",
+            "lines": [
+              "4호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.558761,
+            "lng": 126.978437,
+            "straight_m": 813,
+            "walk_m": 1016,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_sh-sale-20261224-1",
+              "sido": "서울",
+              "sigungu": "",
+              "tier": "소규모",
+              "name": "서울 소규모학원가",
+              "count": 96,
+              "lat": 37.563429,
+              "lng": 126.97218,
+              "straight_m": 65,
+              "walk_m": 81,
+              "walk_min": 2,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [
+          {
+            "name": "서울미동초등학교",
+            "sido": "서울",
+            "lat": 37.563421,
+            "lng": 126.965913,
+            "straight_m": 540,
+            "walk_m": 675,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울덕수초등학교",
+            "sido": "서울",
+            "lat": 37.568634,
+            "lng": 126.974586,
+            "straight_m": 563,
+            "walk_m": 704,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "경기초등학교",
+            "sido": "서울",
+            "lat": 37.565182,
+            "lng": 126.962784,
+            "straight_m": 823,
+            "walk_m": 1029,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울금화초등학교",
+            "sido": "서울",
+            "lat": 37.568837,
+            "lng": 126.963054,
+            "straight_m": 954,
+            "walk_m": 1192,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "창덕여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.566388,
+            "lng": 126.969335,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 355,
+            "walk_m": 444,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "인창중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.56533,
+            "lng": 126.964205,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 703,
+            "walk_m": 879,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "서울적십자병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.567146,
+            "lng": 126.966999,
+            "straight_m": 563,
+            "walk_m": 704,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "강북삼성병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.568509,
+            "lng": 126.967919,
+            "straight_m": 617,
+            "walk_m": 771,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "하나로마트 서대문점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.565681,
+            "lng": 126.967515,
+            "straight_m": 437,
+            "walk_m": 546,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "롯데마트 제타플렉스 서울역점",
+            "brand": "롯데마트",
+            "sido": "서울",
+            "lat": 37.556009,
+            "lng": 126.970218,
+            "straight_m": 902,
+            "walk_m": 1128,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [
+          {
+            "name": "G car zone 롯데백화점 본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.563877,
+            "lng": 126.980398,
+            "straight_m": 740,
+            "walk_m": 925,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "롯데백화점 주차타워",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.563769,
+            "lng": 126.9804,
+            "straight_m": 741,
+            "walk_m": 926,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "서소문근린공원 출입구5",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.560614,
+            "lng": 126.969581,
+            "straight_m": 433,
+            "walk_m": 541,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서소문 근린공원 출입구6",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.560625,
+            "lng": 126.969486,
+            "straight_m": 436,
+            "walk_m": 545,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "인근 숙박·유흥 밀집구역",
+            "count": 8,
+            "lat": 37.562548,
+            "lng": 126.976,
+            "straight_m": 388,
+            "walk_m": 485,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-A",
+            "station": "서울역",
+            "sido": "서울",
+            "status": "운영·연장중",
+            "target_open": "삼성역 2028년",
+            "note": "운정~동탄 광역급행",
+            "lat": 37.5547,
+            "lng": 126.9707,
+            "straight_km": 1.04
+          }
+        ]
+      }
+    },
+    "sh-sale-20261224-2": {
+      "apt_id": "sh-sale-20261224-2",
+      "apt_name": "2027년 매력일자리(홈코디 주거상담가 인큐베이팅) 신규 참여자 모집공고",
+      "center_lat": 37.5665,
+      "center_lng": 126.972,
+      "coord_source": "fallback_region",
+      "sido": "서울",
+      "sigungu": "",
+      "dong": "",
+      "addr": "서울 2027년 매력일자리(홈코디 주거상담가 인큐베이팅) 신규 참여자 모집공고",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 11,
+          "transfers": 0,
+          "straight_km": 0.4,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 23,
+          "transfers": 1,
+          "straight_km": 6.5,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 28,
+          "transfers": 1,
+          "straight_km": 9.1,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "정동아파트",
+          "build_year": null,
+          "lat": 37.567286,
+          "lng": 126.970344,
+          "straight_m": 170,
+          "walk_m": 212,
+          "walk_min": 4,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "정동상림원아파트",
+          "build_year": null,
+          "lat": 37.568291,
+          "lng": 126.970774,
+          "straight_m": 227,
+          "walk_m": 284,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "디팰리스아파트",
+          "build_year": null,
+          "lat": 37.568611,
+          "lng": 126.971785,
+          "straight_m": 236,
+          "walk_m": 295,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "시청역",
+            "sido": "서울",
+            "lines": [
+              "2호선",
+              "1호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.563682,
+            "lng": 126.975598,
+            "straight_m": 446,
+            "walk_m": 558,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서대문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.565752,
+            "lng": 126.966638,
+            "straight_m": 480,
+            "walk_m": 600,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "광화문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.571648,
+            "lng": 126.976497,
+            "straight_m": 696,
+            "walk_m": 870,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "을지로입구역",
+            "sido": "서울",
+            "lines": [
+              "2호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.566036,
+            "lng": 126.982195,
+            "straight_m": 900,
+            "walk_m": 1125,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "충정로역",
+            "sido": "서울",
+            "lines": [
+              "2호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.559763,
+            "lng": 126.964492,
+            "straight_m": 1000,
+            "walk_m": 1250,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_sh-sale-20261224-2",
+              "sido": "서울",
+              "sigungu": "",
+              "tier": "대형",
+              "name": "서울 대형학원가",
+              "count": 123,
+              "lat": 37.566024,
+              "lng": 126.970735,
+              "straight_m": 123,
+              "walk_m": 154,
+              "walk_min": 3,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울덕수초등학교",
+            "sido": "서울",
+            "lat": 37.568634,
+            "lng": 126.974586,
+            "straight_m": 329,
+            "walk_m": 411,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울미동초등학교",
+            "sido": "서울",
+            "lat": 37.563421,
+            "lng": 126.965913,
+            "straight_m": 636,
+            "walk_m": 795,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "경기초등학교",
+            "sido": "서울",
+            "lat": 37.565182,
+            "lng": 126.962784,
+            "straight_m": 825,
+            "walk_m": 1031,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울금화초등학교",
+            "sido": "서울",
+            "lat": 37.568837,
+            "lng": 126.963054,
+            "straight_m": 830,
+            "walk_m": 1038,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "창덕여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.566388,
+            "lng": 126.969335,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 235,
+            "walk_m": 294,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "인창중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.56533,
+            "lng": 126.964205,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 699,
+            "walk_m": 874,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "동명여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.568664,
+            "lng": 126.962279,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 890,
+            "walk_m": 1112,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "강북삼성병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.568509,
+            "lng": 126.967919,
+            "straight_m": 423,
+            "walk_m": 529,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울적십자병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.567146,
+            "lng": 126.966999,
+            "straight_m": 447,
+            "walk_m": 559,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "하나로마트 서대문점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.565681,
+            "lng": 126.967515,
+            "straight_m": 406,
+            "walk_m": 508,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서서울농협하나로마트 사직점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.574707,
+            "lng": 126.969991,
+            "straight_m": 930,
+            "walk_m": 1162,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [
+          {
+            "name": "롯데문화센터 롯데백화점 본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.565779,
+            "lng": 126.980552,
+            "straight_m": 758,
+            "walk_m": 948,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "보비움 롯데백화점본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.565518,
+            "lng": 126.980633,
+            "straight_m": 769,
+            "walk_m": 961,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "서소문근린공원 출입구5",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.560614,
+            "lng": 126.969581,
+            "straight_m": 688,
+            "walk_m": 860,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서소문 근린공원 출입구6",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.560625,
+            "lng": 126.969486,
+            "straight_m": 690,
+            "walk_m": 862,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "인근 숙박·유흥 밀집구역",
+            "count": 5,
+            "lat": 37.566192,
+            "lng": 126.975282,
+            "straight_m": 291,
+            "walk_m": 364,
+            "walk_min": 6,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-A",
+            "station": "서울역",
+            "sido": "서울",
+            "status": "운영·연장중",
+            "target_open": "삼성역 2028년",
+            "note": "운정~동탄 광역급행",
+            "lat": 37.5547,
+            "lng": 126.9707,
+            "straight_km": 1.32
+          }
+        ]
+      }
+    },
+    "sh-sale-20261224-3": {
+      "apt_id": "sh-sale-20261224-3",
+      "apt_name": "서대문센트럴아이파크 준공인가증 게시",
+      "center_lat": 37.569,
+      "center_lng": 126.972,
+      "coord_source": "fallback_region",
+      "sido": "서울",
+      "sigungu": "",
+      "dong": "",
+      "addr": "서울 서대문센트럴아이파크 준공인가증 게시",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 11,
+          "transfers": 0,
+          "straight_km": 0.6,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 23,
+          "transfers": 1,
+          "straight_km": 6.7,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 28,
+          "transfers": 1,
+          "straight_km": 9.3,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "디팰리스아파트",
+          "build_year": null,
+          "lat": 37.568611,
+          "lng": 126.971785,
+          "straight_m": 47,
+          "walk_m": 59,
+          "walk_min": 1,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "정동상림원아파트",
+          "build_year": null,
+          "lat": 37.568291,
+          "lng": 126.970774,
+          "straight_m": 134,
+          "walk_m": 168,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "정동아파트",
+          "build_year": null,
+          "lat": 37.567286,
+          "lng": 126.970344,
+          "straight_m": 240,
+          "walk_m": 300,
+          "walk_min": 5,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "광화문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.571648,
+            "lng": 126.976497,
+            "straight_m": 494,
+            "walk_m": 618,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서대문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.565752,
+            "lng": 126.966638,
+            "straight_m": 595,
+            "walk_m": 744,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "시청역",
+            "sido": "서울",
+            "lines": [
+              "1호선",
+              "2호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.565345,
+            "lng": 126.977198,
+            "straight_m": 612,
+            "walk_m": 765,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "경복궁역",
+            "sido": "서울",
+            "lines": [
+              "3호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.575806,
+            "lng": 126.973691,
+            "straight_m": 771,
+            "walk_m": 964,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "을지로입구역",
+            "sido": "서울",
+            "lines": [
+              "2호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.566036,
+            "lng": 126.982195,
+            "straight_m": 957,
+            "walk_m": 1196,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_sh-sale-20261224-3",
+              "sido": "서울",
+              "sigungu": "",
+              "tier": "대형",
+              "name": "서울 대형학원가",
+              "count": 140,
+              "lat": 37.569436,
+              "lng": 126.972693,
+              "straight_m": 78,
+              "walk_m": 98,
+              "walk_min": 2,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울덕수초등학교",
+            "sido": "서울",
+            "lat": 37.568634,
+            "lng": 126.974586,
+            "straight_m": 232,
+            "walk_m": 290,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울금화초등학교",
+            "sido": "서울",
+            "lat": 37.568837,
+            "lng": 126.963054,
+            "straight_m": 789,
+            "walk_m": 986,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울미동초등학교",
+            "sido": "서울",
+            "lat": 37.563421,
+            "lng": 126.965913,
+            "straight_m": 820,
+            "walk_m": 1025,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "경기초등학교",
+            "sido": "서울",
+            "lat": 37.565182,
+            "lng": 126.962784,
+            "straight_m": 917,
+            "walk_m": 1146,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "창덕여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.566388,
+            "lng": 126.969335,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 374,
+            "walk_m": 468,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "인창중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.56533,
+            "lng": 126.964205,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 799,
+            "walk_m": 999,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "동명여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.568664,
+            "lng": 126.962279,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 858,
+            "walk_m": 1072,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "강북삼성병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.568509,
+            "lng": 126.967919,
+            "straight_m": 364,
+            "walk_m": 455,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울적십자병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.567146,
+            "lng": 126.966999,
+            "straight_m": 487,
+            "walk_m": 609,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "하나로마트 서대문점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.565681,
+            "lng": 126.967515,
+            "straight_m": 541,
+            "walk_m": 676,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서서울농협하나로마트 사직점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.574707,
+            "lng": 126.969991,
+            "straight_m": 659,
+            "walk_m": 824,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [
+          {
+            "name": "롯데문화센터 롯데백화점 본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.565779,
+            "lng": 126.980552,
+            "straight_m": 834,
+            "walk_m": 1042,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "보비움 롯데백화점본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.565518,
+            "lng": 126.980633,
+            "straight_m": 854,
+            "walk_m": 1068,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "월암근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.571065,
+            "lng": 126.96567,
+            "straight_m": 603,
+            "walk_m": 754,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "인근 숙박·유흥 밀집구역",
+            "count": 7,
+            "lat": 37.571277,
+            "lng": 126.974399,
+            "straight_m": 330,
+            "walk_m": 412,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-A",
+            "station": "서울역",
+            "sido": "서울",
+            "status": "운영·연장중",
+            "target_open": "삼성역 2028년",
+            "note": "운정~동탄 광역급행",
+            "lat": 37.5547,
+            "lng": 126.9707,
+            "straight_km": 1.59
+          }
+        ]
+      }
+    },
+    "sh-sale-20261223-4": {
+      "apt_id": "sh-sale-20261223-4",
+      "apt_name": "2026년 3차 행복주택 입주자 모집공고(2026.12.23. 공고)",
+      "center_lat": 37.5715,
+      "center_lng": 126.972,
+      "coord_source": "fallback_region",
+      "sido": "서울",
+      "sigungu": "",
+      "dong": "",
+      "addr": "서울 2026년 3차 행복주택 입주자 모집공고(2026.12.23. 공고)",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 12,
+          "transfers": 0,
+          "straight_km": 0.8,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 24,
+          "transfers": 1,
+          "straight_km": 7.0,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 29,
+          "transfers": 1,
+          "straight_km": 9.5,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "신문로아파트",
+          "build_year": null,
+          "lat": 37.571323,
+          "lng": 126.972959,
+          "straight_m": 87,
+          "walk_m": 109,
+          "walk_min": 2,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "세종아파트",
+          "build_year": null,
+          "lat": 37.571863,
+          "lng": 126.973317,
+          "straight_m": 123,
+          "walk_m": 154,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "경희궁의아침4단지아파트",
+          "build_year": null,
+          "lat": 37.57262,
+          "lng": 126.972244,
+          "straight_m": 126,
+          "walk_m": 158,
+          "walk_min": 3,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "광화문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.571648,
+            "lng": 126.976497,
+            "straight_m": 397,
+            "walk_m": 496,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "경복궁역",
+            "sido": "서울",
+            "lines": [
+              "3호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.575806,
+            "lng": 126.973691,
+            "straight_m": 501,
+            "walk_m": 626,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서대문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.565752,
+            "lng": 126.966638,
+            "straight_m": 795,
+            "walk_m": 994,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "시청역",
+            "sido": "서울",
+            "lines": [
+              "1호선",
+              "2호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.565345,
+            "lng": 126.977198,
+            "straight_m": 824,
+            "walk_m": 1030,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "종각역",
+            "sido": "서울",
+            "lines": [
+              "1호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.570228,
+            "lng": 126.983151,
+            "straight_m": 993,
+            "walk_m": 1241,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_sh-sale-20261223-4",
+              "sido": "서울",
+              "sigungu": "",
+              "tier": "대형",
+              "name": "서울 대형학원가",
+              "count": 148,
+              "lat": 37.571385,
+              "lng": 126.972809,
+              "straight_m": 72,
+              "walk_m": 90,
+              "walk_min": 2,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울덕수초등학교",
+            "sido": "서울",
+            "lat": 37.568634,
+            "lng": 126.974586,
+            "straight_m": 392,
+            "walk_m": 490,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울매동초등학교",
+            "sido": "서울",
+            "lat": 37.577538,
+            "lng": 126.966844,
+            "straight_m": 811,
+            "walk_m": 1014,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울금화초등학교",
+            "sido": "서울",
+            "lat": 37.568837,
+            "lng": 126.963054,
+            "straight_m": 842,
+            "walk_m": 1052,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "창덕여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.566388,
+            "lng": 126.969335,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 615,
+            "walk_m": 769,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "대신중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.573731,
+            "lng": 126.962177,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 901,
+            "walk_m": 1126,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "동명여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.568664,
+            "lng": 126.962279,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 913,
+            "walk_m": 1141,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "강북삼성병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.568509,
+            "lng": 126.967919,
+            "straight_m": 490,
+            "walk_m": 612,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울적십자병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.567146,
+            "lng": 126.966999,
+            "straight_m": 655,
+            "walk_m": 819,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "서서울농협하나로마트 사직점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.574707,
+            "lng": 126.969991,
+            "straight_m": 398,
+            "walk_m": 498,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "하나로마트 서대문점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.565681,
+            "lng": 126.967515,
+            "straight_m": 758,
+            "walk_m": 948,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [
+          {
+            "name": "롯데문화센터 롯데백화점 본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.565779,
+            "lng": 126.980552,
+            "straight_m": 986,
+            "walk_m": 1232,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "월암근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.571065,
+            "lng": 126.96567,
+            "straight_m": 560,
+            "walk_m": 700,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "사직근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.575837,
+            "lng": 126.967234,
+            "straight_m": 640,
+            "walk_m": 800,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "인근 숙박·유흥 밀집구역",
+            "count": 8,
+            "lat": 37.571545,
+            "lng": 126.974256,
+            "straight_m": 199,
+            "walk_m": 249,
+            "walk_min": 4,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-A",
+            "station": "서울역",
+            "sido": "서울",
+            "status": "운영·연장중",
+            "target_open": "삼성역 2028년",
+            "note": "운정~동탄 광역급행",
+            "lat": 37.5547,
+            "lng": 126.9707,
+            "straight_km": 1.87
+          }
+        ]
+      }
+    },
+    "sh-sale-20261223-5": {
+      "apt_id": "sh-sale-20261223-5",
+      "apt_name": "갈현 공공기숙사 주택공개 및 사전점검 안내",
+      "center_lat": 37.5615,
+      "center_lng": 126.975,
+      "coord_source": "fallback_region",
+      "sido": "서울",
+      "sigungu": "",
+      "dong": "",
+      "addr": "서울 갈현 공공기숙사 주택공개 및 사전점검 안내",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 11,
+          "transfers": 0,
+          "straight_km": 0.5,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 22,
+          "transfers": 1,
+          "straight_km": 6.3,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 27,
+          "transfers": 1,
+          "straight_km": 8.5,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "순화더샵아파트",
+          "build_year": null,
+          "lat": 37.560179,
+          "lng": 126.972067,
+          "straight_m": 297,
+          "walk_m": 371,
+          "walk_min": 6,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "덕수궁롯데캐슬아파트",
+          "build_year": null,
+          "lat": 37.563619,
+          "lng": 126.970314,
+          "straight_m": 476,
+          "walk_m": 595,
+          "walk_min": 9,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "바비엥3아파트",
+          "build_year": null,
+          "lat": 37.563152,
+          "lng": 126.969653,
+          "straight_m": 506,
+          "walk_m": 632,
+          "walk_min": 10,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "시청역",
+            "sido": "서울",
+            "lines": [
+              "2호선",
+              "1호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.563682,
+            "lng": 126.975598,
+            "straight_m": 248,
+            "walk_m": 310,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "회현역",
+            "sido": "서울",
+            "lines": [
+              "4호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.558761,
+            "lng": 126.978437,
+            "straight_m": 430,
+            "walk_m": 538,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울역",
+            "sido": "서울",
+            "lines": [
+              "경의중앙선",
+              "1호선",
+              "GTX-A",
+              "4호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.556933,
+            "lng": 126.971318,
+            "straight_m": 603,
+            "walk_m": 754,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "을지로입구역",
+            "sido": "서울",
+            "lines": [
+              "2호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.566036,
+            "lng": 126.982195,
+            "straight_m": 810,
+            "walk_m": 1012,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서대문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.565752,
+            "lng": 126.966638,
+            "straight_m": 876,
+            "walk_m": 1095,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_sh-sale-20261223-5",
+              "sido": "서울",
+              "sigungu": "",
+              "tier": "소규모",
+              "name": "서울 소규모학원가",
+              "count": 74,
+              "lat": 37.562522,
+              "lng": 126.975638,
+              "straight_m": 127,
+              "walk_m": 159,
+              "walk_min": 3,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [
+          {
+            "name": "서울덕수초등학교",
+            "sido": "서울",
+            "lat": 37.568634,
+            "lng": 126.974586,
+            "straight_m": 794,
+            "walk_m": 992,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울미동초등학교",
+            "sido": "서울",
+            "lat": 37.563421,
+            "lng": 126.965913,
+            "straight_m": 829,
+            "walk_m": 1036,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "창덕여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.566388,
+            "lng": 126.969335,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 738,
+            "walk_m": 922,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "서울적십자병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.567146,
+            "lng": 126.966999,
+            "straight_m": 944,
+            "walk_m": 1180,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "강북삼성병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.568509,
+            "lng": 126.967919,
+            "straight_m": 999,
+            "walk_m": 1249,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "롯데마트 제타플렉스 서울역점",
+            "brand": "롯데마트",
+            "sido": "서울",
+            "lat": 37.556009,
+            "lng": 126.970218,
+            "straight_m": 742,
+            "walk_m": 928,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "하나로마트 서대문점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.565681,
+            "lng": 126.967515,
+            "straight_m": 807,
+            "walk_m": 1009,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [
+          {
+            "name": "신세계백화점 본점 팝콘홀",
+            "brand": "신세계백화점",
+            "sido": "서울",
+            "lat": 37.560376,
+            "lng": 126.979593,
+            "straight_m": 424,
+            "walk_m": 530,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "신세계백화점부문",
+            "brand": "신세계백화점",
+            "sido": "서울",
+            "lat": 37.560389,
+            "lng": 126.979627,
+            "straight_m": 426,
+            "walk_m": 532,
+            "walk_min": 8,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "서소문근린공원 출입구1",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.559692,
+            "lng": 126.970161,
+            "straight_m": 472,
+            "walk_m": 590,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서소문근린공원 출입구5",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.560614,
+            "lng": 126.969581,
+            "straight_m": 488,
+            "walk_m": 610,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "인근 숙박·유흥 밀집구역",
+            "count": 26,
+            "lat": 37.561353,
+            "lng": 126.976708,
+            "straight_m": 151,
+            "walk_m": 189,
+            "walk_min": 3,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-A",
+            "station": "서울역",
+            "sido": "서울",
+            "status": "운영·연장중",
+            "target_open": "삼성역 2028년",
+            "note": "운정~동탄 광역급행",
+            "lat": 37.5547,
+            "lng": 126.9707,
+            "straight_km": 0.85
+          }
+        ]
+      }
+    },
+    "sh-sale-20261222-6": {
+      "apt_id": "sh-sale-20261222-6",
+      "apt_name": "2026-2차 희망하우징(공공기숙사) 입주자 모집공고(2026. 9. 17.) 당첨자 및 예비자 발표",
+      "center_lat": 37.564,
+      "center_lng": 126.975,
+      "coord_source": "fallback_region",
+      "sido": "서울",
+      "sigungu": "",
+      "dong": "",
+      "addr": "서울 2026-2차 희망하우징(공공기숙사) 입주자 모집공고(2026. 9. 17.) 당첨자 및 예비자 발표",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 11,
+          "transfers": 0,
+          "straight_km": 0.3,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 23,
+          "transfers": 1,
+          "straight_km": 6.5,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 27,
+          "transfers": 1,
+          "straight_km": 8.7,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "덕수궁롯데캐슬아파트",
+          "build_year": null,
+          "lat": 37.563619,
+          "lng": 126.970314,
+          "straight_m": 415,
+          "walk_m": 519,
+          "walk_min": 8,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "바비엥3아파트",
+          "build_year": null,
+          "lat": 37.563152,
+          "lng": 126.969653,
+          "straight_m": 481,
+          "walk_m": 601,
+          "walk_min": 9,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "순화더샵아파트",
+          "build_year": null,
+          "lat": 37.560179,
+          "lng": 126.972067,
+          "straight_m": 497,
+          "walk_m": 621,
+          "walk_min": 10,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "시청역",
+            "sido": "서울",
+            "lines": [
+              "2호선",
+              "1호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.563682,
+            "lng": 126.975598,
+            "straight_m": 64,
+            "walk_m": 80,
+            "walk_min": 2,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "회현역",
+            "sido": "서울",
+            "lines": [
+              "4호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.558761,
+            "lng": 126.978437,
+            "straight_m": 657,
+            "walk_m": 821,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "을지로입구역",
+            "sido": "서울",
+            "lines": [
+              "2호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.566036,
+            "lng": 126.982195,
+            "straight_m": 673,
+            "walk_m": 841,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서대문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.565752,
+            "lng": 126.966638,
+            "straight_m": 762,
+            "walk_m": 952,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울역",
+            "sido": "서울",
+            "lines": [
+              "경의중앙선",
+              "1호선",
+              "GTX-A"
+            ],
+            "is_transfer": true,
+            "lat": 37.556933,
+            "lng": 126.971318,
+            "straight_m": 850,
+            "walk_m": 1062,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_sh-sale-20261222-6",
+              "sido": "서울",
+              "sigungu": "",
+              "tier": "대형",
+              "name": "서울 대형학원가",
+              "count": 101,
+              "lat": 37.56366,
+              "lng": 126.97582,
+              "straight_m": 82,
+              "walk_m": 102,
+              "walk_min": 2,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울덕수초등학교",
+            "sido": "서울",
+            "lat": 37.568634,
+            "lng": 126.974586,
+            "straight_m": 517,
+            "walk_m": 646,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울미동초등학교",
+            "sido": "서울",
+            "lat": 37.563421,
+            "lng": 126.965913,
+            "straight_m": 804,
+            "walk_m": 1005,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "창덕여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.566388,
+            "lng": 126.969335,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 566,
+            "walk_m": 708,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "인창중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.56533,
+            "lng": 126.964205,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 963,
+            "walk_m": 1204,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "서울적십자병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.567146,
+            "lng": 126.966999,
+            "straight_m": 787,
+            "walk_m": 984,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "강북삼성병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.568509,
+            "lng": 126.967919,
+            "straight_m": 801,
+            "walk_m": 1001,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "하나로마트 서대문점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.565681,
+            "lng": 126.967515,
+            "straight_m": 686,
+            "walk_m": 858,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "롯데마트 제타플렉스 서울역점",
+            "brand": "롯데마트",
+            "sido": "서울",
+            "lat": 37.556009,
+            "lng": 126.970218,
+            "straight_m": 984,
+            "walk_m": 1230,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [
+          {
+            "name": "G car zone 롯데백화점 본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.563877,
+            "lng": 126.980398,
+            "straight_m": 476,
+            "walk_m": 595,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "롯데백화점 주차타워",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.563769,
+            "lng": 126.9804,
+            "straight_m": 477,
+            "walk_m": 596,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "서소문근린공원 출입구5",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.560614,
+            "lng": 126.969581,
+            "straight_m": 608,
+            "walk_m": 760,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서소문 근린공원 출입구6",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.560625,
+            "lng": 126.969486,
+            "straight_m": 614,
+            "walk_m": 768,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "인근 숙박·유흥 밀집구역",
+            "count": 21,
+            "lat": 37.562537,
+            "lng": 126.977142,
+            "straight_m": 249,
+            "walk_m": 311,
+            "walk_min": 5,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-A",
+            "station": "서울역",
+            "sido": "서울",
+            "status": "운영·연장중",
+            "target_open": "삼성역 2028년",
+            "note": "운정~동탄 광역급행",
+            "lat": 37.5547,
+            "lng": 126.9707,
+            "straight_km": 1.1
+          }
+        ]
+      }
+    },
+    "sh-sale-20261221-8": {
+      "apt_id": "sh-sale-20261221-8",
+      "apt_name": "2025년 공공 및 주거환경임대주택 예비6차 당첨자 발표",
+      "center_lat": 37.569,
+      "center_lng": 126.975,
+      "coord_source": "fallback_region",
+      "sido": "서울",
+      "sigungu": "",
+      "dong": "",
+      "addr": "서울 2025년 공공 및 주거환경임대주택 예비6차 당첨자 발표",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 11,
+          "transfers": 0,
+          "straight_km": 0.4,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 23,
+          "transfers": 1,
+          "straight_km": 6.9,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 28,
+          "transfers": 1,
+          "straight_km": 9.2,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "디팰리스아파트",
+          "build_year": null,
+          "lat": 37.568611,
+          "lng": 126.971785,
+          "straight_m": 287,
+          "walk_m": 359,
+          "walk_min": 6,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "미도파아파트",
+          "build_year": null,
+          "lat": 37.571434,
+          "lng": 126.973676,
+          "straight_m": 295,
+          "walk_m": 369,
+          "walk_min": 6,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "신문로아파트",
+          "build_year": null,
+          "lat": 37.571323,
+          "lng": 126.972959,
+          "straight_m": 315,
+          "walk_m": 394,
+          "walk_min": 6,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "광화문역",
+            "sido": "서울",
+            "lines": [
+              "5호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.571648,
+            "lng": 126.976497,
+            "straight_m": 323,
+            "walk_m": 404,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "시청역",
+            "sido": "서울",
+            "lines": [
+              "1호선",
+              "2호선"
+            ],
+            "is_transfer": true,
+            "lat": 37.565345,
+            "lng": 126.977198,
+            "straight_m": 450,
+            "walk_m": 562,
+            "walk_min": 9,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "을지로입구역",
+            "sido": "서울",
+            "lines": [
+              "2호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.566036,
+            "lng": 126.982195,
+            "straight_m": 715,
+            "walk_m": 894,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "종각역",
+            "sido": "서울",
+            "lines": [
+              "1호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.570228,
+            "lng": 126.983151,
+            "straight_m": 731,
+            "walk_m": 914,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "경복궁역",
+            "sido": "서울",
+            "lines": [
+              "3호선"
+            ],
+            "is_transfer": false,
+            "lat": 37.575806,
+            "lng": 126.973691,
+            "straight_m": 766,
+            "walk_m": 958,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [
+            {
+              "id": "acad_sh-sale-20261221-8",
+              "sido": "서울",
+              "sigungu": "",
+              "tier": "대형",
+              "name": "서울 대형학원가",
+              "count": 164,
+              "lat": 37.569867,
+              "lng": 126.975808,
+              "straight_m": 120,
+              "walk_m": 150,
+              "walk_min": 3,
+              "walk_source": "estimated"
+            }
+          ],
+          "small": []
+        },
+        "elementary": [
+          {
+            "name": "서울덕수초등학교",
+            "sido": "서울",
+            "lat": 37.568634,
+            "lng": 126.974586,
+            "straight_m": 55,
+            "walk_m": 69,
+            "walk_min": 2,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "창덕여자중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.566388,
+            "lng": 126.969335,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 578,
+            "walk_m": 722,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "강북삼성병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.568509,
+            "lng": 126.967919,
+            "straight_m": 626,
+            "walk_m": 782,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울적십자병원",
+            "grade": "종합병원",
+            "sido": "서울",
+            "lat": 37.567146,
+            "lng": 126.966999,
+            "straight_m": 735,
+            "walk_m": 919,
+            "walk_min": 14,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [
+          {
+            "name": "하나로마트 서대문점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.565681,
+            "lng": 126.967515,
+            "straight_m": 756,
+            "walk_m": 945,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서서울농협하나로마트 사직점",
+            "brand": "하나로마트",
+            "sido": "서울",
+            "lat": 37.574707,
+            "lng": 126.969991,
+            "straight_m": 773,
+            "walk_m": 966,
+            "walk_min": 15,
+            "walk_source": "estimated"
+          }
+        ],
+        "department_stores": [
+          {
+            "name": "롯데문화센터 롯데백화점 본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.565779,
+            "lng": 126.980552,
+            "straight_m": 606,
+            "walk_m": 758,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "보비움 롯데백화점본점",
+            "brand": "롯데백화점",
+            "sido": "서울",
+            "lat": 37.565518,
+            "lng": 126.980633,
+            "straight_m": 630,
+            "walk_m": 788,
+            "walk_min": 12,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "월암근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.571065,
+            "lng": 126.96567,
+            "straight_m": 854,
+            "walk_m": 1068,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": [
+          {
+            "name": "인근 숙박·유흥 밀집구역",
+            "count": 12,
+            "lat": 37.569571,
+            "lng": 126.976467,
+            "straight_m": 144,
+            "walk_m": 180,
+            "walk_min": 3,
+            "walk_source": "estimated"
+          }
+        ]
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-A",
+            "station": "서울역",
+            "sido": "서울",
+            "status": "운영·연장중",
+            "target_open": "삼성역 2028년",
+            "note": "운정~동탄 광역급행",
+            "lat": 37.5547,
+            "lng": 126.9707,
+            "straight_km": 1.64
+          }
+        ]
+      }
+    },
+    "sh-sale-20261222-7": {
+      "apt_id": "sh-sale-20261222-7",
+      "apt_name": "신촌동 주민센터 복합화사업 건설공사 안전점검 수행기관 지정 공고",
+      "center_lat": 37.56516,
+      "center_lng": 126.93928,
+      "coord_source": "kakao_dong",
+      "sido": "서울",
+      "sigungu": "",
+      "dong": "신촌동",
+      "addr": "서울 신촌동 주민센터 복합화사업 건설공사 안전점검 수행기관 지정 공고",
+      "sale_price_84": null,
+      "cbd_commute": {
+        "city_hall": {
+          "label": "시청역",
+          "minutes": 16,
+          "transfers": 0,
+          "straight_km": 3.3,
+          "source": "estimated"
+        },
+        "yeouido": {
+          "label": "여의도역",
+          "minutes": 20,
+          "transfers": 0,
+          "straight_km": 5.0,
+          "source": "estimated"
+        },
+        "gangnam": {
+          "label": "강남역",
+          "minutes": 31,
+          "transfers": 1,
+          "straight_km": 10.8,
+          "source": "estimated"
+        }
+      },
+      "nearby_apts": [
+        {
+          "name": "충우아파트(51-151)",
+          "build_year": null,
+          "lat": 37.567895,
+          "lng": 126.934724,
+          "straight_m": 504,
+          "walk_m": 630,
+          "walk_min": 10,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "연희노블레스아파트",
+          "build_year": null,
+          "lat": 37.566842,
+          "lng": 126.931799,
+          "straight_m": 685,
+          "walk_m": 856,
+          "walk_min": 13,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        },
+        {
+          "name": "경향빌라트",
+          "build_year": null,
+          "lat": 37.56984,
+          "lng": 126.934184,
+          "straight_m": 687,
+          "walk_m": 859,
+          "walk_min": 13,
+          "walk_source": "estimated",
+          "price_trend": {
+            "months": 18,
+            "latest_sale": null,
+            "latest_jeonse": null,
+            "latest_jeonse_ratio": null,
+            "sale_change_pct": null,
+            "jeonse_change_pct": null,
+            "monthly": []
+          },
+          "vs_sale_price": null
+        }
+      ],
+      "radius_1km": {
+        "subways": [
+          {
+            "name": "신촌역",
+            "sido": "서울",
+            "lines": [
+              "경의중앙선"
+            ],
+            "is_transfer": false,
+            "lat": 37.559675,
+            "lng": 126.942089,
+            "straight_m": 658,
+            "walk_m": 822,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          }
+        ],
+        "academies": {
+          "large": [],
+          "small": [
+            {
+              "id": "acad_sh-sale-20261222-7",
+              "sido": "서울",
+              "sigungu": "",
+              "tier": "소규모",
+              "name": "신촌동 소규모학원가",
+              "count": 83,
+              "lat": 37.565021,
+              "lng": 126.939115,
+              "straight_m": 21,
+              "walk_m": 26,
+              "walk_min": 1,
+              "walk_source": "estimated"
+            }
+          ]
+        },
+        "elementary": [
+          {
+            "name": "이화여자대학교 사범대학부속 초등학교",
+            "sido": "서울",
+            "lat": 37.561304,
+            "lng": 126.942739,
+            "straight_m": 526,
+            "walk_m": 658,
+            "walk_min": 10,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울연희초등학교",
+            "sido": "서울",
+            "lat": 37.569502,
+            "lng": 126.933903,
+            "straight_m": 676,
+            "walk_m": 845,
+            "walk_min": 13,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "서울창서초등학교",
+            "sido": "서울",
+            "lat": 37.557709,
+            "lng": 126.933583,
+            "straight_m": 969,
+            "walk_m": 1211,
+            "walk_min": 19,
+            "walk_source": "estimated"
+          }
+        ],
+        "middle": [
+          {
+            "name": "이화여자대학교 사범대학부속 이화금란중학교",
+            "sido": "서울",
+            "sigungu": "",
+            "lat": 37.562501,
+            "lng": 126.944458,
+            "achievement_avg": null,
+            "grads": 0,
+            "sci_cnt": 0,
+            "foreign_cnt": 0,
+            "jasago_cnt": 0,
+            "special_total": 0,
+            "straight_m": 544,
+            "walk_m": 680,
+            "walk_min": 11,
+            "walk_source": "estimated"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "세브란스병원",
+            "grade": "상급종합",
+            "sido": "서울",
+            "lat": 37.562252,
+            "lng": 126.940963,
+            "straight_m": 356,
+            "walk_m": 445,
+            "walk_min": 7,
+            "walk_source": "estimated"
+          }
+        ],
+        "marts": [],
+        "department_stores": [
+          {
+            "name": "오크베리 현대백화점유플렉스신촌점",
+            "brand": "현대백화점",
+            "sido": "서울",
+            "lat": 37.556865,
+            "lng": 126.936623,
+            "straight_m": 952,
+            "walk_m": 1190,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "아디다스 현대백화점신촌점",
+            "brand": "현대백화점",
+            "sido": "서울",
+            "lat": 37.556858,
+            "lng": 126.936641,
+            "straight_m": 952,
+            "walk_m": 1190,
+            "walk_min": 18,
+            "walk_source": "estimated"
+          }
+        ],
+        "large_parks": [
+          {
+            "name": "창천근린공원",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.557918,
+            "lng": 126.940254,
+            "straight_m": 810,
+            "walk_m": 1012,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          },
+          {
+            "name": "창천근린공원 음수대",
+            "sido": "서울",
+            "area_sqm": 100000,
+            "lat": 37.557778,
+            "lng": 126.940056,
+            "straight_m": 824,
+            "walk_m": 1030,
+            "walk_min": 16,
+            "walk_source": "estimated"
+          }
+        ],
+        "caution_single": []
+      },
+      "radius_500m": {
+        "caution_zones": []
+      },
+      "radius_3km": {
+        "transit_projects": [
+          {
+            "line": "GTX-A",
+            "station": "서울역",
+            "sido": "서울",
+            "status": "운영·연장중",
+            "target_open": "삼성역 2028년",
+            "note": "운정~동탄 광역급행",
+            "lat": 37.5547,
+            "lng": 126.9707,
+            "straight_km": 3.0
+          }
+        ]
       }
     }
   }
