@@ -1,10 +1,10 @@
 /**
  * 패스홈(PASS HOME) 입지가치 분석 데이터 (infra_data.js)
- * - 자동 갱신 시각: 2026-12-26 07:32 KST
+ * - 자동 갱신 시각: 2026-12-27 07:26 KST
  * - 신규 분양 공고는 scripts/update_infra_data.py가 3일마다 자동 증분 추가합니다.
  */
 window.INFRA_DATA = {
-  "updated_at": "2026-12-26 07:32",
+  "updated_at": "2026-12-27 07:26",
   "criteria": {
     "target_full_sido": [
       "서울",
