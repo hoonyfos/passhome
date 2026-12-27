@@ -189,6 +189,181 @@ DEFAULT_CRITERIA = {
 }
 
 
+
+# 시/도 및 주요 시/군/구 종사자수 참고 테이블 (통계청 전국사업체조사 기반, 단위: 명)
+DISTRICT_WORKERS_MAP = {
+    ("서울", "강남구"): 805000, ("서울", "서초구"): 490000, ("서울", "중구"): 388000,
+    ("서울", "영등포구"): 435000, ("서울", "송파구"): 400000, ("서울", "강서구"): 292000,
+    ("서울", "종로구"): 275000, ("서울", "마포구"): 280000, ("서울", "금천구"): 255000,
+    ("서울", "구로구"): 242000, ("서울", "성동구"): 205000, ("서울", "용산구"): 155000,
+    ("서울", "강동구"): 165000, ("서울", "동대문구"): 145000, ("서울", "양천구"): 135000,
+    ("서울", "광진구"): 130000, ("서울", "노원구"): 130000, ("서울", "성북구"): 125000,
+    ("서울", "관악구"): 128000, ("서울", "서대문구"): 120000, ("서울", "동작구"): 112000,
+    ("서울", "은평구"): 110000, ("서울", "중랑구"): 112000, ("서울", "강북구"): 82000,
+    ("서울", "도봉구"): 78000,
+    ("경기", "성남시"): 545000, ("경기", "화성시"): 545000, ("경기", "수원시"): 515000,
+    ("경기", "용인시"): 430000, ("경기", "고양시"): 370000, ("경기", "안산시"): 355000,
+    ("경기", "평택시"): 345000, ("경기", "부천시"): 320000, ("경기", "시흥시"): 265000,
+    ("경기", "안양시"): 255000, ("경기", "남양주시"): 225000, ("경기", "김포시"): 225000,
+    ("경기", "파주시"): 215000, ("경기", "광주시"): 175000, ("경기", "하남시"): 145000,
+    ("경기", "의정부시"): 145000, ("경기", "이천시"): 142000, ("경기", "광명시"): 125000,
+    ("경기", "군포시"): 118000, ("경기", "오산시"): 105000, ("경기", "양주시"): 112000,
+    ("경기", "안성시"): 115000, ("경기", "구리시"): 75000, ("경기", "의왕시"): 65000,
+    ("경기", "과천시"): 58000,
+    ("인천", "서구"): 255000, ("인천", "남동구"): 250000, ("인천", "연수구"): 215000,
+    ("인천", "부평구"): 180000, ("인천", "미추홀구"): 140000, ("인천", "중구"): 135000,
+    ("인천", "계양구"): 105000, ("인천", "동구"): 42000,
+    ("부산", "해운대구"): 185000, ("부산", "부산진구"): 182000, ("부산", "강서구"): 172000,
+    ("부산", "사상구"): 148000, ("부산", "사하구"): 130000, ("부산", "동래구"): 112000,
+    ("부산", "남구"): 110000, ("부산", "연제구"): 108000, ("부산", "중구"): 92000,
+    ("부산", "동구"): 90000, ("부산", "금정구"): 95000, ("부산", "수영구"): 78000,
+    ("부산", "북구"): 78000, ("부산", "서구"): 58000, ("부산", "기장군"): 82000,
+    ("대구", "달서구"): 235000, ("대구", "수성구"): 175000, ("대구", "북구"): 175000,
+    ("대구", "동구"): 145000, ("대구", "중구"): 135000, ("대구", "달성군"): 130000,
+    ("대구", "서구"): 82000, ("대구", "남구"): 62000,
+    ("대전", "서구"): 225000, ("대전", "유성구"): 215000, ("대전", "중구"): 108000,
+    ("대전", "동구"): 92000, ("대전", "대덕구"): 105000,
+    ("광주", "광산구"): 215000, ("광주", "북구"): 172000, ("광주", "서구"): 168000,
+    ("광주", "남구"): 82000, ("광주", "동구"): 72000,
+    ("울산", "남구"): 175000, ("울산", "울주군"): 128000, ("울산", "북구"): 118000,
+    ("울산", "동구"): 85000, ("울산", "중구"): 72000,
+    ("세종", "세종시"): 155000,
+    ("충남", "천안시"): 345000, ("충남", "아산시"): 215000, ("충남", "서산시"): 92000, ("충남", "당진시"): 95000,
+    ("충북", "청주시"): 425000, ("충북", "충주시"): 105000,
+    ("경남", "창원시"): 485000, ("경남", "김해시"): 245000, ("경남", "양산시"): 162000, ("경남", "진주시"): 155000, ("경남", "거제시"): 112000,
+    ("경북", "포항시"): 235000, ("경북", "구미시"): 225000, ("경북", "경산시"): 122000, ("경북", "경주시"): 128000,
+    ("전북", "전주시"): 285000, ("전북", "익산시"): 125000, ("전북", "군산시"): 118000,
+    ("전남", "여수시"): 138000, ("전남", "순천시"): 122000, ("전남", "광양시"): 85000,
+    ("강원", "원주시"): 168000, ("강원", "춘천시"): 138000, ("강원", "강릉시"): 102000,
+    ("제주", "제주시"): 245000, ("제주", "서귀포시"): 88000,
+}
+
+REGIONAL_CBD_TARGETS = {
+    "부산": [("서면·문현금융", 35.1558, 129.0628), ("센텀시티", 35.1695, 129.1318), ("명지·녹산산단", 35.0955, 128.8850)],
+    "대구": [("동대구·범어", 35.8620, 128.6272), ("성서산단", 35.8520, 128.4985)],
+    "대전": [("둔산·정부청사", 36.3578, 127.3815), ("대덕연구단지", 36.3865, 127.3675)],
+    "광주": [("상무지구", 35.1531, 126.8492), ("첨단·하남산단", 35.2130, 126.8445)],
+    "울산": [("삼산·시청", 35.5396, 129.3365), ("현대차·미포산단", 35.5450, 129.3890)],
+    "세종": [("정부세종청사", 36.5041, 127.2650)],
+    "충남": [("천안 불당·삼성산단", 36.8195, 127.1055), ("아산 탕정디스플레이", 36.8050, 127.0580)],
+    "충북": [("청주 산단·SK하이닉스", 36.6435, 127.4340), ("오창과학산단", 36.7160, 127.4325)],
+    "경남": [("창원국가산단", 35.2115, 128.6850), ("양산 물금·산단", 35.3350, 129.0260)],
+    "경북": [("구미국가산단", 36.1025, 128.3820), ("포항 포스코·철강", 36.0110, 129.3830)],
+    "강원": [("춘천 도심·시청", 37.8813, 127.7298), ("원주 혁신도시", 37.3260, 127.9775)],
+    "전북": [("전주 도심·효자", 35.8150, 127.1150)],
+    "전남": [("여수·광양 산단", 34.8450, 127.6750)],
+    "제주": [("제주시 노형·연동", 33.4890, 126.4983)],
+}
+
+ELEM_CLASS_SIZE_BY_SIDO = {
+    "서울": 21.8, "경기": 23.4, "인천": 22.3, "부산": 21.7, "대구": 22.2,
+    "대전": 21.5, "광주": 21.1, "울산": 22.0, "세종": 22.8, "충남": 20.6,
+    "충북": 20.8, "경남": 21.4, "경북": 19.6, "전북": 18.8, "전남": 18.2,
+    "강원": 18.5, "제주": 22.4,
+}
+ELEM_CLASS_SIZE_BY_DISTRICT = {
+    ("서울", "강남구"): 25.1, ("서울", "서초구"): 25.4, ("서울", "송파구"): 24.3,
+    ("서울", "양천구"): 24.0, ("서울", "강동구"): 23.6, ("서울", "마포구"): 22.4,
+    ("경기", "화성시"): 25.6, ("경기", "평택시"): 24.4, ("경기", "성남시"): 23.5,
+    ("경기", "수원시"): 23.8, ("경기", "용인시"): 24.2, ("경기", "하남시"): 25.2,
+    ("경기", "과천시"): 24.5, ("경기", "시흥시"): 24.0, ("경기", "김포시"): 24.6,
+    ("인천", "연수구"): 25.4, ("인천", "서구"): 24.8,
+    ("부산", "해운대구"): 23.8, ("부산", "강서구"): 24.7, ("부산", "수영구"): 22.4,
+    ("대구", "수성구"): 24.1, ("대전", "유성구"): 23.6, ("대전", "서구"): 22.5,
+    ("울산", "남구"): 22.8, ("울산", "북구"): 23.5,
+    ("충남", "천안시"): 23.2, ("충북", "청주시"): 22.4, ("경남", "창원시"): 22.1,
+}
+
+
+def lookup_district_workers(sido: str, sigungu: str) -> int:
+    sg_base = (sigungu or "").split()[0]
+    if (sido, sg_base) in DISTRICT_WORKERS_MAP:
+        return DISTRICT_WORKERS_MAP[(sido, sg_base)]
+    if (sido, sigungu) in DISTRICT_WORKERS_MAP:
+        return DISTRICT_WORKERS_MAP[(sido, sigungu)]
+    return 120000 if sido in ("서울", "경기", "인천") else 95000
+
+
+def estimate_regional_cbd_drive(sido: str, lat: float, lng: float) -> dict | None:
+    if sido in ("서울", "경기", "인천"):
+        return None
+    hubs = REGIONAL_CBD_TARGETS.get(sido)
+    if not hubs:
+        return None
+    best = None
+    for label, tlat, tlng in hubs:
+        km = round(haversine_m(lat, lng, tlat, tlng) / 1000.0, 1)
+        drive_min = max(5, round(km * 2.15 + 4))
+        if best is None or drive_min < best["drive_min"]:
+            best = {"label": label, "drive_min": drive_min, "straight_km": km, "source": "estimated"}
+    return best
+
+
+def estimate_elem_class_size(sido: str, sigungu: str) -> tuple[float, str]:
+    sg_base = (sigungu or "").split()[0]
+    if (sido, sg_base) in ELEM_CLASS_SIZE_BY_DISTRICT:
+        return ELEM_CLASS_SIZE_BY_DISTRICT[(sido, sg_base)], "district_avg"
+    return ELEM_CLASS_SIZE_BY_SIDO.get(sido, 21.0), "sido_avg"
+
+
+def compute_location_grades(sido: str, sigungu: str, cbd_commute: dict | None, reg_cbd: dict | None, r1: dict) -> dict:
+    """입지가치 4대 핵심 등급(직장·교통·학군·환경) A(최상)~D(최하) 산출 (수도권/지방 별도 기준)."""
+    is_capital = sido in ("서울", "경기", "인천")
+
+    workers = lookup_district_workers(sido, sigungu)
+    work_g = "A" if workers >= 300000 else ("B" if workers >= 200000 else ("C" if workers >= 100000 else "D"))
+
+    if is_capital and cbd_commute:
+        gn = cbd_commute.get("gangnam", {}).get("minutes", 99)
+        sub_min = min(
+            cbd_commute.get("yeouido", {}).get("minutes", 99),
+            cbd_commute.get("city_hall", {}).get("minutes", 99),
+        )
+        if gn <= 30:
+            transit_g = "A"
+        elif gn <= 60 and sub_min <= 30:
+            transit_g = "B"
+        elif sub_min <= 60 or gn <= 60:
+            transit_g = "C"
+        else:
+            transit_g = "D"
+        transit_note = f"강남 약 {gn}분 · 부도심 약 {sub_min}분"
+    elif reg_cbd:
+        dm = reg_cbd.get("drive_min", 60)
+        transit_g = "A" if dm <= 15 else ("B" if dm <= 30 else ("C" if dm <= 40 else "D"))
+        transit_note = f"{reg_cbd.get('label', '업무지구')} 자차 약 {dm}분"
+    else:
+        transit_g = "C"
+        transit_note = "업무지구 접근성 참고"
+
+    mids = [m for m in (r1.get("middle") or []) if m.get("achievement_avg") is not None]
+    if not mids:
+        school_g = "-"
+        school_note = "1km 내 성취도 공시 중학교 미확인"
+    elif is_capital:
+        c95 = sum(1 for m in mids if float(m["achievement_avg"]) >= 95.0)
+        c90 = sum(1 for m in mids if float(m["achievement_avg"]) >= 90.0)
+        c85 = sum(1 for m in mids if float(m["achievement_avg"]) >= 85.0)
+        school_g = "A" if c95 >= 3 else ("B" if c90 >= 3 else ("C" if c85 >= 3 else "D"))
+        school_note = f"1km 중학교 {len(mids)}곳 (85%↑ {c85}곳)"
+    else:
+        best_ach = max(float(m["achievement_avg"]) for m in mids)
+        school_g = "A" if best_ach >= 95.0 else ("B" if best_ach >= 90.0 else ("C" if best_ach >= 85.0 else "D"))
+        school_note = f"1km 중학교 최고 {best_ach:.1f}%"
+
+    depts = len(r1.get("department_stores") or [])
+    marts = len(r1.get("marts") or [])
+    env_g = "A" if depts >= 2 else ("B" if depts >= 1 else ("C" if marts >= 1 else "D"))
+    env_note = f"1km 백화점 {depts} · 대형마트 {marts}"
+
+    return {
+        "scope": "capital" if is_capital else "regional",
+        "work": {"grade": work_g, "workers": workers, "note": f"종사자 약 {workers // 10000}만명"},
+        "transit": {"grade": transit_g, "note": transit_note},
+        "school": {"grade": school_g, "note": school_note},
+        "env": {"grade": env_g, "note": env_note},
+    }
+
 # ---------------------------------------------------------------------
 # 1. JS 파일 파싱 / 저장 유틸리티
 # ---------------------------------------------------------------------
@@ -213,7 +388,7 @@ def save_infra_js(path: str, infra_obj: dict):
         f"/**\n"
         f" * 패스홈(PASS HOME) 입지가치 분석 데이터 (infra_data.js)\n"
         f" * - 자동 갱신 시각: {UPDATED_AT_STR} KST\n"
-        f" * - 신규 분양 공고는 scripts/update_infra_data.py가 3일마다 자동 증분 추가합니다.\n"
+        f" * - 신규 분양 공고는 scripts/update_infra_data.py가 매일 자동 증분 추가합니다.\n"
         f" */\n"
     )
     js_content = f"{header}window.INFRA_DATA = {json.dumps(infra_obj, ensure_ascii=False, indent=2)};\n"
@@ -585,7 +760,8 @@ def analyze_single_announcement(ann: dict, coord: dict, existing_layers: dict, t
                 continue
             if pname.endswith("초등학교") and pname not in seen_el:
                 seen_el.add(pname)
-                elementary.append({"name": pname, "sido": sido, "lat": round(dlat, 6), "lng": round(dlng, 6), **wm})
+                el_cls_sz, el_cls_src = estimate_elem_class_size(sido, sigungu)
+                elementary.append({"name": pname, "sido": sido, "lat": round(dlat, 6), "lng": round(dlng, 6), "students_per_class": el_cls_sz, "students_per_class_source": el_cls_src, **wm})
             elif pname.endswith("중학교") and pname not in seen_md:
                 seen_md.add(pname)
                 km = known_middle.get((pname, sido), {})
@@ -812,6 +988,21 @@ def analyze_single_announcement(ann: dict, coord: dict, existing_layers: dict, t
             transit_projects.append({**tp, "straight_km": km})
     transit_projects.sort(key=lambda x: x["straight_km"])
 
+    cbd_commute = estimate_capital_cbd(sido, lat, lng)
+    reg_cbd = estimate_regional_cbd_drive(sido, lat, lng)
+    r1_obj = {
+        "subways": subways,
+        "academies": {"large": academies_large, "small": academies_small},
+        "elementary": elementary,
+        "middle": middle,
+        "hospitals": hospitals,
+        "marts": marts,
+        "department_stores": dept_stores,
+        "large_parks": large_parks,
+        "caution_single": caution_single,
+    }
+    loc_grades = compute_location_grades(sido, sigungu, cbd_commute, reg_cbd, r1_obj)
+
     return {
         "apt_id": ann["id"],
         "apt_name": ann.get("name", ""),
@@ -823,7 +1014,9 @@ def analyze_single_announcement(ann: dict, coord: dict, existing_layers: dict, t
         "dong": dong,
         "addr": ann.get("district", ""),
         "sale_price_84": sale_price_84,
-        "cbd_commute": estimate_capital_cbd(sido, lat, lng),
+        "cbd_commute": cbd_commute,
+        "regional_cbd_drive": reg_cbd,
+        "location_grades": loc_grades,
         "nearby_apts": nearby_apts,
         "radius_1km": {
             "subways": subways,

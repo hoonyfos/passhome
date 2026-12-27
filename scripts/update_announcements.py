@@ -55,7 +55,7 @@ MAX_WORKERS = int(os.environ.get("PASSHOME_MAX_WORKERS", "6"))
 
 # 연속 타임아웃/실패 시 불필요한 대기를 막는 서킷 브레이커 + 첫 에러 진단 출력
 _cb_lock = threading.Lock()
-_cb_failures = {"mdl_apt": 0, "mdl_rem": 0, "mdl_opt": 0, "mdl_pblrent": 0, "mdl_urb": 0, "kakao": 0}
+_cb_failures = {"mdl_apt": 0, "mdl_rem": 0, "mdl_opt": 0, "mdl_pblrent": 0, "mdl_urb": 0, "cmpet": 0, "score": 0, "kakao": 0}
 _logged_first_err = set()
 _geo_stats = {"manual": 0, "kakao_addr": 0, "kakao_kw": 0, "kakao_dong": 0, "fallback_district": 0, "fallback_region": 0}
 _fallback_items: list[str] = []
@@ -681,6 +681,78 @@ def fetch_cheongyak_apt_models(pblanc_no: str, endpoint: str, cb_name: str) -> l
         return []
 
 
+
+
+def fetch_cheongyak_competition(pblanc_no: str, is_remndr: bool = False) -> dict | None:
+    """청약홈 경쟁률·당첨가점 조회 API (ApplyhomeInfoCmpetrtSvc — 미신청/오류 시 안전 폴백)."""
+    if not pblanc_no:
+        return None
+    out: dict = {}
+
+    if not cb_is_open("cmpet"):
+        ep = "getRemndrLttotPblancCmpet" if is_remndr else "getAPTLttotPblancCmpet"
+        try:
+            url = build_odcloud_url(
+                f"ApplyhomeInfoCmpetrtSvc/v1/{ep}",
+                {"page": 1, "perPage": 40, "cond[PBLANC_NO::EQ]": pblanc_no},
+            )
+            res = http_get_json(url, timeout=6)
+            cb_record("cmpet", True)
+            rows = res.get("data") or []
+            total_sup = 0
+            total_req = 0
+            max_rate = 0.0
+            for r in rows:
+                sup = int(re.sub(r"[^0-9]", "", str(r.get("SUPLY_HSHLDCO") or "0")) or "0")
+                req = int(re.sub(r"[^0-9]", "", str(r.get("REQ_CNT") or "0")) or "0")
+                total_sup += sup
+                total_req += req
+                rate_str = str(r.get("CMPET_RATE") or "").replace(",", "").strip()
+                m_r = re.search(r"([\d.]+)", rate_str)
+                if m_r:
+                    try:
+                        max_rate = max(max_rate, float(m_r.group(1)))
+                    except ValueError:
+                        pass
+            if total_sup > 0 and total_req > 0:
+                avg_rate = round(total_req / total_sup, 2)
+                out["avgRate"] = avg_rate
+                out["maxRate"] = round(max(max_rate, avg_rate), 2)
+                out["totalApplicants"] = total_req
+                out["source"] = "청약홈 경쟁률 API"
+        except Exception as e:
+            cb_record("cmpet", False, e)
+
+    if not is_remndr and not cb_is_open("score"):
+        try:
+            url = build_odcloud_url(
+                "ApplyhomeInfoCmpetrtSvc/v1/getAPTLttotPblancScore",
+                {"page": 1, "perPage": 40, "cond[PBLANC_NO::EQ]": pblanc_no},
+            )
+            res = http_get_json(url, timeout=6)
+            cb_record("score", True)
+            rows = res.get("data") or []
+            min_scores, avg_scores, top_scores = [], [], []
+            for r in rows:
+                for key_nm, bucket in (("LWET_SCORE", min_scores), ("AVRG_SCORE", avg_scores), ("TOP_SCORE", top_scores)):
+                    raw_s = str(r.get(key_nm) or "").strip()
+                    m_s = re.search(r"([\d.]+)", raw_s)
+                    if m_s:
+                        val = float(m_s.group(1))
+                        if 1.0 <= val <= 84.0:
+                            bucket.append(val)
+            if min_scores:
+                out["minScore"] = int(round(min(min_scores)))
+            if avg_scores:
+                out["avgScore"] = round(sum(avg_scores) / len(avg_scores), 1)
+            if top_scores:
+                out["topScore"] = int(round(max(top_scores)))
+        except Exception as e:
+            cb_record("score", False, e)
+
+    return out if out else None
+
+
 def norm_dedup_key(name: str) -> str:
     s = re.sub(r"\([^)]*\)", "", str(name or ""))
     s = re.sub(r"[^0-9a-zA-Z가-힣]", "", s).lower()
@@ -753,6 +825,12 @@ def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
     prefix = "공공분양" if is_public_sale else "민영"
     supply_cat = f"{prefix} · 투기과열" if is_spec else (f"{prefix} · 분상제" if is_price_cap else f"{prefix} · 비규제")
 
+    comp_info = None
+    if (d_r1 and d_r1 <= TODAY_STR) or (d_win and d_win <= TODAY_STR):
+        comp_info = fetch_cheongyak_competition(pblanc_no, is_remndr=False)
+        if comp_info and comp_info.get("avgRate"):
+            keywords.append({"text": f"경쟁률{comp_info['avgRate']}:1", "tone": "rose" if comp_info["avgRate"] >= 5 else "slate"})
+
     ann_id = f"apt-{pblanc_no}"
     ann = {
         "id": ann_id,
@@ -775,6 +853,7 @@ def build_apt_record(idx: int, r: dict) -> tuple[dict | None, str, dict | None]:
         ],
         "types": types,
         "schedules": schedules,
+        **({"competition": comp_info} if comp_info else {}),
     }
     coord = geocode_address(address, region, idx, name=name, raw_area=raw_area, ann_id=ann_id)
     return ann, ann_id, coord
@@ -817,6 +896,10 @@ def build_rem_record(idx: int, r: dict, is_optional: bool = False) -> tuple[dict
         for m in models
     ] or [{"area": "공고문 확인", "units": max(1, total_units), "price": "원문 확인", "down": "원문 확인"}]
 
+    comp_info = None
+    if (d_unrank and d_unrank <= TODAY_STR) or (d_win and d_win <= TODAY_STR):
+        comp_info = fetch_cheongyak_competition(pblanc_no, is_remndr=True)
+
     ann_id = f"{'opt' if is_optional else 'rem'}-{pblanc_no}"
     ann = {
         "id": ann_id,
@@ -843,6 +926,7 @@ def build_rem_record(idx: int, r: dict, is_optional: bool = False) -> tuple[dict
         ],
         "types": types,
         "schedules": schedules,
+        **({"competition": comp_info} if comp_info else {}),
     }
     coord = geocode_address(address, region, idx + (80 if is_optional else 50), name=name, raw_area="", ann_id=ann_id)
     return ann, ann_id, coord
