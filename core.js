@@ -20,6 +20,10 @@
       }
     }
 
+    const ONBOARDING_DONE_KEY = 'passhome_onboarding_done_v1';
+    let onboardingStep = 1;
+    let compareIds = new Set();
+
     function acknowledgeDisclaimer() {
       try {
         localStorage.setItem(DISCLAIMER_ACK_KEY, 'true');
@@ -29,6 +33,16 @@
       const modal = document.getElementById('disclaimer-gate-modal');
       if (modal) modal.classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
+
+      let obDone = false;
+      try {
+        obDone = localStorage.getItem(ONBOARDING_DONE_KEY) === 'true';
+      } catch (err) {
+        obDone = false;
+      }
+      if (!obDone) {
+        setTimeout(() => openOnboardingModal(false), 120);
+      }
     }
 
     function openPhaseGuideModal() {
@@ -1460,4 +1474,449 @@
               : 'not-italic text-[9px] px-1 rounded tabular-nums bg-slate-950/20 text-slate-950')
           : `not-italic text-[9px] px-1 rounded tabular-nums ${toneCls}`;
       }
+    }
+
+
+    function openOnboardingModal(prefillFromCurrent = true) {
+      const modal = document.getElementById('onboarding-setup-modal');
+      if (!modal) return;
+      const p = state.profile;
+      const rp = state.rentalProfile;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+      if (prefillFromCurrent) {
+        setVal('ob-isHomeless', p.isHomeless === '' ? '' : String(p.isHomeless));
+        setVal('ob-age', p.age === '' ? '' : p.age);
+        setVal('ob-homelessYears', p.homelessYears === '' ? '' : String(p.homelessYears));
+        setVal('ob-maritalStatus', p.maritalStatus || '');
+        setVal('ob-parents', p.parents || 0);
+        setVal('ob-children', p.children || 0);
+        setVal('ob-subBracket', p.subBracket === '' ? '' : String(p.subBracket));
+        setVal('ob-region', p.region || '');
+        setVal('ob-deposit', p.deposit === '' ? '' : p.deposit);
+        setVal('ob-cash', p.cash === '' ? '' : p.cash);
+        setChk('ob-isHead', p.isHead);
+        setChk('ob-firstHome', p.firstHome);
+        setChk('ob-incomeTax5y', p.incomeTax5y);
+        setChk('ob-hasNewborn', p.hasNewborn);
+        setChk('ob-oldParent', p.oldParent);
+        setChk('ob-agencyRec', p.agencyRec);
+        setVal('ob-rentalTier', rp.tier || 'youth');
+        setVal('ob-hhSize', String(Math.min(5, Math.max(1, Number(rp.hhSize) || 1))));
+        setVal('ob-monthlyIncome', rp.monthlyIncomeMan || '');
+        setVal('ob-incomeBracket', p.incomeBracket === '' ? '' : String(p.incomeBracket));
+        const curAsset = (Number(rp.assetRealEstate) || 0) + (Number(rp.assetFinancial) || 0) - (Number(rp.assetDebt) || 0);
+        setVal('ob-totalAsset', curAsset > 0 ? curAsset : '');
+        setChk('ob-hasCar', rp.hasCar);
+        setVal('ob-carValue', rp.hasCar ? (rp.carValue || 0) : '');
+        const carEl = document.getElementById('ob-carValue');
+        if (carEl) carEl.disabled = !rp.hasCar;
+      }
+
+      setOnboardingStep(1);
+      updateOnboardingPreview();
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeOnboardingModal() {
+      const modal = document.getElementById('onboarding-setup-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function skipOnboardingModal() {
+      try { localStorage.setItem(ONBOARDING_DONE_KEY, 'true'); } catch (err) {}
+      closeOnboardingModal();
+      showToast('나중에 2P [내 자격·가점] 탭에서 언제든 입력할 수 있어요!');
+    }
+
+    function setOnboardingStep(step) {
+      onboardingStep = Math.max(1, Math.min(3, Number(step) || 1));
+      [1, 2, 3].forEach(n => {
+        const panel = document.getElementById(`ob-step-${n}`);
+        const tab = document.getElementById(`ob-tab-${n}`);
+        if (panel) panel.classList.toggle('hidden', n !== onboardingStep);
+        if (tab) {
+          tab.className = n === onboardingStep
+            ? 'py-2 px-2 rounded-xl border border-emerald-400 bg-emerald-600 text-white text-[11px] sm:text-xs font-extrabold transition'
+            : 'py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-900 text-[11px] sm:text-xs font-bold transition';
+        }
+      });
+      const prevBtn = document.getElementById('ob-prev-btn');
+      const nextBtn = document.getElementById('ob-next-btn');
+      if (prevBtn) prevBtn.classList.toggle('hidden', onboardingStep === 1);
+      if (nextBtn) nextBtn.classList.toggle('hidden', onboardingStep === 3);
+    }
+
+    function stepOnboarding(delta) { setOnboardingStep(onboardingStep + delta); }
+
+    function updateOnboardingPreview() {
+      const pill = document.getElementById('ob-live-score-pill');
+      if (!pill) return;
+      const getVal = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      const tmp = { ...state.profile };
+      const rawH = getVal('ob-isHomeless');
+      tmp.isHomeless = rawH === '' ? '' : rawH === 'true';
+      const rawAge = getVal('ob-age');
+      tmp.age = rawAge === '' ? '' : Number(rawAge);
+      const rawHy = getVal('ob-homelessYears');
+      tmp.homelessYears = rawHy === '' ? '' : Number(rawHy);
+      tmp.maritalStatus = getVal('ob-maritalStatus') || '';
+      tmp.parents = Math.max(0, parseInt(getVal('ob-parents'), 10) || 0);
+      tmp.children = Math.max(0, parseInt(getVal('ob-children'), 10) || 0);
+      const rawSb = getVal('ob-subBracket');
+      tmp.subBracket = rawSb === '' ? '' : Number(rawSb);
+      tmp.isHead = Boolean(document.getElementById('ob-isHead')?.checked);
+
+      const sc = calculateSubscriptionScores(tmp);
+      if (!sc.isComplete) pill.textContent = '필수 항목 선택 중';
+      else if (tmp.isHomeless === false) pill.textContent = '유주택 · 추첨제 대상';
+      else pill.textContent = `예상 가점 ${sc.totalScore} / 84점`;
+    }
+
+    function completeOnboardingModal() {
+      const getVal = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      const getChk = id => Boolean(document.getElementById(id)?.checked);
+
+      const p = state.profile;
+      const rawH = getVal('ob-isHomeless');
+      if (rawH !== '') p.isHomeless = rawH === 'true';
+      const rawAge = getVal('ob-age');
+      if (rawAge !== '') p.age = Math.max(18, Math.min(90, parseInt(rawAge, 10) || 18));
+      const rawHy = getVal('ob-homelessYears');
+      if (rawHy !== '') p.homelessYears = Number(rawHy);
+      const rawMs = getVal('ob-maritalStatus');
+      if (rawMs !== '') p.maritalStatus = rawMs;
+      p.parents = Math.max(0, Math.min(4, parseInt(getVal('ob-parents'), 10) || 0));
+      p.children = Math.max(0, Math.min(6, parseInt(getVal('ob-children'), 10) || 0));
+      const rawSb = getVal('ob-subBracket');
+      if (rawSb !== '') p.subBracket = Number(rawSb);
+      const rawReg = getVal('ob-region');
+      if (rawReg !== '') p.region = rawReg;
+      const rawDep = getVal('ob-deposit');
+      if (rawDep !== '') p.deposit = Math.max(0, parseInt(rawDep, 10) || 0);
+      const rawCash = getVal('ob-cash');
+      if (rawCash !== '') p.cash = Math.max(0, parseInt(rawCash, 10) || 0);
+
+      p.isHead = getChk('ob-isHead');
+      p.firstHome = getChk('ob-firstHome');
+      p.incomeTax5y = getChk('ob-incomeTax5y');
+      p.hasNewborn = getChk('ob-hasNewborn');
+      p.oldParent = getChk('ob-oldParent');
+      p.agencyRec = getChk('ob-agencyRec');
+
+      const rp = state.rentalProfile;
+      const rTier = getVal('ob-rentalTier');
+      if (rTier) rp.tier = rTier;
+      if (p.age !== '') rp.age = Number(p.age);
+      if (p.isHomeless !== '') {
+        rp.selfHomeless = p.isHomeless === true;
+        rp.hhHomeless = p.isHomeless === true;
+      }
+      if (p.region) rp.region = p.region;
+      if (p.cash !== '') rp.cash = Number(p.cash);
+      const hhVal = parseInt(getVal('ob-hhSize'), 10);
+      if (hhVal >= 1) rp.hhSize = hhVal;
+
+      const monthlyIncVal = parseInt(getVal('ob-monthlyIncome'), 10);
+      if (!isNaN(monthlyIncVal) && monthlyIncVal > 0) {
+        rp.monthlyIncomeMan = monthlyIncVal;
+        p.incomeMode = 'monthly';
+        p.myIncome = monthlyIncVal;
+        p.spouseIncome = 0;
+        p.otherAdultIncome = 0;
+        const rawIb = getVal('ob-incomeBracket');
+        if (rawIb !== '') {
+          p.incomeBracket = Number(rawIb);
+          state.incomeManualOverride = true;
+        } else {
+          state.incomeManualOverride = false;
+          syncAutoIncomeBracket();
+        }
+      } else {
+        const rawIb = getVal('ob-incomeBracket');
+        if (rawIb !== '') {
+          p.incomeBracket = Number(rawIb);
+          state.incomeManualOverride = true;
+        }
+      }
+
+      const rawAsset = parseInt(getVal('ob-totalAsset'), 10);
+      if (!isNaN(rawAsset) && rawAsset >= 0) {
+        rp.assetRealEstate = 0;
+        rp.assetFinancial = rawAsset;
+        rp.assetDebt = 0;
+      }
+      rp.hasCar = getChk('ob-hasCar');
+      rp.carValue = rp.hasCar ? Math.max(0, parseInt(getVal('ob-carValue'), 10) || 0) : 0;
+
+      saveProfile();
+      saveRentalProfile();
+      try { localStorage.setItem(ONBOARDING_DONE_KEY, 'true'); } catch (err) {}
+
+      syncProfileInputs();
+      syncRentalInputs();
+      syncQuickBudgetInputs();
+      updateHeaderScorePill();
+      renderPage2();
+      renderPage2Rental();
+      closeOnboardingModal();
+      goToPage('calendar');
+      renderAll();
+
+      const sc = calculateSubscriptionScores(state.profile);
+      const msg = sc.isComplete
+        ? (state.profile.isHomeless === false
+            ? '입력 완료! 2P에 저장됐으며 1P에서 내 조건(유주택·추첨제) 기준으로 바로 판독돼요.'
+            : `입력 완료! 내 가점(${sc.totalScore}점)·특공·임대 조건이 2P에 저장됐고 1P에 바로 적용됐어요.`)
+        : '입력값이 2P에 저장됐어요! 나머지 항목은 2P [내 자격·가점]에서 언제든 보완할 수 있어요.';
+      showToast(msg, 'blue');
+    }
+
+    function updateCompareHeaderBadge() {
+      const btn = document.getElementById('header-compare-btn');
+      const cntEl = document.getElementById('header-compare-count');
+      const listBtn = document.getElementById('list-compare-trigger-btn');
+      const n = compareIds.size;
+      const bmCnt = state.bookmarks ? state.bookmarks.size : 0;
+      const show = n > 0 || bmCnt >= 2;
+      if (btn) btn.classList.toggle('hidden', !show);
+      if (cntEl) cntEl.textContent = n > 0 ? String(n) : `${Math.min(3, bmCnt)}`;
+      if (listBtn) {
+        listBtn.classList.toggle('hidden', !show);
+        listBtn.textContent = n > 0 ? `⚖️ 선택 비교 (${n}/3)` : `⚖️ 관심 비교 (${Math.min(3, bmCnt)})`;
+      }
+    }
+
+    function toggleCompareAnnouncement(annId, ev) {
+      if (ev) ev.stopPropagation();
+      if (compareIds.has(annId)) {
+        compareIds.delete(annId);
+        showToast('비교 목록에서 제외했어요.');
+      } else {
+        if (compareIds.size >= 3) {
+          showToast('최대 3개 단지까지 나란히 비교할 수 있어요. 기존 단지를 빼고 추가해 주세요.', 'amber');
+          return;
+        }
+        compareIds.add(annId);
+        const ann = findAnyAnnouncement(annId);
+        showToast(`[${ann ? ann.shortName : '단지'}] 비교함에 담았어요 (${compareIds.size}/3)`, 'blue');
+      }
+      updateCompareHeaderBadge();
+      renderAll();
+    }
+
+    function clearCompareList() {
+      compareIds.clear();
+      updateCompareHeaderBadge();
+      closeCompareModal();
+      renderAll();
+      showToast('비교 목록을 비웠어요.');
+    }
+
+    function openCompareModal() {
+      const modal = document.getElementById('compare-modal');
+      const body = document.getElementById('compare-modal-body');
+      if (!modal || !body) return;
+
+      let targetIds = Array.from(compareIds).filter(id => findAnyAnnouncement(id));
+      if (targetIds.length < 2 && state.bookmarks && state.bookmarks.size >= 2) {
+        targetIds = Array.from(state.bookmarks).filter(id => findAnyAnnouncement(id)).slice(0, 3);
+      }
+      if (targetIds.length < 2) {
+        showToast('관심(★) 또는 [비교] 버튼을 눌러 2~3개 단지를 먼저 담아주세요!', 'amber');
+        return;
+      }
+
+      const items = targetIds.map(id => {
+        const ann = findAnyAnnouncement(id);
+        const isRental = ann.supplyKind === 'rental';
+        const diag = getAnnouncementDiagnosisAny(ann);
+        const cr = getCashReadinessForAnnouncement(ann);
+        let monthlyPayTxt = '-';
+        let needCashTxt = cr.minDownManwon > 0 ? formatManwonReadable(cr.minDownManwon) : '공고문 확인';
+        if (!isRental && typeof calculateContractRoadmap === 'function') {
+          try {
+            const sc = calculateSubscriptionScores(state.profile);
+            const rm = calculateContractRoadmap(ann, 0, state.profile, sc);
+            monthlyPayTxt = rm.loanAmount > 0 ? `월 약 ${Math.round(rm.monthlyLoanPayment).toLocaleString()}만` : '대출 없음/전세';
+            needCashTxt = `계약금 ${formatManwonReadable(rm.downPayment)} / 입주 ${formatManwonReadable(rm.totalCashNeeded)}`;
+          } catch (e) {}
+        }
+        let gradeSummary = '지도에서 확인';
+        let infraSummary = '-';
+        if (!isRental && typeof computeLocationGradesForAnn === 'function') {
+          const g = computeLocationGradesForAnn(ann);
+          if (g) {
+            gradeSummary = `직장 ${g.work.grade} · 교통 ${g.transit.grade} · 학군 ${g.school.grade} · 환경 ${g.env.grade}`;
+            infraSummary = g.infraOneLine || '-';
+          }
+        }
+        const nextSch = ann.schedules.find(s => s.date >= TODAY_STR && s.phase !== 'winner') || ann.schedules[ann.schedules.length - 1];
+        return { ann, isRental, diag, cr, monthlyPayTxt, needCashTxt, gradeSummary, infraSummary, nextSch };
+      });
+
+      const codeBadge = code => code === 'GO' ? 'bg-emerald-600 text-white' : code === 'WARN' ? 'bg-amber-500 text-white' : 'bg-rose-600 text-white';
+
+      body.innerHTML = `
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left border-collapse min-w-[540px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200">
+                <th class="py-3 px-3.5 font-extrabold text-slate-500 w-28">비교 항목</th>
+                ${items.map(it => `
+                  <th class="py-3 px-3.5 align-top">
+                    <div class="flex items-start justify-between gap-1.5">
+                      <div class="min-w-0">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">${it.ann.region} · ${it.isRental ? it.ann.rentalType : it.ann.supplyCategory.split('·')[0]}</span>
+                        <div class="text-sm font-black text-slate-900 mt-1 leading-snug">${escapeHtml(it.ann.name)}</div>
+                      </div>
+                      <button type="button" onclick="toggleCompareAnnouncement('${it.ann.id}'); openCompareModal();" class="text-[10px] text-slate-400 hover:text-rose-500 shrink-0" title="비교에서 제외">✕</button>
+                    </div>
+                  </th>
+                `).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 tabular-nums">
+              <tr><td class="py-2.5 px-3.5 font-extrabold text-slate-500 bg-slate-50/50">분양가 / 조건</td>${items.map(it => `<td class="py-2.5 px-3.5 font-extrabold text-emerald-600">${escapeHtml(it.ann.priceHeadline)}</td>`).join('')}</tr>
+              <tr><td class="py-2.5 px-3.5 font-extrabold text-slate-500 bg-slate-50/50">계약금 · 자금</td>${items.map(it => `<td class="py-2.5 px-3.5 font-semibold text-slate-800">${escapeHtml(it.needCashTxt)}</td>`).join('')}</tr>
+              <tr><td class="py-2.5 px-3.5 font-extrabold text-slate-500 bg-slate-50/50">입주 예정</td>${items.map(it => `<td class="py-2.5 px-3.5 font-semibold text-slate-700">${escapeHtml(it.ann.moveIn || '공고문 확인')}</td>`).join('')}</tr>
+              <tr><td class="py-2.5 px-3.5 font-extrabold text-slate-500 bg-slate-50/50">주요 일정</td>${items.map(it => `<td class="py-2.5 px-3.5 font-semibold text-slate-700">${it.nextSch ? `${PHASES[it.nextSch.phase]?.label || ''} ${formatMonthDay(it.nextSch.date)}` : '-'}</td>`).join('')}</tr>
+              <tr><td class="py-2.5 px-3.5 font-extrabold text-slate-500 bg-slate-50/50">내 자격 판정</td>${items.map(it => `<td class="py-2.5 px-3.5 space-y-1"><span class="inline-block text-[10px] font-black px-2 py-0.5 rounded-full ${codeBadge(it.diag.overall.code)}">${it.diag.overall.shortLabel}</span><div class="text-[11px] text-slate-500 leading-snug">${escapeHtml(it.diag.overall.shortSummary)}</div></td>`).join('')}</tr>
+              <tr><td class="py-2.5 px-3.5 font-extrabold text-slate-500 bg-slate-50/50">예상 월 원리금</td>${items.map(it => `<td class="py-2.5 px-3.5 font-bold text-slate-800">${escapeHtml(it.monthlyPayTxt)}</td>`).join('')}</tr>
+              <tr><td class="py-2.5 px-3.5 font-extrabold text-slate-500 bg-slate-50/50">입지 등급 (A~D)</td>${items.map(it => `<td class="py-2.5 px-3.5 space-y-0.5"><div class="font-extrabold text-slate-900">${escapeHtml(it.gradeSummary)}</div><div class="text-[10.5px] text-slate-500">${escapeHtml(it.infraSummary)}</div></td>`).join('')}</tr>
+              <tr><td class="py-3 px-3.5 font-extrabold text-slate-500 bg-slate-50/50">바로가기</td>${items.map(it => `<td class="py-3 px-3.5"><div class="flex flex-wrap gap-1.5"><button type="button" onclick="closeCompareModal(); ${it.isRental ? `openPage2RentalForAnnouncement('${it.ann.id}')` : `openPage2ForAnnouncement('${it.ann.id}')`}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">2P 판독</button>${!it.isRental ? `<button type="button" onclick="closeCompareModal(); openPage3ForAnnouncement('${it.ann.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">3P 자금</button>` : ''}</div></td>`).join('')}</tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeCompareModal() {
+      const modal = document.getElementById('compare-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function downloadAnnouncementICS(annId) {
+      const ann = findAnyAnnouncement(annId);
+      if (!ann || !Array.isArray(ann.schedules) || ann.schedules.length === 0) {
+        showToast('등록할 청약 일정이 없어요.', 'amber');
+        return;
+      }
+      const escIcs = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+      const nextDayStr = ymd => {
+        const [y, m, d] = ymd.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + 1));
+        return `${dt.getUTCFullYear()}${pad2(dt.getUTCMonth() + 1)}${pad2(dt.getUTCDate())}`;
+      };
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      const events = ann.schedules.map((sch, idx) => {
+        const pLabel = PHASES[sch.phase]?.label || sch.phase;
+        const dtStart = sch.date.replace(/-/g, '');
+        const dtEnd = nextDayStr(sch.date);
+        const uid = `passhome-${ann.id}-${sch.phase}-${idx}@passhome.kr`;
+        const desc = `${ann.name} (${ann.priceHeadline})\\n${sch.note}\\n원문: ${ann.sourceUrl || 'https://www.applyhome.co.kr'}`;
+        return [
+          'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`,
+          `DTSTART;VALUE=DATE:${dtStart}`, `DTEND;VALUE=DATE:${dtEnd}`,
+          `SUMMARY:[패스홈 ${pLabel}] ${escIcs(ann.shortName || ann.name)}`,
+          `LOCATION:${escIcs(ann.district || ann.region)}`,
+          `DESCRIPTION:${escIcs(desc)}`,
+          'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY',
+          `DESCRIPTION:내일 [${pLabel}] ${escIcs(ann.shortName || ann.name)} 일정이 있습니다.`,
+          'END:VALARM', 'END:VEVENT'
+        ].join('\r\n');
+      });
+
+      const icsContent = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PassHome//Cheongyak Calendar//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...events, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (ann.shortName || ann.id).replace(/[^0-9a-zA-Z가-힣_-]/g, '_');
+      a.href = url;
+      a.download = `패스홈_${safeName}_일정.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`[${ann.shortName}] 일정 파일(.ics)을 저장했어요! 열면 스마트폰·PC 캘린더에 자동 등록됩니다.`, 'blue');
+    }
+
+    function openIneligibilityCheckModal(annId) {
+      const modal = document.getElementById('ineligibility-check-modal');
+      const listEl = document.getElementById('inelig-checklist-items');
+      const nameEl = document.getElementById('inelig-target-name');
+      const linkEl = document.getElementById('inelig-go-official-link');
+      if (!modal || !listEl) return;
+
+      const ann = findAnyAnnouncement(annId);
+      const isRental = ann && ann.supplyKind === 'rental';
+      if (nameEl) nameEl.textContent = ann ? `${ann.name} (${ann.priceHeadline})` : '청약 신청 전 필수 자가점검';
+      if (linkEl) linkEl.href = (ann && ann.sourceUrl) ? ann.sourceUrl : (isRental ? 'https://apply.lh.or.kr' : 'https://www.applyhome.co.kr');
+
+      const steps = isRental
+        ? [
+            { title: '1. 무주택 세대구성원 확인', desc: '행복주택 대학생·청년은 본인 무주택, 그 외(국민·통합·신혼·장기전세)는 세대원 전원(분리세대 배우자 포함) 무주택인지 확인했어요.' },
+            { title: '2. 세전 월평균 소득 범위 확인', desc: '건강보험 평균 보수월액(상여 포함 세전) 기준이며, 계층별 세대원 소득 합산 여부를 확인했어요.' },
+            { title: '3. 총자산 · 차량기준가액 확인', desc: '자동차는 할부 잔액을 차감하지 않으며 보험개발원 차량기준가액 기준(4,542만원 이하, 대학생 소유 불가)을 확인했어요.' },
+            { title: '4. 거주지 · 직장 1순위 증빙 준비', desc: '주민등록 초본 또는 직장·학교 1순위 증빙(재직증명서·사업자등록증 등) 발급 가능 여부를 확인했어요.' },
+            { title: '5. 공고문 원문 계약금 · 전환조건 확인', desc: '모집공고 원문에서 기본 보증금, 계약금 비율, 보증금 전환 한도와 서류 제출일을 직접 확인했어요.' },
+          ]
+        : [
+            { title: '1. 청약 예치금 전날 입금 완료', desc: '모집공고일 당일이 아니라 전날까지 거주지 기준 예치금(서울·부산 300만 / 광역시 250만 / 기타 200만)을 입금해 두었어요.' },
+            { title: '2. 배우자(분리세대 포함) · 세대원 무주택 확인', desc: '주민등록이 따로 되어 있는 배우자와 동거 직계존속의 주택·분양권·소형저가주택 보유 여부를 확인했어요.' },
+            { title: '3. 세대원 중복청약 · 부부 중복청약 규정 확인', desc: '부부 각자 청약은 허용되지만(당첨 시 선접수 유효), 동일인 중복 또는 세대주만 가능한 투기과열지구 제한을 확인했어요.' },
+            { title: '4. 과거 2년 가점 당첨 · 재당첨 제한 확인', desc: '최근 2년 내 가점제 당첨 이력과 과거 분상제·투기과열 당첨에 따른 재당첨 제한 기간(7~10년) 만료를 확인했어요.' },
+            { title: '5. 초본상 해당지역 계속 거주기간 확인', desc: '당해(해당지역) 우선공급 신청 시 주민등록 초본 기준 계속 거주기간(서울·투기과열 2년 등)을 충족하는지 확인했어요.' },
+          ];
+
+      listEl.innerHTML = steps.map(st => `
+        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-emerald-300 cursor-pointer transition">
+          <input type="checkbox" class="inelig-step-chk w-4 h-4 mt-0.5 rounded accent-emerald-600 shrink-0" onchange="updateIneligibilityProgress()" />
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-slate-900">${st.title}</div>
+            <div class="text-[11px] text-slate-500 leading-snug">${st.desc}</div>
+          </div>
+        </label>
+      `).join('');
+
+      updateIneligibilityProgress();
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function updateIneligibilityProgress() {
+      const chks = Array.from(document.querySelectorAll('.inelig-step-chk'));
+      const done = chks.filter(c => c.checked).length;
+      const total = chks.length || 5;
+      const txt = document.getElementById('inelig-progress-text');
+      const bar = document.getElementById('inelig-progress-bar');
+      if (txt) txt.textContent = done === total ? `${done} / ${total} 모두 확인 완료 ✓` : `${done} / ${total} 확인됨`;
+      if (bar) bar.style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function closeIneligibilityCheckModal() {
+      const modal = document.getElementById('ineligibility-check-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function openGradeGuideModal() {
+      const modal = document.getElementById('grade-guide-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeGradeGuideModal() {
+      const modal = document.getElementById('grade-guide-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }

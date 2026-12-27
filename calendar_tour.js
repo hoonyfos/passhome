@@ -445,17 +445,32 @@
               </button>
               <span class="text-xs font-extrabold ${isRental ? 'text-cyan-800' : 'text-slate-800'} truncate">${ann.region} · ${isRental ? '공공임대 요약' : '핵심 키워드 요약'}</span>
             </div>
-            <button
-              onclick="toggleBookmark('${ann.id}', event)"
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition shrink-0 ${
-                isBm ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }"
-            >
-              <svg class="w-3.5 h-3.5" fill="${isBm ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
-              </svg>
-              <span>${isBm ? '저장됨' : '관심'}</span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="toggleCompareAnnouncement('${ann.id}', event)"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold transition ${
+                  (typeof compareIds !== 'undefined' && compareIds.has(ann.id))
+                    ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }"
+                title="최대 3개 단지 나란히 비교"
+              >
+                <span>⚖️</span>
+                <span>${(typeof compareIds !== 'undefined' && compareIds.has(ann.id)) ? '비교중' : '비교'}</span>
+              </button>
+              <button
+                onclick="toggleBookmark('${ann.id}', event)"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${
+                  isBm ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }"
+              >
+                <svg class="w-3.5 h-3.5" fill="${isBm ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
+                <span>${isBm ? '저장됨' : '관심'}</span>
+              </button>
+            </div>
           `;
 
           if (isRental) {
@@ -535,7 +550,10 @@
               </div>
 
               <div class="space-y-2">
-                <div class="text-[11px] font-extrabold text-slate-700">📅 이 공고 전체 일정</div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold text-slate-700">📅 이 공고 전체 일정</span>
+                  <button type="button" onclick="downloadAnnouncementICS('${ann.id}')" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[10.5px] font-bold text-slate-600 transition whitespace-nowrap">+ 내 캘린더(.ics)</button>
+                </div>
                 <div class="space-y-1.5">
                   ${ann.schedules.map(sch => {
                     const pMeta = PHASES[sch.phase];
@@ -553,16 +571,10 @@
                 </div>
               </div>
 
-              ${ann.sourceUrl ? `
-                <a
-                  href="${ann.sourceUrl}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="w-full py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold transition flex items-center justify-center gap-1"
-                >
-                  <span>공식 모집공고 원문 확인 ↗</span>
-                </a>
-              ` : ''}
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openIneligibilityCheckModal('${ann.id}')" class="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-extrabold transition text-center whitespace-nowrap">✅ 부적격 5단계 체크</button>
+                ${ann.sourceUrl ? `<a href="${ann.sourceUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold transition flex items-center justify-center gap-1 whitespace-nowrap"><span>원문 확인 ↗</span></a>` : '<span></span>'}
+              </div>
             `;
             return { headerHtml, bodyHtml };
           }
@@ -675,7 +687,16 @@
 
             <!-- 전체 청약 일정 타임라인 -->
             <div class="space-y-2">
-              <div class="text-[11px] font-extrabold text-slate-700">📅 이 단지 전체 청약 일정</div>
+              ${ann.competition ? `
+              <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 px-3 py-2 flex flex-wrap items-center justify-between gap-1.5 text-[11px] tabular-nums">
+                <span class="font-extrabold text-indigo-800">📊 실제 청약 결과</span>
+                <span class="font-bold text-slate-700">${ann.competition.avgRate ? `평균 ${ann.competition.avgRate}:1` : ''}${ann.competition.minScore ? ` · 최저 ${ann.competition.minScore}점` : ''}${ann.competition.avgScore ? ` (평균 ${ann.competition.avgScore}점)` : ''}</span>
+              </div>
+            ` : ''}
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-slate-700">📅 이 단지 전체 청약 일정</span>
+              <button type="button" onclick="downloadAnnouncementICS('${ann.id}')" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[10.5px] font-bold text-slate-600 transition whitespace-nowrap">+ 내 캘린더(.ics)</button>
+            </div>
               <div class="space-y-1.5">
                 ${ann.schedules.map(sch => {
                   const pMeta = PHASES[sch.phase];
@@ -702,16 +723,10 @@
               </div>
             </div>
 
-            ${ann.sourceUrl ? `
-              <a
-                href="${ann.sourceUrl}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="w-full py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold transition flex items-center justify-center gap-1"
-              >
-                <span>공식 모집공고 원문 확인 ↗</span>
-              </a>
-            ` : ''}
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="openIneligibilityCheckModal('${ann.id}')" class="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-extrabold transition text-center whitespace-nowrap">✅ 부적격 5단계 체크</button>
+              ${ann.sourceUrl ? `<a href="${ann.sourceUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold transition flex items-center justify-center gap-1 whitespace-nowrap"><span>원문 확인 ↗</span></a>` : '<span></span>'}
+            </div>
           `;
           return { headerHtml, bodyHtml };
         }
@@ -841,14 +856,140 @@
     /**
      * 전체 화면 통합 렌더링 (1페이지 + 공통 요소)
      */
+
+    let activeListSort = 'deadline';
+
+    function setListSortMode(mode) {
+      activeListSort = ['deadline', 'price_asc', 'cash_desc', 'fit_desc'].includes(mode) ? mode : 'deadline';
+      renderListView(getFilteredAnnouncements());
+    }
+
+    function getAnnouncementDeadlineInfo(ann) {
+      const applySchs = (ann.schedules || []).filter(s => s.phase !== 'winner' && s.phase !== 'notice');
+      const targetList = applySchs.length > 0 ? applySchs : (ann.schedules || []);
+      const upcoming = targetList.filter(s => s.date >= TODAY_STR).sort((a, b) => a.date.localeCompare(b.date));
+      const chosen = upcoming[0] || targetList[targetList.length - 1] || null;
+      if (!chosen) return { date: '9999-12-31', dday: 9999, rawDiff: 9999, label: '일정확인', phaseLabel: '' };
+      const [y1, m1, d1] = TODAY_STR.split('-').map(Number);
+      const [y2, m2, d2] = chosen.date.split('-').map(Number);
+      const diff = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+      const ddayLabel = diff === 0 ? 'D-Day' : diff > 0 ? `D-${diff}` : '마감';
+      return { date: chosen.date, dday: diff >= 0 ? diff : 5000 - diff, rawDiff: diff, label: ddayLabel, phaseLabel: PHASES[chosen.phase]?.short || '' };
+    }
+
+    function getAnnouncementMinPriceManwon(ann) {
+      if (ann.supplyKind === 'rental') {
+        const deps = (ann.types || []).map(t => Number(t.baseDeposit) || 0).filter(v => v > 0);
+        return deps.length > 0 ? Math.min(...deps) : 999999;
+      }
+      const prices = (ann.types || []).map(t => (typeof parseMaxPriceManwon === 'function' ? parseMaxPriceManwon(t.price) : 0)).filter(v => v > 0);
+      if (prices.length > 0) return Math.min(...prices);
+      const fallback = typeof parseMaxPriceManwon === 'function' ? parseMaxPriceManwon(ann.priceHeadline) : 0;
+      return fallback > 0 ? fallback : 999999;
+    }
+
+    function selectAnnouncementFromList(annId) {
+      const ann = findAnyAnnouncement(annId);
+      if (!ann) return;
+      const targetSch = ann.schedules.find(s => s.phase === 'rank1') || ann.schedules.find(s => s.phase === 'unranked') || ann.schedules.find(s => s.phase === 'rental') || ann.schedules.find(s => s.phase === 'special') || ann.schedules[0];
+      state.selectedAnnouncementId = ann.id;
+      if (targetSch) {
+        state.selectedDate = targetSch.date;
+        state.selectedEventPhase = targetSch.phase;
+      }
+      renderAll();
+      if (window.innerWidth < 1024) openMobileSheet();
+    }
+
+    function renderListView(filteredAnns) {
+      const wrap = document.getElementById('list-view-items');
+      const cntEl = document.getElementById('list-view-count');
+      if (!wrap) return;
+
+      document.querySelectorAll('[data-list-sort]').forEach(btn => {
+        const active = btn.getAttribute('data-list-sort') === activeListSort;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg border border-emerald-400 bg-emerald-600 text-white text-[11px] font-extrabold transition whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 text-[11px] font-bold transition whitespace-nowrap';
+      });
+
+      const phaseSyncedAnns = typeof getMapVisibleAnnouncements === 'function' ? getMapVisibleAnnouncements(filteredAnns) : filteredAnns;
+      const enriched = phaseSyncedAnns.map(ann => ({
+        ann,
+        dl: getAnnouncementDeadlineInfo(ann),
+        diag: getAnnouncementDiagnosisAny(ann),
+        cr: getCashReadinessForAnnouncement(ann),
+        minPrice: getAnnouncementMinPriceManwon(ann),
+      }));
+
+      enriched.sort((a, b) => {
+        if (activeListSort === 'price_asc') return a.minPrice - b.minPrice;
+        if (activeListSort === 'cash_desc') {
+          const lvRank = { good: 3, tight: 2, short: 1 };
+          const d = (lvRank[b.cr.level] || 0) - (lvRank[a.cr.level] || 0);
+          return d !== 0 ? d : a.minPrice - b.minPrice;
+        }
+        if (activeListSort === 'fit_desc') {
+          const d = (b.diag.overall.priority || 0) - (a.diag.overall.priority || 0);
+          return d !== 0 ? d : a.dl.dday - b.dl.dday;
+        }
+        return a.dl.dday - b.dl.dday;
+      });
+
+      if (cntEl) cntEl.textContent = `${enriched.length}건`;
+      if (enriched.length === 0) {
+        wrap.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">현재 필터 조건에 맞는 공고가 없어요.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = enriched.map(({ ann, dl, diag, cr }) => {
+        const isRental = ann.supplyKind === 'rental';
+        const isSel = state.selectedAnnouncementId === ann.id;
+        const isCmp = typeof compareIds !== 'undefined' && compareIds.has(ann.id);
+        const dCls = dl.rawDiff === 0 ? 'bg-rose-600 text-white' : (dl.rawDiff > 0 && dl.rawDiff <= 7) ? 'bg-amber-500 text-white' : dl.rawDiff > 7 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-400';
+        const fitCls = diag.overall.code === 'GO' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : diag.overall.code === 'WARN' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-700 border-rose-200';
+        const cashCls = cr.level === 'good' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : cr.level === 'tight' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+
+        return `
+          <div onclick="selectAnnouncementFromList('${ann.id}')" class="px-3.5 sm:px-4 py-3 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isSel ? 'bg-emerald-50/70' : 'hover:bg-slate-50'}">
+            <div class="min-w-0 space-y-1 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-black px-1.5 py-0.5 rounded tabular-nums ${dCls}">${dl.label}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${ann.region}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isRental ? 'bg-cyan-100 text-cyan-800' : 'bg-blue-100 text-blue-700'}">${isRental ? (ann.rentalType || '임대') : ann.supplyCategory.split('·')[0].trim()}</span>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${fitCls}">${diag.overall.shortLabel}</span>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${cashCls}">${cr.badgeText}</span>
+                ${ann.competition && ann.competition.avgRate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 tabular-nums">${ann.competition.avgRate}:1</span>` : ''}
+              </div>
+              <div class="text-xs sm:text-sm font-black text-slate-900 truncate">${escapeHtml(ann.name)}</div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+                <span class="truncate">${escapeHtml(ann.district)}</span>
+                <span class="font-extrabold text-emerald-600 tabular-nums">${escapeHtml(ann.priceHeadline)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-bold text-slate-400 tabular-nums mr-1">${dl.phaseLabel} ${formatMonthDay(dl.date)}</span>
+              <button type="button" onclick="toggleCompareAnnouncement('${ann.id}', event)" class="px-2 py-1 rounded-lg border text-[10.5px] font-bold transition whitespace-nowrap ${isCmp ? 'border-emerald-400 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'}">${isCmp ? '비교중 ✓' : '+ 비교'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderAll() {
       const filteredAnns = getFilteredAnnouncements();
       const filteredEvents = getFilteredEvents();
       renderFilters(filteredAnns, filteredEvents);
       renderBudgetTop3(filteredAnns);
       renderCalendar(filteredAnns, filteredEvents);
+      if (typeof current1PView !== 'undefined' && current1PView === 'list') {
+        renderListView(filteredAnns);
+      }
       if (typeof renderMapView === 'function' && typeof current1PView !== 'undefined' && current1PView === 'map') {
         renderMapView(filteredAnns, false);
+      }
+      if (typeof updateCompareHeaderBadge === 'function') {
+        updateCompareHeaderBadge();
       }
       renderSidePanels(filteredAnns, filteredEvents);
     }

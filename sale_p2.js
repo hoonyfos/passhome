@@ -59,7 +59,8 @@
 
       const checks = [];
       let tracks = [];
-      const cutoffScore = annSido === '서울' ? (isRegulated ? 70 : 62) : annSido === '경기' ? 48 : annSido === '인천' ? 35 : 40;
+      const realMinScore = (ann.competition && Number(ann.competition.minScore) > 0) ? Math.round(Number(ann.competition.minScore)) : null;
+      const cutoffScore = realMinScore || (annSido === '서울' ? (isRegulated ? 70 : 62) : annSido === '경기' ? 48 : annSido === '인천' ? 35 : 40);
       let overall = {};
 
       if (isNonApt) {
@@ -413,7 +414,7 @@
         title: '가점 vs 참고 컷',
         status: scoreStatus,
         badgeText: !sc.isComplete ? '미입력' : isHomeowner ? '가점 제외' : !sc.gajeomEligible ? '가점제한' : scoreDiff >= 0 ? '유력' : '추첨병행',
-        reqText: `참고 커트라인 약 ${cutoffScore}점`,
+        reqText: realMinScore ? `실제 최저 ${realMinScore}점${ann.competition.avgScore ? ` (평균 ${ann.competition.avgScore})` : ''}` : `참고 커트라인 약 ${cutoffScore}점`,
         myText: !sc.isComplete
           ? '필수 가점 미입력'
           : isHomeowner
@@ -952,6 +953,7 @@
               ※ 입력값 기반 <strong>참고용 모의 계산</strong>이며, 최종 자격 확인과 신청 책임은 본인에게 있습니다.
             </span>
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+              <button type="button" onclick="openIneligibilityCheckModal('${ann.id}')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold transition whitespace-nowrap">✅ 신청 전 부적격 5단계 체크</button>
               ${ann.sourceUrl ? `
                 <a
                   href="${ann.sourceUrl}"
@@ -1311,6 +1313,12 @@
         let depHintParts = [`본인 제외 인정 부양가족 <strong>${sc.totalDependents}명</strong> (배우자 ${sc.spouseCount} + 직계존속 ${sc.recognizedParents} + 자녀 ${sc.childrenCount}) → <strong>${isHomeowner ? '유주택 가점 제외' : `${sc.depScore}점`}</strong>`];
         if (!p.isHead && p.parents > 0) {
           depHintParts.push(`<span class="text-rose-600 font-bold">⚠ 세대주가 아니므로 직계존속 ${p.parents}명은 가점에서 제외됩니다!</span>`);
+        }
+        if (p.maritalStatus === 'newlywed' || p.maritalStatus === 'married') {
+          depHintParts.push(`<span class="text-emerald-600 font-bold">💡 부부 중복청약 허용:</span> 같은 단지에 본인·배우자 각자 청약 가능(당첨자 발표일이 같아도 선접수 유효) · 배우자 통장 기간 합산 최대 +3점`);
+        }
+        if (p.hasNewborn || (Number(p.children) || 0) >= 2) {
+          depHintParts.push(`<span class="text-violet-600 font-bold">💡 출산·다자녀 특례:</span> ${p.hasNewborn ? '출산 2년 내(태아 포함) 신생아 우선공급·신생아 특례대출(9억↓) 대상' : '미성년 자녀 2명 이상부터 다자녀 특별공급 신청 가능'}`);
         }
         setHtml('pf-dep-hint', depHintParts.join('<br/>'));
       }

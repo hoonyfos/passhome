@@ -302,34 +302,36 @@
     }
 
     function set1PViewMode(mode) {
-      current1PView = mode === 'map' ? 'map' : 'calendar';
+      current1PView = mode === 'map' ? 'map' : mode === 'list' ? 'list' : 'calendar';
       const calWrap = document.getElementById('calendar-view-container');
+      const listWrap = document.getElementById('list-view-container');
       const mapWrap = document.getElementById('map-view-container');
       const monthNav = document.getElementById('calendar-month-nav');
       const legendBar = document.getElementById('calendar-legend-bar');
       const btnCal = document.getElementById('btn-1p-view-calendar');
+      const btnList = document.getElementById('btn-1p-view-list');
       const btnMap = document.getElementById('btn-1p-view-map');
 
       const onCls = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap bg-white text-blue-700 shadow-xs';
       const offCls = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-600 hover:text-slate-900';
 
+      if (calWrap) calWrap.classList.toggle('hidden', current1PView !== 'calendar');
+      if (listWrap) listWrap.classList.toggle('hidden', current1PView !== 'list');
+      if (mapWrap) mapWrap.classList.toggle('hidden', current1PView !== 'map');
+      if (monthNav) monthNav.classList.toggle('hidden', current1PView !== 'calendar');
+      if (legendBar) legendBar.classList.toggle('hidden', current1PView !== 'calendar');
+      if (btnCal) btnCal.className = current1PView === 'calendar' ? onCls : offCls;
+      if (btnList) btnList.className = current1PView === 'list' ? onCls : offCls;
+      if (btnMap) btnMap.className = current1PView === 'map' ? onCls : offCls;
+
       if (current1PView === 'map') {
-        if (calWrap) calWrap.classList.add('hidden');
-        if (mapWrap) mapWrap.classList.remove('hidden');
-        if (monthNav) monthNav.classList.add('hidden');
-        if (legendBar) legendBar.classList.add('hidden');
-        if (btnCal) btnCal.className = offCls;
-        if (btnMap) btnMap.className = onCls;
         renderMapView(getFilteredAnnouncements(), !leafletMap);
         scheduleMapInvalidate();
       } else {
-        if (mapWrap) mapWrap.classList.add('hidden');
-        if (calWrap) calWrap.classList.remove('hidden');
-        if (monthNav) monthNav.classList.remove('hidden');
-        if (legendBar) legendBar.classList.remove('hidden');
-        if (btnCal) btnCal.className = onCls;
-        if (btnMap) btnMap.className = offCls;
         clearLocationOverlay();
+        if (current1PView === 'list' && typeof renderListView === 'function') {
+          renderListView(getFilteredAnnouncements());
+        }
       }
     }
 
@@ -808,15 +810,20 @@
       });
     }
 
-    function createInfraMarkerIcon(emoji, label, tone, hasWarningDot = false) {
+    function createInfraMarkerIcon(emoji, label, tone, hasWarningDot = false, allowLongLabel = false) {
       const palettes = {
-        red:     { bg: 'rgba(220, 38, 38, 0.94)',  border: '#FCA5A5', shadow: 'rgba(220, 38, 38, 0.42)' },
-        blue:    { bg: 'rgba(37, 99, 235, 0.94)',  border: '#93C5FD', shadow: 'rgba(37, 99, 235, 0.40)' },
-        purple:  { bg: 'rgba(124, 58, 237, 0.94)', border: '#C4B5FD', shadow: 'rgba(124, 58, 237, 0.42)' },
-        emerald: { bg: 'rgba(4, 120, 87, 0.95)',   border: '#34D399', shadow: 'rgba(16, 185, 129, 0.42)' },
+        green:   { bg: 'rgba(22, 163, 74, 0.95)',  border: '#86EFAC', shadow: 'rgba(22, 163, 74, 0.42)',  text: '#FFFFFF' },
+        yellow:  { bg: 'rgba(250, 204, 21, 0.96)', border: '#FEF08A', shadow: 'rgba(202, 138, 4, 0.42)',  text: '#0F172A' },
+        orange:  { bg: 'rgba(234, 88, 12, 0.95)',  border: '#FDBA74', shadow: 'rgba(234, 88, 12, 0.42)',  text: '#FFFFFF' },
+        navy:    { bg: 'rgba(30, 58, 138, 0.96)',  border: '#93C5FD', shadow: 'rgba(30, 58, 138, 0.48)',  text: '#FFFFFF' },
+        red:     { bg: 'rgba(220, 38, 38, 0.94)',  border: '#FCA5A5', shadow: 'rgba(220, 38, 38, 0.42)',  text: '#FFFFFF' },
+        blue:    { bg: 'rgba(37, 99, 235, 0.94)',  border: '#93C5FD', shadow: 'rgba(37, 99, 235, 0.40)',  text: '#FFFFFF' },
+        purple:  { bg: 'rgba(124, 58, 237, 0.94)', border: '#C4B5FD', shadow: 'rgba(124, 58, 237, 0.42)', text: '#FFFFFF' },
+        emerald: { bg: 'rgba(4, 120, 87, 0.95)',   border: '#34D399', shadow: 'rgba(16, 185, 129, 0.42)', text: '#FFFFFF' },
       };
       const p = palettes[tone] || palettes.blue;
-      const shortLabel = label.length > 9 ? `${label.slice(0, 8)}…` : label;
+      const maxLen = allowLongLabel ? 16 : 9;
+      const shortLabel = label.length > maxLen ? `${label.slice(0, maxLen - 1)}…` : label;
       const warnDotHtml = hasWarningDot
         ? '<span style="width:6px;height:6px;border-radius:9999px;background:#FB7185;border:1px solid #FFF;display:inline-block;margin-left:1px;"></span>'
         : '';
@@ -824,7 +831,7 @@
       return L.divIcon({
         className: 'custom-cheongyak-pin',
         html: `
-          <div style="transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:9999px;background:${p.bg};border:1.5px solid ${p.border};box-shadow:0 4px 12px ${p.shadow};color:#FFFFFF;font-size:10px;font-weight:800;white-space:nowrap;line-height:1.2;backdrop-filter:blur(4px);">
+          <div style="transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:9999px;background:${p.bg};border:1.5px solid ${p.border};box-shadow:0 4px 12px ${p.shadow};color:${p.text};font-size:10px;font-weight:800;white-space:nowrap;line-height:1.2;backdrop-filter:blur(4px);">
             <span style="font-size:11px;line-height:1;">${emoji}</span>
             <span>${escapeHtml(shortLabel)}</span>
             ${warnDotHtml}
@@ -845,13 +852,13 @@
       `;
     }
 
-    function addInfraPoint(lat, lng, emoji, label, tone, popupHtml, zOffset = 300, hasWarningDot = false) {
+    function addInfraPoint(lat, lng, emoji, label, tone, popupHtml, zOffset = 300, hasWarningDot = false, allowLongLabel = false) {
       if (!leafletInfraLayer) return;
       const numLat = Number(lat);
       const numLng = Number(lng);
       if (!Number.isFinite(numLat) || !Number.isFinite(numLng)) return;
       const m = L.marker([numLat, numLng], {
-        icon: createInfraMarkerIcon(emoji, label, tone, hasWarningDot),
+        icon: createInfraMarkerIcon(emoji, label, tone, hasWarningDot, allowLongLabel),
         zIndexOffset: zOffset,
       }).addTo(leafletInfraLayer);
       if (popupHtml) {
@@ -917,8 +924,8 @@
 
       (r1.subways || []).forEach(s => {
         addInfraPoint(
-          s.lat, s.lng, '🚇', s.name, 'blue',
-          buildInfraPopupHtml(`1km 지하철 · ${s.badge || '도보권'}`, '#2563EB', s.name, [
+          s.lat, s.lng, '🚇', s.name, 'navy',
+          buildInfraPopupHtml(`1km 교통 · ${s.badge || '지하철'}`, '#1E3A8A', s.name, [
             `노선: ${s.linesText || (s.lines || []).join('·') || '지하철'}`,
             `도보 ${s.walk_min ?? '-'}분 (${s.walk_m ?? s.straight_m ?? '-'}m)`,
           ]),
@@ -926,33 +933,43 @@
         );
       });
 
+      const elemFallbackSize = getElemClassSizeInfo(info.sido || '', info.sigungu || '');
       (r1.elementary || []).forEach(e => {
+        const clsSize = (e.students_per_class != null && Number(e.students_per_class) > 0)
+          ? Number(e.students_per_class)
+          : elemFallbackSize.avg;
+        const isEst = !(e.students_per_class != null && e.students_per_class_source === 'schoolinfo');
+        const shortSchoolNm = String(e.name || '').replace(/초등학교$/, '초');
+        const pinLabel = clsSize ? `${shortSchoolNm} ${clsSize.toFixed(1)}명` : shortSchoolNm;
         addInfraPoint(
-          e.lat, e.lng, '🏫', e.name, 'blue',
-          buildInfraPopupHtml('1km 초등학교', '#2563EB', e.name, [
+          e.lat, e.lng, '🏫', pinLabel, 'green',
+          buildInfraPopupHtml('1km 학교 · 초등학교', '#16A34A', e.name, [
+            `학급당 평균 학생수: ${clsSize ? `${clsSize.toFixed(1)}명${isEst ? ' (관할 지역 평균 참고)' : ''}` : '공시 확인'}`,
             `도보 ${e.walk_min ?? '-'}분 (${e.walk_m ?? e.straight_m ?? '-'}m)`,
           ]),
-          370
+          385,
+          false,
+          true
         );
       });
 
       (r1.middle || []).forEach(m => {
         addInfraPoint(
-          m.lat, m.lng, '🎓', m.name, 'blue',
-          buildInfraPopupHtml('1km 중학교', '#2563EB', m.name, [
+          m.lat, m.lng, '🎓', m.name, 'green',
+          buildInfraPopupHtml('1km 학교 · 중학교', '#16A34A', m.name, [
             `도보 ${m.walk_min ?? '-'}분 (${m.walk_m ?? m.straight_m ?? '-'}m)`,
             `학업성취도: ${m.achievementLabel || '-'}`,
             m.specialLabel || '',
           ].filter(Boolean)),
-          370
+          375
         );
       });
 
       const allAcademies = [...((r1.academies && r1.academies.large) || []), ...((r1.academies && r1.academies.small) || [])];
       allAcademies.forEach(a => {
         addInfraPoint(
-          a.lat, a.lng, '📚', a.name, 'blue',
-          buildInfraPopupHtml(`1km ${a.tier || ''} 학원가`, '#2563EB', a.name, [
+          a.lat, a.lng, '📚', a.name, 'green',
+          buildInfraPopupHtml(`1km 학교 · ${a.tier || ''} 학원가`, '#16A34A', a.name, [
             `학원 수: ${a.count ?? '-'}개`,
             `도보 ${a.walk_min ?? '-'}분 (${a.walk_m ?? a.straight_m ?? '-'}m)`,
           ]),
@@ -962,41 +979,41 @@
 
       (r1.departmentStores || []).forEach(d => {
         addInfraPoint(
-          d.lat, d.lng, '🏬', d.name, 'blue',
-          buildInfraPopupHtml('1km 백화점', '#2563EB', d.name, [
+          d.lat, d.lng, '🏬', d.name, 'yellow',
+          buildInfraPopupHtml('1km 편의시설 · 백화점', '#CA8A04', d.name, [
             `도보 ${d.walk_min ?? '-'}분 (${d.walk_m ?? d.straight_m ?? '-'}m)`,
           ]),
-          360
+          365
         );
       });
 
       (r1.marts || []).forEach(m => {
         addInfraPoint(
-          m.lat, m.lng, '🛒', m.name, 'blue',
-          buildInfraPopupHtml('1km 대형마트', '#2563EB', m.name, [
+          m.lat, m.lng, '🛒', m.name, 'yellow',
+          buildInfraPopupHtml('1km 편의시설 · 대형마트', '#CA8A04', m.name, [
             `도보 ${m.walk_min ?? '-'}분 (${m.walk_m ?? m.straight_m ?? '-'}m)`,
           ]),
-          360
+          365
         );
       });
 
       (r1.hospitals || []).forEach(h => {
         addInfraPoint(
-          h.lat, h.lng, '🏥', h.name, 'blue',
-          buildInfraPopupHtml(`1km 병원${h.grade ? ` · ${h.grade}` : ''}`, '#2563EB', h.name, [
+          h.lat, h.lng, '🏥', h.name, 'orange',
+          buildInfraPopupHtml(`1km 병원${h.grade ? ` · ${h.grade}` : ''}`, '#EA580C', h.name, [
             `도보 ${h.walk_min ?? '-'}분 (${h.walk_m ?? h.straight_m ?? '-'}m)`,
           ]),
-          360
+          365
         );
       });
 
       (r1.largeParks || []).forEach(pk => {
         addInfraPoint(
-          pk.lat, pk.lng, '🌳', pk.name, 'blue',
-          buildInfraPopupHtml('1km 대규모 공원', '#2563EB', pk.name, [
+          pk.lat, pk.lng, '🌳', pk.name, 'yellow',
+          buildInfraPopupHtml('1km 편의시설 · 대규모 공원', '#CA8A04', pk.name, [
             `도보 ${pk.walk_min ?? '-'}분 (${pk.walk_m ?? pk.straight_m ?? '-'}m)`,
           ]),
-          350
+          355
         );
       });
 
@@ -1164,14 +1181,23 @@
            </div>`
         : '';
 
+      const selAnnForGrade = findAnyAnnouncement(activeLocationAnalysis.annId);
+      const gradeData = computeLocationGrades(selAnnForGrade, info);
+      const gradeCardHtml = renderLocationGradeCardHtml(gradeData);
+      const elemSummaryHtml = buildElementaryClassSizeSummaryHtml(info);
+
       const slotHtml = `
         <div class="ph-location-analysis-slot space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-slate-900/70 border border-slate-700/70 px-3 py-2 text-[10.5px] font-bold tabular-nums">
-            <span style="color:#FCA5A5;">● 500m 유의 ${cnt.c500}</span>
-            <span style="color:#93C5FD;">● 1km 인프라 ${cnt.c1k}</span>
-            <span style="color:#C4B5FD;">● 3km 호재 ${cnt.c3k}</span>
-            <span style="color:#6EE7B7;">● 비교단지 ${cnt.apts}</span>
+          ${gradeCardHtml}
+          <div class="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 rounded-xl bg-slate-900/70 border border-slate-700/70 px-3 py-2 text-[10px] font-bold tabular-nums">
+            <span style="color:#86EFAC;">● 학교</span>
+            <span style="color:#FDE047;">● 편의시설</span>
+            <span style="color:#FDBA74;">● 병원</span>
+            <span style="color:#93C5FD;">● 교통</span>
+            <span style="color:#FCA5A5;">● 유의(${cnt.c500})</span>
+            <span style="color:#C4B5FD;">● 호재(${cnt.c3k})</span>
           </div>
+          ${elemSummaryHtml}
           ${emptyInfraNotice}
           ${panelInnerHtml}
           <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1236,3 +1262,243 @@
         window.renderSidePanels = wrapped;
       }
     });
+
+
+    const PH_DISTRICT_WORKERS = {
+      '서울|강남구': 805000, '서울|서초구': 490000, '서울|중구': 388000, '서울|영등포구': 435000,
+      '서울|송파구': 400000, '서울|강서구': 292000, '서울|종로구': 275000, '서울|마포구': 280000,
+      '서울|금천구': 255000, '서울|구로구': 242000, '서울|성동구': 205000, '서울|용산구': 155000,
+      '서울|강동구': 165000, '서울|동대문구': 145000, '서울|양천구': 135000, '서울|광진구': 130000,
+      '서울|노원구': 130000, '서울|성북구': 125000, '서울|관악구': 128000, '서울|서대문구': 120000,
+      '서울|동작구': 112000, '서울|은평구': 110000, '서울|중랑구': 112000, '서울|강북구': 82000, '서울|도봉구': 78000,
+      '경기|성남시': 545000, '경기|화성시': 545000, '경기|수원시': 515000, '경기|용인시': 430000,
+      '경기|고양시': 370000, '경기|안산시': 355000, '경기|평택시': 345000, '경기|부천시': 320000,
+      '경기|시흥시': 265000, '경기|안양시': 255000, '경기|남양주시': 225000, '경기|김포시': 225000,
+      '경기|파주시': 215000, '경기|광주시': 175000, '경기|하남시': 145000, '경기|의정부시': 145000,
+      '경기|이천시': 142000, '경기|광명시': 125000, '경기|군포시': 118000, '경기|오산시': 105000,
+      '경기|양주시': 112000, '경기|안성시': 115000, '경기|구리시': 75000, '경기|의왕시': 65000, '경기|과천시': 58000,
+      '인천|서구': 255000, '인천|남동구': 250000, '인천|연수구': 215000, '인천|부평구': 180000,
+      '인천|미추홀구': 140000, '인천|중구': 135000, '인천|계양구': 105000, '인천|동구': 42000,
+      '부산|해운대구': 185000, '부산|부산진구': 182000, '부산|강서구': 172000, '부산|사상구': 148000,
+      '부산|사하구': 130000, '부산|동래구': 112000, '부산|남구': 110000, '부산|연제구': 108000,
+      '부산|중구': 92000, '부산|동구': 90000, '부산|금정구': 95000, '부산|수영구': 78000,
+      '부산|북구': 78000, '부산|서구': 58000, '부산|기장군': 82000,
+      '대구|달서구': 235000, '대구|수성구': 175000, '대구|북구': 175000, '대구|동구': 145000,
+      '대구|중구': 135000, '대구|달성군': 130000, '대구|서구': 82000, '대구|남구': 62000,
+      '대전|서구': 225000, '대전|유성구': 215000, '대전|중구': 108000, '대전|동구': 92000, '대전|대덕구': 105000,
+      '광주|광산구': 215000, '광주|북구': 172000, '광주|서구': 168000, '광주|남구': 82000, '광주|동구': 72000,
+      '울산|남구': 175000, '울산|울주군': 128000, '울산|북구': 118000, '울산|동구': 85000, '울산|중구': 72000,
+      '세종|세종시': 155000,
+      '충남|천안시': 345000, '충남|아산시': 215000, '충남|서산시': 92000, '충남|당진시': 95000,
+      '충북|청주시': 425000, '충북|충주시': 105000,
+      '경남|창원시': 485000, '경남|김해시': 245000, '경남|양산시': 162000, '경남|진주시': 155000, '경남|거제시': 112000,
+      '경북|포항시': 235000, '경북|구미시': 225000, '경북|경산시': 122000, '경북|경주시': 128000,
+      '전북|전주시': 285000, '전북|익산시': 125000, '전북|군산시': 118000,
+      '전남|여수시': 138000, '전남|순천시': 122000, '전남|광양시': 85000,
+      '강원|원주시': 168000, '강원|춘천시': 138000, '강원|강릉시': 102000,
+      '제주|제주시': 245000, '제주|서귀포시': 88000,
+    };
+
+    const PH_REGIONAL_CBD = {
+      '부산': [{ label: '서면·문현', lat: 35.1558, lng: 129.0628 }, { label: '센텀시티', lat: 35.1695, lng: 129.1318 }],
+      '대구': [{ label: '동대구·범어', lat: 35.8620, lng: 128.6272 }, { label: '성서산단', lat: 35.8520, lng: 128.4985 }],
+      '대전': [{ label: '둔산·청사', lat: 36.3578, lng: 127.3815 }, { label: '대덕연구단지', lat: 36.3865, lng: 127.3675 }],
+      '광주': [{ label: '상무지구', lat: 35.1531, lng: 126.8492 }, { label: '첨단산단', lat: 35.2130, lng: 126.8445 }],
+      '울산': [{ label: '삼산·시청', lat: 35.5396, lng: 129.3365 }, { label: '현대·미포산단', lat: 35.5450, lng: 129.3890 }],
+      '세종': [{ label: '정부세종청사', lat: 36.5041, lng: 127.2650 }],
+      '충남': [{ label: '천안 불당·삼성', lat: 36.8195, lng: 127.1055 }, { label: '아산 탕정', lat: 36.8050, lng: 127.0580 }],
+      '충북': [{ label: '청주 산단', lat: 36.6435, lng: 127.4340 }, { label: '오창산단', lat: 36.7160, lng: 127.4325 }],
+      '경남': [{ label: '창원국가산단', lat: 35.2115, lng: 128.6850 }, { label: '양산 물금', lat: 35.3350, lng: 129.0260 }],
+      '경북': [{ label: '구미산단', lat: 36.1025, lng: 128.3820 }, { label: '포항 철강', lat: 36.0110, lng: 129.3830 }],
+      '강원': [{ label: '춘천 도심', lat: 37.8813, lng: 127.7298 }, { label: '원주 혁신', lat: 37.3260, lng: 127.9775 }],
+      '전북': [{ label: '전주 도심', lat: 35.8150, lng: 127.1150 }],
+      '전남': [{ label: '여수·광양산단', lat: 34.8450, lng: 127.6750 }],
+      '제주': [{ label: '제주시 연동', lat: 33.4890, lng: 126.4983 }],
+    };
+
+    const PH_ELEM_CLASS_SIDO = {
+      '서울': 21.8, '경기': 23.4, '인천': 22.3, '부산': 21.7, '대구': 22.2,
+      '대전': 21.5, '광주': 21.1, '울산': 22.0, '세종': 22.8, '충남': 20.6,
+      '충북': 20.8, '경남': 21.4, '경북': 19.6, '전북': 18.8, '전남': 18.2,
+      '강원': 18.5, '제주': 22.4,
+    };
+    const PH_ELEM_CLASS_DIST = {
+      '서울|강남구': 25.1, '서울|서초구': 25.4, '서울|송파구': 24.3, '서울|양천구': 24.0, '서울|강동구': 23.6, '서울|마포구': 22.4,
+      '경기|화성시': 25.6, '경기|평택시': 24.4, '경기|성남시': 23.5, '경기|수원시': 23.8, '경기|용인시': 24.2, '경기|하남시': 25.2, '경기|과천시': 24.5, '경기|시흥시': 24.0, '경기|김포시': 24.6,
+      '인천|연수구': 25.4, '인천|서구': 24.8,
+      '부산|해운대구': 23.8, '부산|강서구': 24.7, '부산|수영구': 22.4,
+      '대구|수성구': 24.1, '대전|유성구': 23.6, '대전|서구': 22.5,
+      '울산|남구': 22.8, '울산|북구': 23.5,
+      '충남|천안시': 23.2, '충북|청주시': 22.4, '경남|창원시': 22.1,
+    };
+
+    function getElemClassSizeInfo(sido, sigungu) {
+      const sgBase = String(sigungu || '').split(/\s+/)[0];
+      if (PH_ELEM_CLASS_DIST[`${sido}|${sgBase}`]) return { avg: PH_ELEM_CLASS_DIST[`${sido}|${sgBase}`], source: 'district' };
+      return { avg: PH_ELEM_CLASS_SIDO[sido] || 21.0, source: 'sido' };
+    }
+
+    function haversineKmClient(lat1, lng1, lat2, lng2) {
+      const R = 6371.0;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function computeLocationGrades(ann, info) {
+      if (!info) return null;
+      const sido = info.sido || (ann ? getAnnouncementExactSido(ann) : '');
+      const sigungu = info.sigungu || '';
+      const sgBase = String(sigungu).split(/\s+/)[0];
+      const isCapital = ['서울', '경기', '인천'].includes(sido);
+      const coord = ann ? getAnnouncementCoord(ann) : { lat: info.centerLat, lng: info.centerLng };
+
+      const workers = PH_DISTRICT_WORKERS[`${sido}|${sgBase}`] || PH_DISTRICT_WORKERS[`${sido}|${sigungu}`] || (isCapital ? 120000 : 95000);
+      const workGrade = workers >= 300000 ? 'A' : workers >= 200000 ? 'B' : workers >= 100000 ? 'C' : 'D';
+      const workNote = `약 ${Math.round(workers / 10000)}만명`;
+
+      let transitGrade = 'C';
+      let transitNote = '업무지구 접근 참고';
+      if (isCapital) {
+        const cbd = info.cbdCommute || info.cbd_commute;
+        let gn = cbd && cbd.gangnam ? Number(cbd.gangnam.minutes) : null;
+        let subMin = (cbd && cbd.yeouido && cbd.city_hall) ? Math.min(Number(cbd.yeouido.minutes), Number(cbd.city_hall.minutes)) : null;
+        if (gn == null && coord && coord.lat) {
+          gn = Math.max(10, Math.round(10 + haversineKmClient(coord.lat, coord.lng, 37.4979, 127.0276) * 1.95));
+          const yMin = Math.max(10, Math.round(10 + haversineKmClient(coord.lat, coord.lng, 37.5216, 126.9242) * 1.95));
+          const cMin = Math.max(10, Math.round(10 + haversineKmClient(coord.lat, coord.lng, 37.5657, 126.9769) * 1.95));
+          subMin = Math.min(yMin, cMin);
+        }
+        if (gn != null) {
+          if (gn <= 30) transitGrade = 'A';
+          else if (gn <= 60 && subMin != null && subMin <= 30) transitGrade = 'B';
+          else if ((subMin != null && subMin <= 60) || gn <= 60) transitGrade = 'C';
+          else transitGrade = 'D';
+          transitNote = `강남 ${gn}분 · 부도심 ${subMin ?? '-'}분`;
+        }
+      } else {
+        const hubs = PH_REGIONAL_CBD[sido] || [];
+        let bestHub = null;
+        if (coord && coord.lat && hubs.length > 0) {
+          hubs.forEach(h => {
+            const km = haversineKmClient(coord.lat, coord.lng, h.lat, h.lng);
+            const driveMin = Math.max(5, Math.round(km * 2.15 + 4));
+            if (!bestHub || driveMin < bestHub.driveMin) bestHub = { label: h.label, driveMin };
+          });
+        }
+        if (bestHub) {
+          const dm = bestHub.driveMin;
+          transitGrade = dm <= 15 ? 'A' : dm <= 30 ? 'B' : dm <= 40 ? 'C' : 'D';
+          transitNote = `${bestHub.label} 자차 ${dm}분`;
+        }
+      }
+
+      const r1 = info.radius1km || {};
+      const mids = (r1.middle || []).filter(m => m.achievement_avg != null && !isNaN(Number(m.achievement_avg)));
+      let schoolGrade = '-';
+      let schoolNote = '1km 공시 중학 미확인';
+      if (mids.length > 0) {
+        if (isCapital) {
+          const c95 = mids.filter(m => Number(m.achievement_avg) >= 95).length;
+          const c90 = mids.filter(m => Number(m.achievement_avg) >= 90).length;
+          const c85 = mids.filter(m => Number(m.achievement_avg) >= 85).length;
+          schoolGrade = c95 >= 3 ? 'A' : c90 >= 3 ? 'B' : c85 >= 3 ? 'C' : 'D';
+          schoolNote = `1km 중학 ${mids.length}곳 (85%↑ ${c85})`;
+        } else {
+          const bestAch = Math.max(...mids.map(m => Number(m.achievement_avg)));
+          schoolGrade = bestAch >= 95 ? 'A' : bestAch >= 90 ? 'B' : bestAch >= 85 ? 'C' : 'D';
+          schoolNote = `1km 최고 ${bestAch.toFixed(1)}%`;
+        }
+      }
+
+      const deptCnt = (r1.departmentStores || r1.department_stores || []).length;
+      const martCnt = (r1.marts || []).length;
+      const envGrade = deptCnt >= 2 ? 'A' : deptCnt >= 1 ? 'B' : martCnt >= 1 ? 'C' : 'D';
+      const envNote = `백화점 ${deptCnt} · 마트 ${martCnt}`;
+
+      const swCnt = (r1.subways || []).length;
+      const elCnt = (r1.elementary || []).length;
+      const hpCnt = (r1.hospitals || []).length;
+      const infraOneLine = `1km 역 ${swCnt} · 초등 ${elCnt} · 중학 ${(r1.middle || []).length} · 병원 ${hpCnt}`;
+
+      return {
+        scopeLabel: isCapital ? '서울·수도권 기준' : '지방 기준',
+        work: { grade: workGrade, note: workNote },
+        transit: { grade: transitGrade, note: transitNote },
+        school: { grade: schoolGrade, note: schoolNote },
+        env: { grade: envGrade, note: envNote },
+        infraOneLine,
+      };
+    }
+
+    function computeLocationGradesForAnn(ann) {
+      if (!ann || ann.supplyKind === 'rental') return null;
+      if (typeof window.PassHomeLocation === 'undefined' || typeof window.INFRA_DATA === 'undefined') return null;
+      try {
+        const coord = getAnnouncementCoord(ann);
+        const info = PassHomeLocation.analyze(buildLocationAptPayload(ann, coord));
+        return computeLocationGrades(ann, info);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderLocationGradeCardHtml(g) {
+      if (!g) return '';
+      const badgeCls = grade => {
+        if (grade === 'A') return 'bg-emerald-600 text-white border-emerald-400';
+        if (grade === 'B') return 'bg-blue-600 text-white border-blue-400';
+        if (grade === 'C') return 'bg-amber-500 text-white border-amber-300';
+        if (grade === 'D') return 'bg-slate-600 text-slate-100 border-slate-400';
+        return 'bg-slate-800 text-slate-400 border-slate-600';
+      };
+      const items = [
+        { label: '직장', data: g.work },
+        { label: '교통', data: g.transit },
+        { label: '학군', data: g.school },
+        { label: '환경', data: g.env },
+      ];
+      return `
+        <div class="rounded-2xl bg-slate-900/90 border border-emerald-400/35 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black text-white">🏆 입지가치 등급</span>
+              <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${g.scopeLabel}</span>
+            </div>
+            <button type="button" onclick="openGradeGuideModal()" class="w-5 h-5 rounded-full bg-slate-800 hover:bg-emerald-600 border border-slate-600 text-slate-200 hover:text-white text-[11px] font-black inline-flex items-center justify-center transition shrink-0" title="입지가치 A~D 등급 기준표 보기" aria-label="입지가치 A~D 등급 기준표 보기">?</button>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            ${items.map(it => `
+              <div class="rounded-xl bg-slate-800/80 border border-slate-700/80 p-2 flex flex-col items-center gap-1">
+                <span class="text-[10px] font-bold text-slate-400">${it.label}</span>
+                <span class="w-7 h-7 rounded-lg border text-sm font-black flex items-center justify-center ${badgeCls(it.data.grade)}">${it.data.grade}</span>
+                <span class="text-[9px] text-slate-400 leading-tight line-clamp-2">${escapeHtml(it.data.note)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildElementaryClassSizeSummaryHtml(info) {
+      const elems = (info && info.radius1km && info.radius1km.elementary) || [];
+      if (elems.length === 0) return '';
+      const fallback = getElemClassSizeInfo(info.sido || '', info.sigungu || '');
+      return `
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-3 py-2 space-y-1 text-[10.5px]">
+          <div class="font-extrabold text-emerald-300 flex items-center justify-between gap-2">
+            <span>🏫 반경 1km 초등학교 · 학급당 평균 학생수</span>
+            <span class="text-[9.5px] font-semibold text-slate-400">지도 핀 상시 표시</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 tabular-nums">
+            ${elems.map(e => {
+              const sz = (e.students_per_class != null && Number(e.students_per_class) > 0) ? Number(e.students_per_class) : fallback.avg;
+              const isEst = !(e.students_per_class != null && e.students_per_class_source === 'schoolinfo');
+              return `<span class="px-2 py-0.5 rounded-lg bg-slate-900/80 border border-emerald-400/30 text-slate-200 font-bold">${escapeHtml(e.name)} · 학급당 평균 <strong class="text-emerald-300">${sz.toFixed(1)}명</strong>${isEst ? ' (지역평균)' : ''}</span>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
