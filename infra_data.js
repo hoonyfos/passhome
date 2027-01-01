@@ -1,10 +1,10 @@
 /**
  * 패스홈(PASS HOME) 입지가치 분석 데이터 (infra_data.js)
- * - 자동 갱신 시각: 2027-01-01 07:31 KST
+ * - 자동 갱신 시각: 2027-01-02 07:29 KST
  * - 신규 분양 공고는 scripts/update_infra_data.py가 매일 자동 증분 추가합니다.
  */
 window.INFRA_DATA = {
-  "updated_at": "2027-01-01 07:31",
+  "updated_at": "2027-01-02 07:29",
   "criteria": {
     "target_full_sido": [
       "서울",
@@ -34521,7 +34521,7 @@ window.INFRA_DATA = {
     "lh-sale-0000061227": {
       "apt_id": "lh-sale-0000061227",
       "apt_name": "행정중심복합도시 5-1L1BL 단지내 오피스텔 잔여호실 분양광고",
-      "center_lat": 36.4851,
+      "center_lat": 36.4826,
       "center_lng": 127.295,
       "coord_source": "fallback_district",
       "sido": "세종",
@@ -34533,7 +34533,7 @@ window.INFRA_DATA = {
       "regional_cbd_drive": {
         "label": "세종국책연구단지",
         "drive_min": 6,
-        "straight_km": 1.4,
+        "straight_km": 1.6,
         "lat": 36.495011,
         "lng": 127.304649,
         "source": "kakao_industrial"
@@ -34541,7 +34541,7 @@ window.INFRA_DATA = {
       "regional_industrial_drive": {
         "label": "세종국책연구단지",
         "drive_min": 6,
-        "straight_km": 1.4,
+        "straight_km": 1.6,
         "lat": 36.495011,
         "lng": 127.304649,
         "source": "kakao_industrial"
@@ -34563,19 +34563,19 @@ window.INFRA_DATA = {
           "note": "1km 내 성취도 공시 중학교 미확인"
         },
         "env": {
-          "grade": "D",
-          "note": "1km 백화점 0 · 대형마트 0"
+          "grade": "C",
+          "note": "1km 백화점 0 · 대형마트 1"
         }
       },
       "nearby_apts": [
         {
-          "name": "새샘마을3단지세종모아미래도리버시티아파트",
+          "name": "호려울마을10단지중흥S클래스리버뷰2차아파트",
           "build_year": null,
-          "lat": 36.483946,
-          "lng": 127.296837,
-          "straight_m": 208,
-          "walk_m": 260,
-          "walk_min": 4,
+          "lat": 36.482441,
+          "lng": 127.294399,
+          "straight_m": 57,
+          "walk_m": 71,
+          "walk_min": 2,
           "walk_source": "estimated",
           "price_trend": {
             "months": 18,
@@ -34589,12 +34589,12 @@ window.INFRA_DATA = {
           "vs_sale_price": null
         },
         {
-          "name": "새샘마을4단지아파트",
+          "name": "새샘마을3단지세종모아미래도리버시티아파트",
           "build_year": null,
-          "lat": 36.485891,
-          "lng": 127.297743,
-          "straight_m": 261,
-          "walk_m": 326,
+          "lat": 36.483946,
+          "lng": 127.296837,
+          "straight_m": 222,
+          "walk_m": 278,
           "walk_min": 5,
           "walk_source": "estimated",
           "price_trend": {
@@ -34609,13 +34609,13 @@ window.INFRA_DATA = {
           "vs_sale_price": null
         },
         {
-          "name": "호려울마을10단지중흥S클래스리버뷰2차아파트",
+          "name": "호려울마을9단지한양수자인와이즈시티아파트",
           "build_year": null,
-          "lat": 36.482441,
-          "lng": 127.294399,
-          "straight_m": 300,
-          "walk_m": 375,
-          "walk_min": 6,
+          "lat": 36.480466,
+          "lng": 127.295713,
+          "straight_m": 246,
+          "walk_m": 308,
+          "walk_min": 5,
           "walk_source": "estimated",
           "price_trend": {
             "months": 18,
@@ -34639,12 +34639,12 @@ window.INFRA_DATA = {
               "sigungu": "세종시",
               "tier": "대형",
               "name": "세종시 대형학원가",
-              "count": 220,
-              "lat": 36.483689,
-              "lng": 127.296321,
-              "straight_m": 196,
-              "walk_m": 245,
-              "walk_min": 4,
+              "count": 282,
+              "lat": 36.482207,
+              "lng": 127.294512,
+              "straight_m": 62,
+              "walk_m": 78,
+              "walk_min": 2,
               "walk_source": "estimated"
             }
           ],
@@ -34652,15 +34652,15 @@ window.INFRA_DATA = {
         },
         "elementary": [
           {
-            "name": "글벗초등학교",
+            "name": "보람초등학교",
             "sido": "세종",
-            "lat": 36.487359,
-            "lng": 127.298195,
+            "lat": 36.479658,
+            "lng": 127.293291,
             "students_per_class": 22.8,
             "students_per_class_source": "sido_avg",
-            "straight_m": 380,
-            "walk_m": 475,
-            "walk_min": 8,
+            "straight_m": 361,
+            "walk_m": 451,
+            "walk_min": 7,
             "walk_source": "estimated"
           },
           {
@@ -34670,40 +34670,40 @@ window.INFRA_DATA = {
             "lng": 127.30146,
             "students_per_class": 22.8,
             "students_per_class_source": "sido_avg",
-            "straight_m": 616,
-            "walk_m": 770,
-            "walk_min": 12,
+            "straight_m": 581,
+            "walk_m": 726,
+            "walk_min": 11,
             "walk_source": "estimated"
           },
           {
-            "name": "보람초등학교",
+            "name": "글벗초등학교",
             "sido": "세종",
-            "lat": 36.479658,
-            "lng": 127.293291,
+            "lat": 36.487359,
+            "lng": 127.298195,
             "students_per_class": 22.8,
             "students_per_class_source": "sido_avg",
-            "straight_m": 624,
-            "walk_m": 780,
+            "straight_m": 601,
+            "walk_m": 751,
             "walk_min": 12,
             "walk_source": "estimated"
           }
         ],
         "middle": [
           {
-            "name": "글벗중학교",
+            "name": "보람중학교",
             "sido": "세종",
             "sigungu": "세종시",
-            "lat": 36.488588,
-            "lng": 127.298901,
+            "lat": 36.477669,
+            "lng": 127.293343,
             "achievement_avg": null,
             "grads": 0,
             "sci_cnt": 0,
             "foreign_cnt": 0,
             "jasago_cnt": 0,
             "special_total": 0,
-            "straight_m": 522,
-            "walk_m": 652,
-            "walk_min": 10,
+            "straight_m": 568,
+            "walk_m": 710,
+            "walk_min": 11,
             "walk_source": "estimated"
           },
           {
@@ -34718,31 +34718,43 @@ window.INFRA_DATA = {
             "foreign_cnt": 0,
             "jasago_cnt": 0,
             "special_total": 0,
-            "straight_m": 676,
-            "walk_m": 845,
-            "walk_min": 13,
+            "straight_m": 591,
+            "walk_m": 739,
+            "walk_min": 12,
             "walk_source": "estimated"
           },
           {
-            "name": "보람중학교",
+            "name": "글벗중학교",
             "sido": "세종",
             "sigungu": "세종시",
-            "lat": 36.477669,
-            "lng": 127.293343,
+            "lat": 36.488588,
+            "lng": 127.298901,
             "achievement_avg": null,
             "grads": 0,
             "sci_cnt": 0,
             "foreign_cnt": 0,
             "jasago_cnt": 0,
             "special_total": 0,
-            "straight_m": 839,
-            "walk_m": 1049,
-            "walk_min": 16,
+            "straight_m": 752,
+            "walk_m": 940,
+            "walk_min": 15,
             "walk_source": "estimated"
           }
         ],
         "hospitals": [],
-        "marts": [],
+        "marts": [
+          {
+            "name": "세종강남농협 하나로마트 보람점",
+            "brand": "하나로마트",
+            "sido": "세종",
+            "lat": 36.477361,
+            "lng": 127.287919,
+            "straight_m": 860,
+            "walk_m": 1075,
+            "walk_min": 17,
+            "walk_source": "estimated"
+          }
+        ],
         "department_stores": [],
         "large_parks": [
           {
@@ -34751,8 +34763,8 @@ window.INFRA_DATA = {
             "area_sqm": 100000,
             "lat": 36.483721,
             "lng": 127.294704,
-            "straight_m": 156,
-            "walk_m": 195,
+            "straight_m": 127,
+            "walk_m": 159,
             "walk_min": 3,
             "walk_source": "estimated"
           },
@@ -34762,9 +34774,9 @@ window.INFRA_DATA = {
             "area_sqm": 100000,
             "lat": 36.478913,
             "lng": 127.291546,
-            "straight_m": 754,
-            "walk_m": 942,
-            "walk_min": 15,
+            "straight_m": 513,
+            "walk_m": 641,
+            "walk_min": 10,
             "walk_source": "estimated"
           }
         ],
